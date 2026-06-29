@@ -169,7 +169,7 @@ export default function LoginPage() {
                 <span className="px-3 bg-white text-gray-400">حسابات تجريبية</span>
               </div>
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-2 max-h-40 overflow-y-auto pr-1 custom-scrollbar">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
               {DEMO_ACCOUNTS.map((a) => (
                 <button
                   key={a.email}
