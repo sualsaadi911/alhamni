@@ -1,7 +1,8 @@
 "use client";
-import { createContext, useContext, useState, useCallback, ReactNode, useEffect } from "react";
+import { createContext, useContext, useState, useCallback, useRef, ReactNode, useEffect } from "react";
 import { useAuth } from "./auth-context";
 import { auditLog } from "./audit-log";
+import { loadFromDB, saveToDB } from "./cms-context";
 
 export type ComplianceStatus = "yes" | "no" | "partial";
 
@@ -121,8 +122,6 @@ const INDICATORS_PLACEHOLDER: TransparencyQuestion[] = [
   },
 ];
 
-const STORAGE_KEY = "alhamni_governance_state";
-
 interface GovernanceContextType {
   state: GovernanceState;
   updateQuestion: (id: string, updates: Partial<TransparencyQuestion>) => void;
@@ -142,19 +141,22 @@ const GovernanceContext = createContext<GovernanceContextType>({} as GovernanceC
 
 export function GovernanceProvider({ children }: { children: ReactNode }) {
   const { profile } = useAuth();
-  const [state, setState] = useState<GovernanceState>(() => {
-    if (typeof window !== "undefined") {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      return saved ? JSON.parse(saved) : { questions: INDICATORS_PLACEHOLDER, isApproved: false };
-    }
-    return { questions: INDICATORS_PLACEHOLDER, isApproved: false };
-  });
+  const [state, setState] = useState<GovernanceState>({ questions: INDICATORS_PLACEHOLDER, isApproved: false });
+  const dirty = useRef(false);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    loadFromDB<GovernanceState>("governance", { questions: INDICATORS_PLACEHOLDER, isApproved: false })
+      .then(saved => { if (!dirty.current) setState(saved); });
+  }, []);
+
+  useEffect(() => {
+    if (!dirty.current) return;
+    const timer = setTimeout(() => saveToDB("governance", state), 600);
+    return () => clearTimeout(timer);
   }, [state]);
 
   const updateQuestion = useCallback((id: string, updates: Partial<TransparencyQuestion>) => {
+    dirty.current = true;
     setState(prev => ({
       ...prev,
       questions: prev.questions.map(q => 
@@ -176,6 +178,7 @@ export function GovernanceProvider({ children }: { children: ReactNode }) {
 
   const approveAssessment = useCallback(() => {
     if (!profile) return;
+    dirty.current = true;
     setState(prev => ({
       ...prev,
       isApproved: true,

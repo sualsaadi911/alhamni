@@ -1,5 +1,7 @@
 "use client";
 import { motion } from "framer-motion";
+import { useOfficial } from "@/components/Official";
+import { FALLBACK_EMAIL, safeUrl } from "@/lib/official";
 import { Building2, User, Mail, Handshake } from "lucide-react";
 
 const fadeUp = {
@@ -36,6 +38,8 @@ const individualPartners = [
 ];
 
 export default function PartnersPage() {
+  const o = useOfficial();
+  const logos = o.list("partners");
   return (
     <div>
       {/* ── Hero ── */}
@@ -93,6 +97,16 @@ export default function PartnersPage() {
         </div>
       </section>
 
+      {/* ── Partner logos ── */}
+      {logos.length > 0 && (
+        <section id="logos" className="container pb-16 grid grid-cols-2 md:grid-cols-4 gap-5">
+          {logos.map((l, i) => {
+            const img = <img src={safeUrl(l.logo)} alt={l.name} title={l.name} className="h-20 w-full object-contain" />;
+            return <div key={i} className="card p-6">{safeUrl(l.url) ? <a href={l.url} target="_blank" rel="noopener noreferrer">{img}</a> : img}</div>;
+          })}
+        </section>
+      )}
+
       {/* ── Individual Partners ── */}
       <section className="section-light">
         <div className="container">
@@ -140,7 +154,7 @@ export default function PartnersPage() {
             <p className="mb-8 text-lg" style={{ color: "rgba(255,255,255,0.80)" }}>
               انضم إلى قائمة شركائنا وكن جزءاً من التغيير المجتمعي الإيجابي
             </p>
-            <a href="mailto:inspiredme019@gmail.com"
+            <a href={`mailto:${o.email ?? FALLBACK_EMAIL}`}
               className="inline-flex items-center gap-2.5 px-8 py-4 rounded-2xl text-sm font-black transition-all hover:scale-[1.03] text-white"
               style={{ background: "#D97706", boxShadow: "0 6px 20px rgba(217,119,6,0.35)" }}>
               <Mail size={16} /> تواصل معنا للشراكة

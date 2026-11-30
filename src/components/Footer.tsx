@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useOfficial } from "@/components/Official";
+import { FALLBACK_EMAIL, FALLBACK_PHONE } from "@/lib/official";
 import { Heart, Mail, Phone, MapPin } from "lucide-react";
 
 const footerLinks = [
@@ -12,6 +14,7 @@ const footerLinks = [
       { href: "/governance", label: "الحوكمة والشفافية" },
       { href: "/policies",   label: "اللوائح والسياسات" },
       { href: "/reports",    label: "تقارير الأداء" },
+      { href: "/impact",     label: "إثبات الأثر" },
     ],
   },
   {
@@ -28,6 +31,8 @@ const footerLinks = [
 
 export default function Footer() {
   const pathname = usePathname();
+  const o = useOfficial();
+  const email = o.email ?? FALLBACK_EMAIL, phone = o.phone || FALLBACK_PHONE;
   if (pathname?.startsWith("/dashboard")) return null;
 
   return (
@@ -41,7 +46,7 @@ export default function Footer() {
           {/* Brand & Mission (Takes up 4 cols on large screens) */}
           <div className="lg:col-span-4 flex flex-col items-start pl-6" style={{ borderLeft: "1px solid rgba(255,255,255,0.05)" }}>
             <Link href="/" className="flex items-center mb-6 group">
-              <img src="/logo- بالعرض وابيض.png" alt="ألهمني"
+              <img src="/logo-wide-white.png" alt="ألهمني"
                 className="h-20 w-auto object-contain transition-all group-hover:scale-105" />
             </Link>
 
@@ -96,8 +101,8 @@ export default function Footer() {
             <h3 className="font-extrabold text-sm mb-6" style={{ color: "#B8CBEA" }}>معلومات التواصل</h3>
             <ul className="space-y-5">
               {[
-                { href: "mailto:inspiredme019@gmail.com", icon: Mail,  label: "inspiredme019@gmail.com", hoverTitle: "أرسل بريداً" },
-                { href: "tel:0560662474",                 icon: Phone, label: "0560662474",              hoverTitle: "اتصل بنا", dir: "ltr" as const },
+                { href: `mailto:${email}`, icon: Mail,  label: email, hoverTitle: "أرسل بريداً" },
+                { href: `tel:${phone}`, icon: Phone, label: phone,              hoverTitle: "اتصل بنا", dir: "ltr" as const },
               ].map((item, i) => (
                 <li key={i}>
                   <a href={item.href} title={item.hoverTitle}
@@ -116,7 +121,7 @@ export default function Footer() {
                   style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)" }}>
                   <MapPin size={16} className="text-[#94AFDF]" />
                 </div>
-                <span className="font-medium">المملكة العربية السعودية</span>
+                <span className="font-medium">{[o.nationalAddress, o.city, "المملكة العربية السعودية"].filter(Boolean).join("، ")}</span>
               </li>
             </ul>
           </div>
@@ -147,8 +152,9 @@ export default function Footer() {
             <span className="w-1.5 h-1.5 rounded-full bg-[#3B5BA0] hidden md:block mx-1" />
             <span style={{ color: "rgba(255,255,255,0.7)" }}>طُوِّر بواسطة فرق الدعم الفني بمبادرة ألهمني</span>
           </p>
-          <div className="flex items-center gap-6 text-xs font-bold" style={{ color: "rgba(255,255,255,0.5)" }}>
-            <Link href="/policies"   className="hover:text-white transition-colors">سياسة الخصوصية</Link>
+          <div className="flex flex-wrap items-center justify-center gap-6 text-xs font-bold" style={{ color: "rgba(255,255,255,0.5)" }}>
+            <span>رقم الترخيص: {o.license ?? "سيُنشر بعد اعتماده"}</span>
+            <Link href="/policies/privacy" className="hover:text-white transition-colors">سياسة الخصوصية</Link>
             <Link href="/governance" className="hover:text-white transition-colors">شروط الاستخدام</Link>
           </div>
         </div>

@@ -2,6 +2,9 @@
 import { motion } from "framer-motion";
 import { Shield, ChevronDown } from "lucide-react";
 import { useState } from "react";
+import Link from "next/link";
+import { FALLBACK_EMAIL } from "@/lib/official";
+import { useOfficial } from "@/components/Official";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 40 },
@@ -11,13 +14,13 @@ const fadeUp = {
   }),
 };
 
-const policies = [
+const policies: { title: string; content: string; href?: string }[] = [
   { title: "النظام الأساسي للمبادرة",       content: "انطلقت مبادرة ألهمني وفقاً لأحكام نظام الجمعيات والمؤسسات الأهلية في المملكة العربية السعودية. يحدد النظام الأساسي هوية المبادرة وأهدافها وآليات عملها وهيكلها التنظيمي، ويُعدّ المرجع الرئيسي لجميع قرارات الفريق." },
   { title: "سياسة العضوية",                 content: "تُرحب المبادرة بانضمام جميع المواطنين والمقيمين الراغبين في المساهمة. تُمنح العضوية بعد استيفاء النموذج المعتمد وموافقة فريق الإدارة. يُلتزم الأعضاء بالمشاركة الفاعلة في الأنشطة." },
-  { title: "سياسة التبرعات والمالية",       content: "تلتزم المبادرة بصرف أكثر من ٩٠٪ من التبرعات مباشرةً على البرامج والمشاريع. تخضع الحسابات لمراجعة دورية، وتُنشر التقارير المالية بشكل كامل للداعمين." },
+  { title: "سياسة التبرعات والمالية",       content: "تُنشر نسبة الصرف على البرامج والمشاريع بعد اعتمادها رسمياً. تخضع الحسابات لمراجعة دورية، وتُنشر التقارير المالية بشكل كامل للداعمين." },
   { title: "سياسة التطوع",                  content: "يُرحب بجميع المتطوعين بعد إكمال نموذج التسجيل وجلسة التوجيه. يحق للمتطوع الحصول على شهادة معتمدة بعد إتمام ٢٠ ساعة. يلتزم الجميع بقيم المبادرة وتعليمات الإدارة." },
-  { title: "سياسة السرية وحماية البيانات",  content: "تلتزم المبادرة بحماية البيانات الشخصية وفق اللوائح المعمول بها. لا تُشارك أي بيانات مع جهات خارجية دون موافقة صريحة. يحق لكل شخص طلب الاطلاع على بياناته أو تعديلها." },
-  { title: "سياسة تضارب المصالح",           content: "يلتزم جميع أعضاء الفريق القيادي بالإفصاح عن أي تضارب محتمل في المصالح. يُحظر التصويت في أي قرار يتعلق بمصلحة شخصية." },
+  { title: "سياسة السرية وحماية البيانات",  content: "تلتزم المبادرة بحماية البيانات الشخصية وفق اللوائح المعمول بها. لا تُشارك أي بيانات مع جهات خارجية دون موافقة صريحة. يحق لكل شخص طلب الاطلاع على بياناته أو تعديلها.", href: "/policies/privacy" },
+  { title: "سياسة تضارب المصالح",           content: "يلتزم جميع أعضاء الفريق القيادي بالإفصاح عن أي تضارب محتمل في المصالح. يُحظر التصويت في أي قرار يتعلق بمصلحة شخصية.", href: "/policies/conflict-of-interest" },
 ];
 
 function PolicyItem({ policy, index }: { policy: typeof policies[0]; index: number }) {
@@ -41,6 +44,7 @@ function PolicyItem({ policy, index }: { policy: typeof policies[0]; index: numb
       {open && (
         <div className="px-6 pb-7 text-sm leading-loose" style={{ color: "#64748B", borderTop: "1px solid #E2E8F0" }}>
           <div className="pt-4">{policy.content}</div>
+          {policy.href && <Link href={policy.href} className="inline-block mt-3 font-bold" style={{ color: "#3B5BA0" }}>صفحة السياسة الكاملة</Link>}
         </div>
       )}
     </motion.div>
@@ -48,6 +52,7 @@ function PolicyItem({ policy, index }: { policy: typeof policies[0]; index: numb
 }
 
 export default function PoliciesPage() {
+  const email = useOfficial().email ?? FALLBACK_EMAIL;
   return (
     <div>
       {/* ── Hero ── */}
@@ -82,8 +87,8 @@ export default function PoliciesPage() {
           <Shield size={20} className="flex-shrink-0" style={{ color: "#3B5BA0" }} />
           <p className="text-sm" style={{ color: "#64748B" }}>
             لاستفساراتك حول هذه اللوائح، تواصل معنا على{" "}
-            <a href="mailto:inspiredme019@gmail.com" className="font-black hover:underline" style={{ color: "#3B5BA0" }}>
-              inspiredme019@gmail.com
+            <a href={`mailto:${email}`} className="font-black hover:underline" style={{ color: "#3B5BA0" }}>
+              {email}
             </a>
           </p>
         </motion.div>

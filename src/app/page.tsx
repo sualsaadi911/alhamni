@@ -3,6 +3,8 @@ import { motion, useInView, useScroll, useTransform, AnimatePresence } from "fra
 import Link from "next/link";
 import { useRef, useState, useEffect, useCallback } from "react";
 import { useCms } from "@/lib/cms-context";
+import { Pending, useOfficial } from "@/components/Official";
+import { safeImg } from "@/lib/official";
 import { useServices } from "@/lib/services-context";
 import {
   Heart, ArrowLeft, Users, HandHeart, Handshake, Phone,
@@ -30,18 +32,19 @@ const staggerContainer = {
 /* ── Animated Counter ───────────────────────────────────── */
 function Counter({ target, suffix = "" }: { target: string; suffix?: string }) {
   // Extract number from string like "+٥٠٠٠"
-  const numStr = target.replace(/[^0-9٥-٩]/g, '');
+  const numStr = target.replace(/[^0-9٠-٩]/g, '');
   // Map arabic numerals to english for parsing
   const englishNumStr = numStr.replace(/[٠-٩]/g, d => "0123456789"["٠١٢٣٤٥٦٧٨٩".indexOf(d)]);
   const parsedTarget = parseInt(englishNumStr || "0", 10);
   
-  const [count, setCount] = useState(0);
+  const [count, setCount] = useState(parsedTarget);
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-50px" });
 
   useEffect(() => {
     if (!inView || parsedTarget === 0) return;
     let v = 0;
+    setCount(0);
     const step = Math.ceil(parsedTarget / 50);
     const t = setInterval(() => {
       v += step;
@@ -116,10 +119,14 @@ export default function HomePage() {
   const activeProjects = (projects || []).filter(p => p?.status === "active").slice(0, 3);
   const recentNews = (news || []).slice(0, 3);
 
-  const testimonials = [
-    { name: "سارة المطيري", role: "مستفيدة من البرامج تدريبية", text: "التجربة غيّرت منظوري تجاه المستقبل. حصلت على أدوات حقيقية للنجاح بفضل الورش العملية والتوجيه المستمر.", avatar: "س" },
-    { name: "عمر الغامدي", role: "متطوع ومدرب", text: "التطوع مع ألهمني كان نقطة تحول. البيئة محفزة جداً والاحترافية في العمل الإداري تجعل كل دقيقة تقضيها هنا ذات قيمة عالية.", avatar: "ع" },
-    { name: "أحمد الدوسري", role: "شريك استراتيجي", text: "منظمات غير ربحية قليلة تعمل بهذه الدرجة من الكفاءة والتأثير المباشر على حياة الشباب.", avatar: "أ" },
+  const official = useOfficial();
+  const testimonials = official.list("stories").map(s => ({ name: s.name, role: s.role, text: s.text, avatar: s.name.charAt(0) }));
+  const testimonial = testimonials[testimonialIdx] ?? testimonials[0];
+  const stats = [
+    { val: official.stats.beneficiaries, label: settings.stat1Label },
+    { val: official.stats.programs, label: settings.stat2Label },
+    { val: official.stats.partners, label: settings.stat3Label },
+    { val: official.stats.volunteers, label: settings.stat4Label },
   ];
 
   return (
@@ -201,7 +208,7 @@ export default function HomePage() {
                   <div className="w-12 h-12 rounded-2xl flex items-center justify-center mb-3 text-white" style={{ background: settings.primaryColor }}>
                     <Award size={24} />
                   </div>
-                  <h3 className="font-black text-2xl text-slate-900 mb-1">{settings.stat1Value}</h3>
+                  <h3 className="font-black text-2xl text-slate-900 mb-1">{official.stats.beneficiaries?.toLocaleString("ar-SA") ?? <Pending text="قيد التوثيق" />}</h3>
                   <p className="text-sm font-bold text-slate-500">{settings.stat1Label}</p>
                 </div>
               </motion.div>
@@ -234,17 +241,12 @@ export default function HomePage() {
       <section className="py-20 bg-white relative z-20">
         <div className="container">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 lg:gap-10">
-            {[
-              { val: settings.stat1Value, label: settings.stat1Label },
-              { val: settings.stat2Value, label: settings.stat2Label },
-              { val: settings.stat3Value, label: settings.stat3Label },
-              { val: settings.stat4Value, label: settings.stat4Label },
-            ].map((s, i) => (
+            {stats.map((s, i) => (
               <motion.div key={i} variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} custom={i}
                 className="text-center group">
                 <div className="text-4xl md:text-5xl lg:text-6xl font-black mb-3 transition-colors duration-300 group-hover:text-primary-600"
                      style={{ color: settings.primaryColor }}>
-                  <Counter target={s.val} />
+                  {s.val ? <Counter key={s.val} target={String(s.val)} /> : <Pending text="قيد التوثيق" />}
                 </div>
                 <p className="font-bold text-slate-500 text-sm md:text-base">{s.label}</p>
                 <div className="w-8 h-1 rounded-full mx-auto mt-4 transition-all duration-300 group-hover:w-16" style={{ background: settings.goldColor }} />
@@ -327,7 +329,7 @@ export default function HomePage() {
                 <motion.div key={p.id} variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} custom={i}
                   className="rounded-3xl overflow-hidden bg-white/5 border border-white/10 backdrop-blur-md group hover:-translate-y-2 transition-transform duration-300">
                   <div className="aspect-[16/10] relative overflow-hidden">
-                    <img src={p.img} alt={p.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                    <img src={safeImg(p.img)} alt={p.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
                     <div className="absolute top-4 right-4 bg-white/90 backdrop-blur text-slate-800 text-xs font-black px-3 py-1.5 rounded-full z-10">
                       {p.category}
                     </div>
@@ -434,20 +436,21 @@ export default function HomePage() {
             <h2 className="text-3xl md:text-5xl font-black text-slate-900">أصوات من المجتمع</h2>
           </div>
 
+          {!testimonial ? <div className="text-center"><Pending text="قصص المستفيدين قيد التوثيق" /></div> : (
           <div className="max-w-4xl mx-auto relative">
             <AnimatePresence mode="wait">
               <motion.div key={testimonialIdx} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.3 }}
                 className="text-center">
                 <Quote size={48} className="mx-auto mb-8 opacity-20" style={{ color: settings.primaryColor }} />
-                <p className="text-2xl md:text-3xl font-bold leading-relaxed text-slate-800 mb-10">"{testimonials[testimonialIdx].text}"</p>
+                <p className="text-2xl md:text-3xl font-bold leading-relaxed text-slate-800 mb-10">"{testimonial.text}"</p>
                 <div className="flex items-center justify-center gap-5 cursor-pointer">
                   <div className="w-14 h-14 rounded-2xl flex items-center justify-center text-white text-xl font-black shadow-lg"
                        style={{ background: `linear-gradient(135deg, ${settings.primaryColor}, ${settings.navyColor})` }}>
-                    {testimonials[testimonialIdx].avatar}
+                    {testimonial.avatar}
                   </div>
                   <div className="text-right">
-                    <p className="font-black text-lg text-slate-900">{testimonials[testimonialIdx].name}</p>
-                    <p className="text-sm font-bold text-slate-500">{testimonials[testimonialIdx].role}</p>
+                    <p className="font-black text-lg text-slate-900">{testimonial.name}</p>
+                    <p className="text-sm font-bold text-slate-500">{testimonial.role}</p>
                   </div>
                 </div>
               </motion.div>
@@ -469,6 +472,7 @@ export default function HomePage() {
               </button>
             </div>
           </div>
+          )}
         </div>
       </section>
 
@@ -493,7 +497,7 @@ export default function HomePage() {
                 <motion.div key={n.id} variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} custom={i}
                   className="bg-white rounded-[2rem] overflow-hidden border border-slate-100 shadow-[0_10px_40px_rgba(0,0,0,0.03)] group hover:-translate-y-1 transition-all">
                   <div className="aspect-[4/3] overflow-hidden relative">
-                    <img src={n.img} alt={n.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                    <img src={safeImg(n.img)} alt={n.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
                     <div className="absolute top-4 right-4 bg-white/90 backdrop-blur font-black text-xs px-3 py-1.5 rounded-full" style={{ color: settings.primaryColor }}>
                       {n.category}
                     </div>

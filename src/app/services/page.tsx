@@ -162,7 +162,7 @@ export default function ServicesPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filtered.map((s, i) => (
               <motion.div key={s.id} custom={i} variants={fadeUp} initial="hidden" animate="visible">
-                <Link href={`/services/${s.id}`}
+                <Link href={s.id.startsWith("dummy-") ? "/contact" : `/services/${s.id}`}
                   className="group block bg-white rounded-2xl border border-gray-100 overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300 h-full flex flex-col">
                   {/* Image */}
                   <div className="aspect-[16/9] relative overflow-hidden bg-primary-50">

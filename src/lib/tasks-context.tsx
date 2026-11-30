@@ -1,10 +1,12 @@
 "use client";
-import { createContext, useContext, useState, useCallback, ReactNode } from "react";
+import { createContext, useContext, useState, useEffect, useRef, useCallback, ReactNode } from "react";
 import { UserProfile, UserRole } from "./auth-context";
 import { hasPermission } from "./roles";
 import { auditLog } from "./audit-log";
 import { useCms } from "./cms-context";
 import { useAuth } from "./auth-context";
+import { supabase } from "./supabase";
+import { notifyError, postJson, SAVE_FAILED } from "./client";
 
 export type TaskStatus   = "created" | "in_progress" | "review" | "completed" | "late";
 export type TaskPriority = "urgent" | "high" | "medium" | "low";
@@ -86,127 +88,6 @@ export const PRIORITY_COLORS: Record<TaskPriority, string> = {
   low:    "bg-slate-100 text-slate-600 border border-slate-200",
 };
 
-// ── Seed tasks — UIDs match INITIAL_USERS in auth-context ─────────────────────
-const now = new Date();
-const d = (days: number) => new Date(now.getTime() + days * 86_400_000).toISOString();
-
-const SEED_TASKS: Task[] = [
-  {
-    id: "t1",
-    title: "إعداد تقرير الربع الثاني",
-    description: "تجميع وتحليل البيانات المالية للربع الثاني وإعداد التقرير الشامل.",
-    assignedTo: "u3", assignedToName: "خالد الزهراني",
-    assignedBy: "u1", assignedByName: "محمد العمري", assignedByRole: "executive_director",
-    createdAt: d(-5), dueDate: d(3),
-    priority: "high", status: "in_progress", progress: 60,
-    notes: "يجب مراجعة أرقام الربع الأول أولاً.",
-    attachments: [], tags: ["مالية", "ربعي"],
-    updateLog: [
-      {
-        id: "ul1", timestamp: d(-5), actorUid: "u1", actorName: "محمد العمري",
-        field: "الحالة", newValue: "تم الإنشاء",
-      },
-      {
-        id: "ul2", timestamp: d(-3), actorUid: "u3", actorName: "خالد الزهراني",
-        field: "الحالة", oldValue: "تم الإنشاء", newValue: "قيد التنفيذ",
-      },
-    ],
-  },
-  {
-    id: "t2",
-    title: "تحديث سياسة الخصوصية",
-    description: "مراجعة وتحديث سياسة الخصوصية وفق اللوائح الجديدة.",
-    assignedTo: "u4", assignedToName: "نورة القحطاني",
-    assignedBy: "u1", assignedByName: "محمد العمري", assignedByRole: "executive_director",
-    createdAt: d(-2), dueDate: d(7),
-    priority: "medium", status: "created", progress: 0,
-    notes: "",
-    attachments: [], tags: ["قانوني", "وثائق"],
-    updateLog: [
-      {
-        id: "ul3", timestamp: d(-2), actorUid: "u1", actorName: "محمد العمري",
-        field: "الحالة", newValue: "تم الإنشاء",
-      },
-    ],
-  },
-  {
-    id: "t3",
-    title: "نشر إعلان برنامج القيادة",
-    description: "نشر إعلان الدورة الجديدة على المنصات الرقمية وموقع الجمعية.",
-    assignedTo: "u5", assignedToName: "فيصل الدوسري",
-    assignedBy: "u1", assignedByName: "محمد العمري", assignedByRole: "executive_director",
-    createdAt: d(-8), dueDate: d(-1),
-    priority: "urgent", status: "late", progress: 30,
-    notes: "تأخر بسبب انتظار الموافقة.",
-    attachments: [], tags: ["إعلام", "برامج"],
-    updateLog: [
-      {
-        id: "ul4", timestamp: d(-8), actorUid: "u1", actorName: "محمد العمري",
-        field: "الحالة", newValue: "تم الإنشاء",
-      },
-      {
-        id: "ul5", timestamp: d(-5), actorUid: "u5", actorName: "فيصل الدوسري",
-        field: "التقدم", oldValue: "0%", newValue: "30%",
-      },
-    ],
-  },
-  {
-    id: "t4",
-    title: "اجتماع مراجعة الميزانية السنوية",
-    description: "تحضير عرض تفصيلي للميزانية السنوية لعرضه في اجتماع مجلس الإدارة.",
-    assignedTo: "u3", assignedToName: "خالد الزهراني",
-    assignedBy: "u1", assignedByName: "محمد العمري", assignedByRole: "executive_director",
-    createdAt: d(-3), dueDate: d(10),
-    priority: "high", status: "review", progress: 85,
-    notes: "بانتظار مراجعة المدير التنفيذي.",
-    attachments: [], tags: ["مالية", "مجلس"],
-    updateLog: [
-      {
-        id: "ul6", timestamp: d(-3), actorUid: "u1", actorName: "محمد العمري",
-        field: "الحالة", newValue: "تم الإنشاء",
-      },
-      {
-        id: "ul7", timestamp: d(-1), actorUid: "u3", actorName: "خالد الزهراني",
-        field: "الحالة", oldValue: "قيد التنفيذ", newValue: "قيد المراجعة",
-      },
-    ],
-  },
-  {
-    id: "t5",
-    title: "تحديث النظام الأساسي للجمعية",
-    description: "مراجعة شاملة للنظام الأساسي وإدخال التعديلات المقترحة من مجلس الإدارة.",
-    assignedTo: "u4", assignedToName: "نورة القحطاني",
-    assignedBy: "u1", assignedByName: "محمد العمري", assignedByRole: "executive_director",
-    createdAt: d(-1), dueDate: d(14),
-    priority: "medium", status: "in_progress", progress: 20,
-    notes: "",
-    attachments: [], tags: ["قانوني", "حوكمة"],
-    updateLog: [
-      {
-        id: "ul8", timestamp: d(-1), actorUid: "u1", actorName: "محمد العمري",
-        field: "الحالة", newValue: "تم الإنشاء",
-      },
-    ],
-  },
-  {
-    id: "t6",
-    title: "إطلاق حملة التواصل الاجتماعي",
-    description: "تصميم وجدولة محتوى حملة رمضان على جميع المنصات.",
-    assignedTo: "u5", assignedToName: "فيصل الدوسري",
-    assignedBy: "u2", assignedByName: "سارة الأحمدي", assignedByRole: "hr_manager",
-    createdAt: d(-2), dueDate: d(5),
-    priority: "high", status: "in_progress", progress: 45,
-    notes: "",
-    attachments: [], tags: ["إعلام", "حملة"],
-    updateLog: [
-      {
-        id: "ul9", timestamp: d(-2), actorUid: "u2", actorName: "سارة الأحمدي",
-        field: "الحالة", newValue: "تم الإنشاء",
-      },
-    ],
-  },
-];
-
 // ── Data isolation helper ─────────────────────────────────────────────────────
 /**
  * Returns only tasks the given user is allowed to see:
@@ -252,9 +133,45 @@ interface TasksContextType {
 const TasksContext = createContext<TasksContextType>({} as TasksContextType);
 
 export function TasksProvider({ children }: { children: ReactNode }) {
-  const { allUsers } = useAuth();
   const { settings } = useCms();
-  const [tasks, setTasks] = useState<Task[]>(SEED_TASKS);
+  const { profile } = useAuth();
+  const [tasks, setTasksState] = useState<Task[]>([]);
+  const latest = useRef<Task[]>([]);
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const setTasks = useCallback((next: Task[]) => { latest.current = next; setTasksState(next); }, []);
+
+  const reload = useCallback(async () => {
+    if (!profile || profile.role === "member") { setTasks([]); return; }
+    const { data, error } = await supabase.from("tasks").select("*").order("updated_at", { ascending: false });
+    if (error) notifyError("تعذّر تحميل المهام");
+    else setTasks(data.map(r => ({ ...r.data, id: r.id }) as Task));
+  }, [profile, setTasks]);
+
+  useEffect(() => { reload().catch(() => notifyError("تعذّر تحميل المهام")); }, [reload]);
+
+  // الحفظ بالتسلسل؛ عند الفشل نعيد تحميل الحالة الحقيقية
+  const persist = useCallback((run: () => PromiseLike<{ data: unknown; error: unknown }>, after?: () => void) => {
+    queue.current = queue.current.then(async () => {
+      try {
+        const { data, error } = await run();
+        if (error || (Array.isArray(data) && !data.length)) throw error ?? new Error("no rows");
+        after?.();
+      } catch {
+        notifyError(SAVE_FAILED);
+        await reload().catch(() => {});
+      }
+    });
+  }, [reload]);
+
+  const change = useCallback((id: string, fn: (t: Task) => Task, after?: (t: Task) => void) => {
+    const old = latest.current.find(t => t.id === id);
+    if (!old) return;
+    const next = fn(old);
+    setTasks(latest.current.map(t => t.id === id ? next : t));
+    persist(() => supabase.from("tasks").update({
+      assigned_to: next.assignedTo, assigned_by: next.assignedBy, data: next, updated_at: new Date().toISOString(),
+    }).eq("id", id).select("id"), () => after?.(next));
+  }, [persist, setTasks]);
 
   const getVisibleTasks = useCallback((profile: UserProfile) => {
     return filterTasksForUser(tasks, profile);
@@ -264,23 +181,12 @@ export function TasksProvider({ children }: { children: ReactNode }) {
   const triggerNotification = useCallback(async (type: "new" | "update", task: Task) => {
     if (!settings.enableTaskNotifications) return;
     
-    const userProfile = allUsers.find(u => u.uid === task.assignedTo);
-    if (!userProfile?.email) return;
-
     try {
-      await fetch("/api/tasks/notify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          type,
-          task,
-          recipientEmail: userProfile.email
-        }),
-      });
-    } catch (err) {
-      console.error("Notification trigger failed:", err);
+      await postJson("/api/tasks/notify", { type, taskId: task.id });
+    } catch {
+      notifyError("حُفظت المهمة، لكن تعذّر إرسال الإيميل");
     }
-  }, [allUsers, settings.enableTaskNotifications]);
+  }, [settings.enableTaskNotifications]);
 
   const addTask = useCallback((
     task: Omit<Task, "id" | "createdAt" | "updateLog">,
@@ -288,14 +194,14 @@ export function TasksProvider({ children }: { children: ReactNode }) {
   ) => {
     const newTask: Task = {
       ...task,
-      id: `t-${Date.now()}`,
+      id: crypto.randomUUID(),
       createdAt: new Date().toISOString(),
       updateLog: [makeLogEntry(actor, "الحالة", "تم الإنشاء")],
     };
-    setTasks(prev => [newTask, ...prev]);
-
-    // Trigger Email
-    triggerNotification("new", newTask);
+    setTasks([newTask, ...latest.current]);
+    persist(() => supabase.from("tasks").insert({
+      id: newTask.id, assigned_to: newTask.assignedTo, assigned_by: newTask.assignedBy, data: newTask,
+    }), () => triggerNotification("new", newTask));
 
     auditLog.add({
       actorUid: actor.uid, actorName: actor.name, actorRole: actor.role,
@@ -303,68 +209,63 @@ export function TasksProvider({ children }: { children: ReactNode }) {
       targetId: newTask.id, targetName: newTask.title,
       details: `مُسندة إلى: ${newTask.assignedToName}`,
     });
-  }, []);
+  }, [persist, setTasks, triggerNotification]);
 
   const updateTask = useCallback((
     id: string,
     updates: Partial<Task>,
     actor: UserProfile
   ) => {
-    setTasks(prev => prev.map(t => {
-      if (t.id !== id) return t;
-      const logEntry = makeLogEntry(actor, "تعديل", "تم التعديل");
-      const updatedTask = { ...t, ...updates, updateLog: [...t.updateLog, logEntry] };
-      
-      // Trigger Email for updates
-      triggerNotification("update", updatedTask);
-      
-      return updatedTask;
-    }));
+    change(id, t => ({
+      ...t, ...updates,
+      // التعديل لا يغيّر صاحب الإسناد الأصلي
+      assignedBy: t.assignedBy, assignedByName: t.assignedByName, assignedByRole: t.assignedByRole,
+      updateLog: [...t.updateLog, makeLogEntry(actor, "تعديل", "تم التعديل")],
+    }), next => { if (hasPermission(actor, "canAssignTasks")) triggerNotification("update", next); });
 
     auditLog.add({
       actorUid: actor.uid, actorName: actor.name, actorRole: actor.role,
       action: "task_updated", targetId: id,
     });
-  }, []);
+  }, [change, triggerNotification]);
 
   const deleteTask = useCallback((id: string, actor: UserProfile) => {
     const task = tasks.find(t => t.id === id);
-    setTasks(prev => prev.filter(t => t.id !== id));
+    setTasks(latest.current.filter(t => t.id !== id));
+    persist(() => supabase.from("tasks").delete().eq("id", id).select("id"));
 
     auditLog.add({
       actorUid: actor.uid, actorName: actor.name, actorRole: actor.role,
       action: "task_deleted", targetId: id, targetName: task?.title,
     });
-  }, [tasks]);
+  }, [tasks, persist, setTasks]);
 
   const updateProgress = useCallback((
     id: string,
     progress: number,
     actor: UserProfile
   ) => {
-    setTasks(prev => prev.map(t => {
-      if (t.id !== id) return t;
+    change(id, t => {
       let status: TaskStatus = t.status;
       if (progress === 100) status = "completed";
       else if (progress > 0 && t.status === "created") status = "in_progress";
       const logEntry = makeLogEntry(actor, "التقدم", `${progress}%`, `${t.progress}%`);
       return { ...t, progress, status, updateLog: [...t.updateLog, logEntry] };
-    }));
+    });
 
     auditLog.add({
       actorUid: actor.uid, actorName: actor.name, actorRole: actor.role,
       action: "task_progress_updated", targetId: id,
       details: `التقدم: ${progress}%`,
     });
-  }, []);
+  }, [change]);
 
   const updateStatus = useCallback((
     id: string,
     status: TaskStatus,
     actor: UserProfile
   ) => {
-    setTasks(prev => prev.map(t => {
-      if (t.id !== id) return t;
+    change(id, t => {
       let progress = t.progress;
       if (status === "completed") progress = 100;
       if (status === "created")   progress = 0;
@@ -372,14 +273,14 @@ export function TasksProvider({ children }: { children: ReactNode }) {
         actor, "الحالة", STATUS_LABELS[status], STATUS_LABELS[t.status]
       );
       return { ...t, status, progress, updateLog: [...t.updateLog, logEntry] };
-    }));
+    });
 
     auditLog.add({
       actorUid: actor.uid, actorName: actor.name, actorRole: actor.role,
       action: "task_status_changed", targetId: id,
       details: `الحالة الجديدة: ${STATUS_LABELS[status]}`,
     });
-  }, []);
+  }, [change]);
 
   return (
     <TasksContext.Provider value={{

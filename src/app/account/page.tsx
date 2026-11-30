@@ -16,13 +16,6 @@ const fadeUp = {
   visible: (i = 0) => ({ opacity: 1, y: 0, transition: { delay: i * 0.08, duration: 0.5 } }),
 };
 
-const activityLog = [
-  { action: "تسجيل الدخول",              time: "اليوم، ١٠:٢٣ص",    color: "#3B5BA0" },
-  { action: "تقديم طلب تطوع",            time: "أمس، ٣:١٥م",       color: "#059669" },
-  { action: "التبرع بمبلغ ١٠٠ ريال",     time: "قبل ٣ أيام",       color: "#D97706" },
-  { action: "تحديث معلومات الحساب",      time: "قبل أسبوع",         color: "#7C3AED" },
-];
-
 export default function AccountPage() {
   const { user, profile, logout, updateUserProfile, loading } = useAuth();
   const router = useRouter();
@@ -71,7 +64,6 @@ export default function AccountPage() {
 
   const tabs = [
     { id: "profile",   label: "الملف الشخصي", icon: User },
-    { id: "activity",  label: "النشاط",        icon: Bell },
     { id: "settings",  label: "الإعدادات",     icon: Settings },
   ] as const;
 
@@ -239,55 +231,17 @@ export default function AccountPage() {
               </div>
             )}
 
-            {/* Activity Tab */}
-            {activeTab === "activity" && (
-              <div className="card p-8">
-                <h3 className="text-lg font-black mb-6" style={{ color: "#0F172A" }}>سجل النشاط</h3>
-                <div className="space-y-3">
-                  {activityLog.map((item, i) => (
-                    <motion.div key={i} variants={fadeUp} initial="hidden" animate="visible" custom={i}
-                      className="flex items-center gap-4 p-4 rounded-2xl"
-                      style={{ background: "rgba(59,91,160,0.03)", border: "1px solid rgba(59,91,160,0.08)" }}>
-                      <div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: item.color }} />
-                      <div className="flex-1">
-                        <p className="text-sm font-semibold" style={{ color: "#64748B" }}>{item.action}</p>
-                        <p className="text-xs mt-0.5" style={{ color: "#94A3B8" }}>{item.time}</p>
-                      </div>
-                    </motion.div>
-                  ))}
-                </div>
-              </div>
-            )}
-
             {/* Settings Tab */}
             {activeTab === "settings" && (
               <div className="card p-8 space-y-5">
                 <h3 className="text-lg font-black mb-2" style={{ color: "#0F172A" }}>الإعدادات</h3>
 
-                {[
-                  { label: "إشعارات البريد الإلكتروني", desc: "استلام تحديثات المبادرة والأخبار" },
-                  { label: "النشرة البريدية",           desc: "آخر أخبار البرامج والفعاليات" },
-                  { label: "إشعارات التطوع",            desc: "فرص تطوع جديدة تناسب اهتماماتك" },
-                ].map((opt, i) => (
-                  <div key={i} className="flex items-center justify-between p-4 rounded-2xl"
-                    style={{ background: "rgba(59,91,160,0.03)", border: "1px solid rgba(59,91,160,0.08)" }}>
-                    <div>
-                      <p className="text-sm font-bold" style={{ color: "#64748B" }}>{opt.label}</p>
-                      <p className="text-xs mt-0.5" style={{ color: "#94A3B8" }}>{opt.desc}</p>
-                    </div>
-                    <label className="relative inline-flex items-center cursor-pointer">
-                      <input type="checkbox" defaultChecked={i === 0} className="sr-only peer" />
-                      <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-5 rtl:peer-checked:after:-translate-x-5 peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600" />
-                    </label>
-                  </div>
-                ))}
-
                 <div style={{ borderTop: "1px solid #E2E8F0", paddingTop: "1.25rem" }}>
                   <p className="text-sm font-bold mb-3" style={{ color: "#DC2626" }}>منطقة الخطر</p>
-                  <button className="flex items-center gap-2 text-sm font-bold px-5 py-2.5 rounded-xl transition-all"
+                  <Link href="/contact" className="inline-flex items-center gap-2 text-sm font-bold px-5 py-2.5 rounded-xl"
                     style={{ background: "rgba(220,38,38,0.07)", color: "#DC2626", border: "1px solid rgba(220,38,38,0.14)" }}>
-                    حذف الحساب
-                  </button>
+                    طلب حذف الحساب
+                  </Link>
                 </div>
               </div>
             )}

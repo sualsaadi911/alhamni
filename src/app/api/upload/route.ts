@@ -1,41 +1,27 @@
-import { NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
+import { NextRequest, NextResponse } from "next/server";
+import { requireStaff } from "@/lib/server";
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+const TYPES: Record<string, string> = {
+  "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif",
+};
+const fail = (error: string, status: number) => NextResponse.json({ success: false, error }, { status });
 
-export async function POST(request: Request) {
+export async function POST(req: NextRequest) {
+  const auth = await requireStaff(req);
+  if (!auth) return fail("غير مصرح", 403);
   try {
-    const data = await request.formData();
-    const file: File | null = data.get('file') as unknown as File;
-
-    if (!file) {
-      return NextResponse.json({ success: false, error: 'لم يتم العثور على ملف' }, { status: 400 });
-    }
-
-    const originalName = file.name || 'image.png';
-    const safeName = originalName.replace(/[^a-zA-Z0-9.\-_]/g, '_');
-    const filename = `${Date.now()}_${safeName}`;
-
-    const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
-
-    const { error } = await supabase.storage
-      .from('images')
-      .upload(filename, buffer, { contentType: file.type, upsert: false });
-
-    if (error) {
-      console.error("Supabase upload error:", error);
-      return NextResponse.json({ success: false, error: error.message }, { status: 500 });
-    }
-
-    const { data: urlData } = supabase.storage.from('images').getPublicUrl(filename);
-
-    return NextResponse.json({ success: true, url: urlData.publicUrl });
-  } catch (error) {
-    console.error("Upload error:", error);
-    return NextResponse.json({ success: false, error: 'حدث خطأ أثناء رفع الملف' }, { status: 500 });
+    const file = (await req.formData()).get("file");
+    if (!file || typeof file === "string") return fail("لم يتم العثور على ملف", 400);
+    const ext = TYPES[file.type];
+    if (!ext) return fail("المسموح: PNG, JPG, WEBP, GIF", 400);
+    if (file.size > 4 * 1024 * 1024) return fail("الحد الأقصى للصورة ٤ ميجابايت", 400);
+    const filename = `${crypto.randomUUID()}.${ext}`;
+    const bucket = auth.db.storage.from("images");
+    const { error } = await bucket.upload(filename, Buffer.from(await file.arrayBuffer()), { contentType: file.type });
+    if (error) return fail(error.message, 500);
+    return NextResponse.json({ success: true, url: bucket.getPublicUrl(filename).data.publicUrl });
+  } catch (e) {
+    console.error("Upload error:", e);
+    return fail("حدث خطأ أثناء رفع الملف", 500);
   }
 }

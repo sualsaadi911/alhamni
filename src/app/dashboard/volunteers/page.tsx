@@ -9,6 +9,7 @@ import {
   TrendingUp, Award, Bell,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
+import { useRecords } from "@/lib/use-records";
 import { hasPermission } from "@/lib/roles";
 import { useVolunteerApplications } from "@/lib/volunteer-applications-context";
 
@@ -56,90 +57,6 @@ interface VolunteerEvent {
   description: string;
 }
 
-const INITIAL: Volunteer[] = [
-  {
-    id: "1", name: "أحمد الدوسري", nationalId: "1056781234",
-    phone: "0501234567", email: "ahmed@example.com",
-    location: "الرياض — مركز الملك عبدالعزيز",
-    program: "برنامج القيادة الشبابية",
-    hours: 45, joinDate: "2024-01-15", status: "نشط",
-    notes: "متحمس، يُفضّل العمل الميداني",
-  },
-  {
-    id: "2", name: "سارة المطيري", nationalId: "1072345678",
-    phone: "0557654321", email: "sara@example.com",
-    location: "جدة — مدرسة الأمل",
-    program: "برنامج ريادة الأعمال",
-    hours: 120, joinDate: "2024-02-10", status: "نشط",
-    notes: "",
-  },
-  {
-    id: "3", name: "محمد الغامدي", nationalId: "1048765432",
-    phone: "0509876543", email: "mohammed@example.com",
-    location: "الدمام — مركز التدريب",
-    program: "الدعم الفني والتقني",
-    hours: 8, joinDate: "2023-11-20", status: "مؤرشف",
-    notes: "انقطع بسبب ظروف دراسية",
-  },
-];
-
-const INITIAL_APPLICATIONS: Application[] = [
-  {
-    id: "a1", name: "نورة القحطاني", phone: "0551234567",
-    email: "noura@example.com", program: "برنامج القيادة الشبابية",
-    message: "أرغب في المشاركة في برامج التوعية المجتمعية وتنمية مهاراتي القيادية.",
-    date: "2026-04-22", status: "قيد المراجعة",
-  },
-  {
-    id: "a2", name: "فيصل الدوسري", phone: "0509876543",
-    email: "faisal@example.com", program: "الدعم الفني والتقني",
-    message: "لدي خبرة في البرمجة وأريد المساهمة في دعم المبادرات التقنية.",
-    date: "2026-04-20", status: "قيد المراجعة",
-  },
-  {
-    id: "a3", name: "منال الشهري", phone: "0567891234",
-    email: "manal@example.com", program: "برنامج ريادة الأعمال",
-    message: "خريجة إدارة أعمال وأريد دعم رواد الأعمال الشباب.",
-    date: "2026-04-18", status: "مقبول",
-  },
-  {
-    id: "a4", name: "خالد الزهراني", phone: "0512345678",
-    email: "khalid@example.com", program: "التوعية المجتمعية",
-    message: "أحب العمل التطوعي وأريد المساهمة في مجتمعي.",
-    date: "2026-04-15", status: "مرفوض",
-  },
-];
-
-const INITIAL_EVENTS: VolunteerEvent[] = [
-  {
-    id: "e1",
-    title: "يوم التطوع الوطني",
-    date: "2026-05-10",
-    location: "الرياض — حديقة الملك عبدالله",
-    program: "الفعاليات والأنشطة",
-    spots: 50, registered: 32,
-    description: "فعالية تطوعية كبرى بمناسبة يوم التطوع الوطني — توزيع هدايا وأنشطة ترفيهية.",
-  },
-  {
-    id: "e2",
-    title: "ورشة القيادة الشبابية",
-    date: "2026-05-18",
-    location: "جدة — مركز الأعمال",
-    program: "برنامج القيادة الشبابية",
-    spots: 20, registered: 15,
-    description: "ورشة عمل تدريبية لتطوير مهارات القيادة لدى الشباب.",
-  },
-  {
-    id: "e3",
-    title: "زيارة مراكز رعاية الأطفال",
-    date: "2026-06-01",
-    location: "الدمام — مركز الأمل",
-    program: "التوعية المجتمعية",
-    spots: 15, registered: 7,
-    description: "زيارة ميدانية لدعم الأطفال في مراكز الرعاية الاجتماعية.",
-  },
-];
-
 const emptyForm: Omit<Volunteer, "id" | "status"> = {
   name: "", nationalId: "", phone: "", email: "",
   location: "", program: "", hours: 0,
@@ -167,8 +84,9 @@ export default function VolunteersPage() {
 
   const { applications, updateStatus, pendingCount: ctxPending } = useVolunteerApplications();
   const [tab, setTab] = useState<"volunteers" | "applications" | "events">("volunteers");
-  const [volunteers, setVolunteers] = useState<Volunteer[]>(INITIAL);
-  const [events]                    = useState<VolunteerEvent[]>(INITIAL_EVENTS);
+  const allowed = !!profile && hasPermission(profile, "canManageVolunteers");
+  const { items: volunteers, add: addVolunteer, update: updateVolunteer } = useRecords<Volunteer>("volunteer", allowed);
+  const { items: events, add: addEvent, remove: removeEvent } = useRecords<VolunteerEvent>("event", allowed);
   const [search, setSearch]               = useState("");
   const [filterStatus, setFilter]         = useState<VolunteerStatus | "الكل">("الكل");
   const [filterProgram, setProgram]       = useState("الكل");
@@ -219,24 +137,30 @@ export default function VolunteersPage() {
   const handleSave = async () => {
     if (!form.name.trim() || !form.phone.trim()) return;
     setSaving(true);
-    await new Promise(r => setTimeout(r, 300));
-    if (editingId) {
-      setVolunteers(prev => prev.map(v => v.id === editingId ? { ...v, ...form } : v));
-    } else {
-      setVolunteers(prev => [{ id: `v-${Date.now()}`, ...form, status: "نشط" }, ...prev]);
-    }
+    const old = volunteers.find(v => v.id === editingId);
+    const ok = old ? await updateVolunteer({ ...old, ...form }) : await addVolunteer({ ...form, status: "نشط" });
     setSaving(false);
-    setShowModal(false);
+    if (ok) setShowModal(false);
   };
 
   const handleArchive = (id: string) => {
-    setVolunteers(prev => prev.map(v =>
-      v.id === id ? { ...v, status: v.status === "نشط" ? "مؤرشف" : "نشط" } : v
-    ));
+    const v = volunteers.find(x => x.id === id);
+    if (v) updateVolunteer({ ...v, status: v.status === "نشط" ? "مؤرشف" : "نشط" });
+  };
+
+  const handleAddEvent = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const el = e.currentTarget;
+    const f = Object.fromEntries(new FormData(el)) as Record<string, string>;
+    const ok = await addEvent({
+      title: f.title, date: f.date, location: f.location, program: f.program,
+      spots: Number(f.spots), registered: 0, description: f.description,
+    });
+    if (ok) el.reset();
   };
 
   const handleAppStatus = (id: string, status: ApplicationStatus) => {
-    setApplications(prev => prev.map(a => a.id === id ? { ...a, status } : a));
+    updateStatus(id, status);
     if (selectedApp?.id === id) setSelectedApp(prev => prev ? { ...prev, status } : null);
   };
 
@@ -511,7 +435,7 @@ export default function VolunteersPage() {
                 {selectedApp.status === "مقبول" && (
                   <div className="px-6 pb-6">
                     <button onClick={() => {
-                      setApplications(prev => prev.map(a => a.id === selectedApp.id ? { ...a, status: "قيد المراجعة" } : a));
+                      updateStatus(selectedApp.id, "قيد المراجعة");
                       setSelectedApp(prev => prev ? { ...prev, status: "قيد المراجعة" } : null);
                     }}
                       className="w-full py-2.5 rounded-xl border border-gray-200 text-gray-500 text-sm font-semibold hover:bg-gray-50 transition-colors">
@@ -536,6 +460,16 @@ export default function VolunteersPage() {
           <h2 className="font-bold text-gray-700 text-sm flex items-center gap-2">
             <CalendarDays size={16} className="text-primary-500"/> الفعاليات التطوعية القادمة
           </h2>
+          <form onSubmit={handleAddEvent} className="bg-white rounded-2xl p-5 border border-primary-50 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input name="title" aria-label="اسم الفعالية" placeholder="اسم الفعالية" required className="input" />
+            <input name="date" aria-label="التاريخ" type="date" required className="input" />
+            <input name="location" aria-label="المكان" placeholder="المكان" required className="input" />
+            <input name="spots" aria-label="عدد المقاعد" type="number" min="1" placeholder="عدد المقاعد" required className="input" />
+            <select name="program" aria-label="البرنامج" className="input">{PROGRAMS.map(x => <option key={x}>{x}</option>)}</select>
+            <input name="description" aria-label="الوصف" placeholder="الوصف" className="input" />
+            <button type="submit" className="btn-primary sm:col-span-2">إضافة فعالية</button>
+          </form>
+          {events.length === 0 && <p className="text-center text-gray-400 py-8">لا توجد فعاليات</p>}
           {events.map((ev, i) => {
             const days    = daysUntil(ev.date);
             const pct     = Math.round((ev.registered / ev.spots) * 100);
@@ -563,11 +497,12 @@ export default function VolunteersPage() {
                         days <= 14 ? "bg-amber-50 text-amber-700 border border-amber-200" :
                                      "bg-sky-50 text-sky-700 border border-sky-200"
                       }`}>
-                        {days === 0 ? "اليوم" : days === 1 ? "غداً" : `بعد ${days} يوم`}
+                        {days < 0 ? "انتهت" : days === 0 ? "اليوم" : days === 1 ? "غداً" : `بعد ${days} يوم`}
                       </span>
                     </div>
 
                     <p className="text-sm text-gray-600 mb-3">{ev.description}</p>
+                    <button onClick={() => { if (confirm("حذف الفعالية؟")) removeEvent(ev.id); }} className="text-xs text-red-600 font-bold mb-3">حذف</button>
 
                     <div className="flex flex-wrap items-center gap-4 text-xs text-gray-500 mb-4">
                       <span className="flex items-center gap-1"><MapPin size={11}/> {ev.location}</span>

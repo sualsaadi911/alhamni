@@ -2,6 +2,7 @@
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/lib/auth-context";
+import { downloadDocument, uploadDocument, useRecords } from "@/lib/use-records";
 import { hasPermission } from "@/lib/roles";
 import { TrendingUp, TrendingDown, DollarSign, PieChart, Download, Plus, X, Save } from "lucide-react";
 
@@ -13,25 +14,21 @@ const fadeUp = {
 type TransactionType = "income" | "expense";
 
 interface Transaction {
-  id: number;
+  id: string;
   desc: string;
   amount: number;
   type: TransactionType;
   date: string;
   category: string;
   fileName?: string;
+  filePath?: string;
 }
-
-const initialTransactions: Transaction[] = [
-  { id: 1, desc: "تبرع من مؤسسة الراجحي الخيرية", amount: 50000, type: "income", date: "2024-02-01", category: "تبرعات" },
-  { id: 2, desc: "مصاريف تنظيم فعالية القيادة", amount: 12000, type: "expense", date: "2024-02-05", category: "برامج وفعاليات" },
-  { id: 3, desc: "رسوم اشتراكات الأعضاء - الربع الثاني", amount: 8500, type: "income", date: "2024-02-10", category: "اشتراكات" },
-  { id: 4, desc: "رواتب الفريق - شهر فبراير", amount: 25000, type: "expense", date: "2024-02-28", category: "رواتب وأجور" },
-];
 
 export default function FinancePage() {
   const { profile } = useAuth();
-  const [transactions, setTransactions] = useState<Transaction[]>(initialTransactions);
+  const { items: transactions, add } = useRecords<Transaction>("finance", !!profile && hasPermission(profile, "canViewFinance"));
+  const [file, setFile] = useState<File | null>(null);
+  const [saving, setSaving] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState({ desc: "", amount: "", type: "income" as TransactionType, category: "أخرى", fileName: "" });
 
@@ -76,13 +73,27 @@ export default function FinancePage() {
     );
   }
 
-  const handleAddTransaction = () => {
+  const exportReport = async () => {
+    const XLSX = await import("xlsx");
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(transactions.map(t => ({
+      "التاريخ": t.date, "الوصف": t.desc, "النوع": t.type === "income" ? "إيراد" : "مصروف",
+      "التصنيف": t.category, "المبلغ": t.amount,
+    }))), "الحركات المالية");
+    XLSX.writeFile(wb, "التقرير_المالي.xlsx");
+  };
+
+  const handleAddTransaction = async () => {
+    if (saving) return;
     if (!form.desc || !form.amount) return alert("الرجاء تعبئة الوصف والمبلغ");
     const numAmount = parseFloat(form.amount);
     if (isNaN(numAmount) || numAmount <= 0) return alert("المبلغ غير صالح");
 
-    const newTx: Transaction = {
-      id: Date.now(),
+    setSaving(true);
+    const filePath = file ? await uploadDocument("finance", file) : undefined;
+    if (filePath === null) { setSaving(false); return; }
+    const newTx: Omit<Transaction, "id"> = {
+      filePath,
       desc: form.desc,
       amount: numAmount,
       type: form.type,
@@ -91,7 +102,10 @@ export default function FinancePage() {
       fileName: form.fileName,
     };
 
-    setTransactions([newTx, ...transactions]);
+    const ok = await add(newTx);
+    setSaving(false);
+    if (!ok) return;
+    setFile(null);
     setShowModal(false);
     setForm({ desc: "", amount: "", type: "income", category: "أخرى", fileName: "" });
   };
@@ -107,7 +121,7 @@ export default function FinancePage() {
           <button onClick={() => setShowModal(true)} className="btn-primary flex items-center gap-2">
             <Plus size={18} /> حركة جديدة
           </button>
-          <button className="btn-outline flex items-center gap-2">
+          <button onClick={exportReport} className="btn-outline flex items-center gap-2">
             <Download size={18} /> تقرير
           </button>
         </div>
@@ -147,6 +161,7 @@ export default function FinancePage() {
                       <p className="font-bold text-gray-800 text-sm">{t.desc}</p>
                       <div className="flex gap-2 text-xs text-gray-400 mt-1 font-medium pb-1">
                         <span>{t.date}</span> • <span>{t.category}</span>
+                        {t.filePath && <button onClick={() => downloadDocument(t.filePath, t.fileName)} className="text-primary-600 underline">المرفق</button>}
                       </div>
                     </div>
                   </div>
@@ -248,7 +263,7 @@ export default function FinancePage() {
                      <input type="file" name="invoice_upload" className="hidden" 
                         onChange={(e) => {
                           const file = e.target.files?.[0];
-                          if(file) setForm({...form, fileName: file.name});
+                          if(file) { setFile(file); setForm({...form, fileName: file.name}); }
                         }} 
                      />
                   </label>
@@ -256,7 +271,7 @@ export default function FinancePage() {
               </div>
 
               <div className="mt-8">
-                <button onClick={handleAddTransaction} className="btn-primary w-full py-4 justify-center text-sm shadow-lg shadow-primary-500/20"><Save size={18} className="ml-2"/> اعتماد وتأكيد الحسابة</button>
+                <button onClick={handleAddTransaction} disabled={saving} className="btn-primary w-full py-4 justify-center text-sm shadow-lg shadow-primary-500/20"><Save size={18} className="ml-2"/> اعتماد وتأكيد الحسابة</button>
               </div>
             </motion.div>
           </div>

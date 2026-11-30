@@ -136,6 +136,20 @@ export default function BoardPage() {
           
         </div>
         
+        <div id="leadership" className="container max-w-5xl grid grid-cols-1 md:grid-cols-2 gap-5">
+          {activeMembers.map(m => (
+            <div key={m.id} className="card p-6 flex gap-4">
+              {m.img ? <img src={m.img} alt={m.name} className="w-16 h-16 rounded-2xl object-cover flex-shrink-0" />
+                : <div className="w-16 h-16 rounded-2xl bg-slate-100 text-slate-500 font-black flex items-center justify-center flex-shrink-0">{m.name.replace(/^أ\.\s*/, "").charAt(0)}</div>}
+              <div>
+                <h3 className="font-black text-slate-900">{m.name}</h3>
+                <p className="text-xs font-bold text-primary-600 mb-2">{m.title}</p>
+                <p className="text-sm text-slate-500 leading-relaxed">{m.bio || "النبذة قيد الإضافة"}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+
         <style dangerouslySetInnerHTML={{__html: `
           .custom-scrollbar::-webkit-scrollbar { height: 6px; }
           .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }

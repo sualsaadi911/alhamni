@@ -1,75 +1,22 @@
-import { NextRequest, NextResponse } from 'next/server';
-
-/**
- * Mock Email Service
- * In production, replace this with Nodemailer, Resend, or SendGrid.
- */
-async function sendMockEmail(data: {
-  to: string;
-  subject: string;
-  templateName: string;
-  variables: Record<string, string>;
-}) {
-  console.log('--- 📧 MOCK EMAIL SENT ---');
-  console.log(`To: ${data.to}`);
-  console.log(`Subject: ${data.subject}`);
-  console.log('Content:');
-  
-  let content = "";
-  if (data.templateName === 'new_task') {
-    content = `
-السلام عليكم،
-تم إسناد مهمة جديدة إليك.
-عنوان المهمة: ${data.variables.title}
-تاريخ التسليم: ${data.variables.dueDate}
-
-يرجى الدخول إلى النظام للاطلاع على التفاصيل وتنفيذ المهمة في الوقت المحدد.
-رابط المهمة: ${data.variables.link}
-
-مع خالص التحية.
-    `;
-  } else if (data.templateName === 'update_task') {
-    content = `
-السلام عليكم،
-تم تحديث المهمة المسندة إليك: ${data.variables.title}
-تاريخ التسليم الجديد: ${data.variables.dueDate}
-
-يرجى الدخول للمراجعة.
-    `;
-  }
-  
-  console.log(content);
-  console.log('---------------------------');
-  return { success: true };
-}
+import { NextRequest, NextResponse } from "next/server";
+import { denied, escapeHtml, mailConfigured, requireStaff, sendMail } from "@/lib/server";
 
 export async function POST(req: NextRequest) {
+  const auth = await requireStaff(req, "canAssignTasks");
+  if (!auth) return denied();
+  if (!mailConfigured()) return NextResponse.json({ skipped: true });
   try {
-    const body = await req.json();
-    const { type, task, recipientEmail } = body;
-
-    if (!recipientEmail || !task) {
-      return NextResponse.json({ error: 'Missing data' }, { status: 400 });
-    }
-
-    // Determine Subject
-    const subject = type === 'new' ? 'إشعار بمهمة جديدة' : 'تحديث في مهمة مسندة';
-    const templateName = type === 'new' ? 'new_task' : 'update_task';
-
-    // Send the "Email"
-    await sendMockEmail({
-      to: recipientEmail,
-      subject,
-      templateName,
-      variables: {
-        title: task.title,
-        dueDate: new Date(task.dueDate).toLocaleDateString('ar-SA'),
-        link: `${req.nextUrl.origin}/dashboard/tasks`
-      }
-    });
-
+    const { type, taskId } = await req.json();
+    const { data: row } = await auth.db.from("tasks").select("*").eq("id", taskId).single();
+    if (!row) return NextResponse.json({ error: "المهمة غير موجودة" }, { status: 404 });
+    const { data: user } = await auth.db.from("profiles").select("email").eq("id", row.assigned_to).single();
+    if (!user) return NextResponse.json({ error: "المستلم غير موجود" }, { status: 404 });
+    const label = type === "new" ? "إشعار بمهمة جديدة" : "تحديث في مهمة مسندة";
+    await sendMail(user.email, label, `<div dir="rtl"><p>السلام عليكم،</p><p>${label}: <b>${escapeHtml(row.data.title)}</b></p>
+<p>تاريخ التسليم: ${new Date(row.data.dueDate).toLocaleDateString("ar-SA")}</p>
+<p><a href="${req.nextUrl.origin}/dashboard/tasks">فتح المهام</a></p></div>`);
     return NextResponse.json({ success: true });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (e) {
+    return NextResponse.json({ error: e instanceof Error ? e.message : "خطأ" }, { status: 500 });
   }
 }

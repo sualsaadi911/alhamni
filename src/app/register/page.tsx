@@ -3,6 +3,9 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { formMessage } from "@/lib/client";
+import { FormError, validEmail, validName } from "@/lib/validation";
+import { useFormGuard } from "@/components/FormGuard";
 import { useAuth } from "@/lib/auth-context";
 import { Eye, EyeOff, UserPlus, AlertCircle, CheckCircle, User, Mail, Lock, HandHeart, Users } from "lucide-react";
 
@@ -20,22 +23,31 @@ export default function RegisterPage() {
   const [showPass, setShowPass] = useState(false);
   const [error,    setError]    = useState("");
   const [loading,  setLoading]  = useState(false);
+  const [confirmSent, setConfirmSent] = useState(false);
   const { register } = useAuth();
+  const guard = useFormGuard();
   const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    if (password.length < 6) { setError("كلمة المرور يجب أن تكون ٦ أحرف على الأقل"); return; }
+    if (password.length < 8) { setError("كلمة المرور يجب أن تكون ٨ أحرف على الأقل"); return; }
     if (password !== confirm) { setError("كلمتا المرور غير متطابقتين"); return; }
+    try {
+      guard.check();
+      if (!validName(name.trim())) throw new FormError("اكتب الاسم بحروف فقط (٣ أحرف على الأقل)");
+      if (!validEmail(email.trim())) throw new FormError("البريد الإلكتروني غير صحيح");
+      if (!/\p{L}/u.test(password) || !/\d/.test(password)) throw new FormError("كلمة المرور يجب أن تحتوي حرفاً ورقماً");
+    } catch (err) { setError(formMessage(err)); return; }
     setLoading(true);
     try {
-      await register(email, password, name, role);
-      router.push("/account");
+      const { needsConfirmation } = await register(email.trim(), password, name.trim(), role);
+      if (needsConfirmation) setConfirmSent(true);
+      else router.push("/account");
     } catch (err: unknown) {
       const code = (err as { code?: string })?.code;
-      if (code === "auth/email-already-in-use") setError("هذا البريد الإلكتروني مستخدم مسبقاً");
-      else if (code === "auth/invalid-email")   setError("البريد الإلكتروني غير صالح");
+      if (code === "user_already_exists") setError("هذا البريد الإلكتروني مستخدم مسبقاً");
+      else if (code === "email_address_invalid")   setError("البريد الإلكتروني غير صالح");
       else setError("حدث خطأ، يرجى المحاولة لاحقاً");
     } finally {
       setLoading(false);
@@ -72,7 +84,9 @@ export default function RegisterPage() {
           <p className="mt-1.5 text-sm" style={{ color: "#64748B" }}>انضم إلى مجتمع ألهمني وكن جزءاً من التغيير</p>
         </div>
 
+        {confirmSent && <p role="status" className="mx-10 mt-8 p-4 rounded-2xl bg-emerald-50 text-emerald-700 text-sm font-bold">أرسلنا رابط تأكيد إلى بريدك. افتحه ثم سجّل الدخول.</p>}
         <form onSubmit={handleSubmit} className="px-10 py-8 space-y-5">
+          {guard.field}
           {/* Role Selection */}
           <div>
             <label className="label">نوع العضوية</label>

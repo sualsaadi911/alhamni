@@ -28,6 +28,7 @@ const navLinks: NavItem[] = [
       { href: "/volunteer", label: "التطوع" },
       { href: "/partners",  label: "الشركاء" },
       { href: "/services",  label: "خدماتنا" },
+      { href: "/impact",    label: "إثبات الأثر" },
     ],
   },
   {
@@ -150,7 +151,7 @@ export default function Navbar() {
           <Link href="/" className="flex items-center gap-3 flex-shrink-0 group">
             <div className="h-10 overflow-hidden flex items-center">
               <img
-                src={scrolled || !isHomepage ? "/logo.png" : "/logo- بالعرض وابيض.png"}
+                src={scrolled || !isHomepage ? "/logo.png" : "/logo-wide-white.png"}
                 alt="ألهمني"
                 className="h-14 w-auto object-contain transition-transform duration-300 group-hover:scale-110"
               />

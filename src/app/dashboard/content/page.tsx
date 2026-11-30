@@ -12,6 +12,7 @@ import {
   Settings, Plus, Edit3, Trash2, Save, X, Image, Palette,
   Globe, Phone, Mail, Eye, EyeOff, Star, StarOff, Bell,
 } from "lucide-react";
+import { PLACEHOLDER_IMG } from "@/lib/official";
 import ImageUpload from "@/components/ImageUpload";
 
 const fadeUp = {
@@ -127,31 +128,9 @@ function SettingsTab() {
         </div>
       </div>
 
-      {/* Stats */}
-      <div className="bg-white rounded-2xl p-6 shadow-sm border border-primary-50">
-        <div className="flex items-center gap-2 mb-5">
-          <FileText size={18} className="text-primary-500" />
-          <h3 className="font-bold text-gray-800">إحصائيات الصفحة الرئيسية</h3>
-        </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {([1,2,3,4] as const).map(n => (
-            <div key={n} className="space-y-2">
-              <div>
-                <label className="block text-xs font-bold text-gray-600 mb-1">القيمة {n}</label>
-                <input value={form[`stat${n}Value` as keyof SiteSettings] as string}
-                  onChange={e => setForm({ ...form, [`stat${n}Value`]: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300" />
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-gray-600 mb-1">التسمية {n}</label>
-                <input value={form[`stat${n}Label` as keyof SiteSettings] as string}
-                  onChange={e => setForm({ ...form, [`stat${n}Label`]: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300" />
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+      <p className="bg-white rounded-2xl p-6 shadow-sm border border-primary-50 text-sm text-gray-600">
+        أرقام الأثر (المستفيدون والبرامج والشركاء والمتطوعون) تُدخل وتُعتمد من صفحة «البيانات الرسمية».
+      </p>
 
       {/* Colors */}
       <div className="bg-white rounded-2xl p-6 shadow-sm border border-primary-50">
@@ -237,7 +216,7 @@ function NewsTab() {
     const data: Omit<NewsArticle, "id"> = {
       title: form.title, summary: form.summary, category: form.category,
       date: form.date || new Date().toLocaleDateString("ar-SA"),
-      img: form.img || "https://picsum.photos/seed/news/800/400",
+      img: form.img || PLACEHOLDER_IMG,
       author: form.author, readTime: form.readTime,
       tags: form.tags.split(/[،,]/).map(t => t.trim()).filter(Boolean),
       featured: form.featured, content: form.content,
@@ -414,7 +393,7 @@ function ProjectsTab() {
       title: form.title, desc: form.desc, fullDesc: form.fullDesc,
       category: form.category, status: form.status, progress: Number(form.progress),
       location: form.location, year: form.year, beneficiaries: form.beneficiaries,
-      img: form.img || "https://picsum.photos/seed/proj/800/400",
+      img: form.img || PLACEHOLDER_IMG,
       color: form.color,
       goals: form.goals.split("\n").map(g => g.trim()).filter(Boolean),
       team: form.team.split(/[،,]/).map(t => t.trim()).filter(Boolean),
@@ -842,6 +821,7 @@ function BoardTab() {
 // ── Main Page ──────────────────────────────────────────────────────────────────
 export default function ContentPage() {
   const { profile } = useAuth();
+  const { loaded } = useCms();
   const [tab, setTab] = useState<Tab>("settings");
 
   if (!profile || !hasPermission(profile, "canManageMedia")) {
@@ -883,7 +863,7 @@ export default function ContentPage() {
 
       {/* Tab Content */}
       <motion.div key={tab} variants={fadeUp} initial="hidden" animate="visible">
-        {tab === "settings"      && <SettingsTab />}
+        {tab === "settings"      && <SettingsTab key={String(loaded)} />}
         {tab === "news"          && <NewsTab />}
         {tab === "projects"      && <ProjectsTab />}
         {tab === "announcements" && <AnnouncementsTab />}

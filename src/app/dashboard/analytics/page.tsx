@@ -3,13 +3,22 @@ import { motion } from "framer-motion";
 import { Users, HeartHandshake, CheckCircle, Clock, MapPin, Activity } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { useVolunteerApplications } from "@/lib/volunteer-applications-context";
-import { auditLog, AUDIT_ACTION_LABELS } from "@/lib/audit-log";
-import { useMemo } from "react";
+import { auditLog, AuditEntry, AUDIT_ACTION_LABELS } from "@/lib/audit-log";
+import { hasPermission } from "@/lib/roles";
+import { notifyError } from "@/lib/client";
+import { useEffect, useState } from "react";
 
 export default function AnalyticsPage() {
   const { allUsers } = useAuth();
   const { applications } = useVolunteerApplications();
-  const logs = useMemo(() => auditLog.getAll().slice(0, 8), []);
+  const { profile } = useAuth();
+  const [logs, setLogs] = useState<AuditEntry[]>([]);
+  const allowed = !!profile && hasPermission(profile, "canViewAnalytics");
+  useEffect(() => {
+    if (allowed) auditLog.getAll(8).then(setLogs).catch(() => notifyError("تعذّر تحميل السجل"));
+  }, [allowed]);
+
+  if (!allowed) return <p className="text-center text-gray-500 py-24 font-bold">ليس لديك صلاحية الوصول</p>;
 
   const activeUsers  = allUsers.filter(u => u.status === "active").length;
   const pending      = applications.filter(a => a.status === "قيد المراجعة").length;

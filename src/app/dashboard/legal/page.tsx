@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/lib/auth-context";
+import { downloadDocument, uploadDocument, useRecords } from "@/lib/use-records";
 import { hasPermission } from "@/lib/roles";
 import { Lock, Scale, FileText, Plus, Edit3, Trash2, Save, X, Download, Eye } from "lucide-react";
 
@@ -14,24 +15,16 @@ type DocType = "نظام" | "لائحة" | "سياسة" | "تقرير" | "عقد
 type DocStatus = "نشط" | "مسودة" | "منشور" | "أرشيف";
 
 interface LegalDoc {
-  id: number;
+  id: string;
   title: string;
   type: DocType;
   status: DocStatus;
   date: string;
   description: string;
   fileName?: string;
+  filePath?: string;
   sharedWithMedia?: boolean;
 }
-
-const initialDocs: LegalDoc[] = [
-  { id: 1, title: "النظام الأساسي للجمعية", type: "نظام", status: "نشط", date: "١٤٤٥/٠١/١٥", description: "الوثيقة التأسيسية للجمعية وأهدافها وهيكلها التنظيمي", fileName: "statute_v2.pdf" },
-  { id: 2, title: "لائحة الحوكمة والرقابة", type: "لائحة", status: "نشط", date: "١٤٤٥/٠٣/٢٠", description: "إطار الحوكمة الداخلي وآليات الرقابة والمساءلة", fileName: "governance_rules.pdf" },
-  { id: 3, title: "سياسة إدارة المخاطر", type: "سياسة", status: "مسودة", date: "١٤٤٦/٠١/١٠", description: "منهجية تحديد وتقييم وإدارة المخاطر التشغيلية" },
-  { id: 4, title: "تقرير الحوكمة السنوي ٢٠٢٤", type: "تقرير", status: "منشور", date: "١٤٤٦/٠٢/٠١", description: "التقرير السنوي لأداء منظومة الحوكمة والامتثال", fileName: "annual_report_24.pdf", sharedWithMedia: true },
-  { id: 5, title: "لائحة الموارد البشرية", type: "لائحة", status: "نشط", date: "١٤٤٥/٠٦/٠١", description: "سياسات التوظيف والتطوير الوظيفي وإدارة الأداء", fileName: "hr_rules_v3.pdf" },
-  { id: 6, title: "سياسة الخصوصية وحماية البيانات", type: "سياسة", status: "نشط", date: "١٤٤٥/٠٨/١٠", description: "إطار حماية البيانات الشخصية وفق أنظمة المملكة", fileName: "privacy_policy.pdf", sharedWithMedia: true },
-];
 
 const TYPE_OPTIONS: DocType[] = ["نظام", "لائحة", "سياسة", "تقرير", "عقد", "قرار"];
 const STATUS_OPTIONS: DocStatus[] = ["نشط", "مسودة", "منشور", "أرشيف"];
@@ -54,9 +47,11 @@ const STATUS_COLORS: Record<DocStatus, string> = {
 
 export default function LegalPage() {
   const { profile } = useAuth();
-  const [docs, setDocs] = useState<LegalDoc[]>(initialDocs);
+  const { items: docs, add, update, remove } = useRecords<LegalDoc>("legal", !!profile && hasPermission(profile, "canManageLegal"));
+  const [file, setFile] = useState<File | null>(null);
+  const [saving, setSaving] = useState(false);
   const [showModal, setShowModal] = useState(false);
-  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [previewDoc, setPreviewDoc] = useState<LegalDoc | null>(null);
   const [filterType, setFilterType] = useState<string>("الكل");
   const [search, setSearch] = useState("");
@@ -81,32 +76,33 @@ export default function LegalPage() {
   });
 
   const openAdd = () => {
+    setFile(null);
     setEditingId(null);
     setForm({ title: "", type: "لائحة", status: "مسودة", description: "", fileName: "", sharedWithMedia: false });
     setShowModal(true);
   };
 
   const openEdit = (doc: LegalDoc) => {
+    setFile(null);
     setEditingId(doc.id);
     setForm({ title: doc.title, type: doc.type, status: doc.status, description: doc.description, fileName: doc.fileName || "", sharedWithMedia: doc.sharedWithMedia || false });
     setShowModal(true);
   };
 
-  const handleSave = () => {
-    if (!form.title.trim()) return;
-    const today = new Date().toLocaleDateString("ar-SA-u-nu-latn");
-    if (editingId) {
-      setDocs(prev => prev.map(d => d.id === editingId ? { ...d, ...form } : d));
-    } else {
-      setDocs(prev => [...prev, { id: Date.now(), ...form, date: today }]);
-    }
-    setShowModal(false);
+  const handleSave = async () => {
+    if (!form.title.trim() || saving) return;
+    setSaving(true);
+    const old = docs.find(d => d.id === editingId);
+    const filePath = file ? await uploadDocument("legal", file) : old?.filePath;
+    const ok = filePath !== null && (old
+      ? await update({ ...old, ...form, filePath })
+      : await add({ ...form, filePath, date: new Date().toLocaleDateString("ar-SA-u-nu-latn") }));
+    setSaving(false);
+    if (ok) setShowModal(false);
   };
 
-  const handleDelete = (id: number) => {
-    if (confirm("هل تريد حذف هذه الوثيقة؟")) {
-      setDocs(prev => prev.filter(d => d.id !== id));
-    }
+  const handleDelete = (id: string) => {
+    if (confirm("هل تريد حذف هذه الوثيقة؟")) remove(id);
   };
 
   const stats = [
@@ -201,7 +197,7 @@ export default function LegalPage() {
                         className="w-8 h-8 rounded-lg bg-blue-50 hover:bg-blue-100 flex items-center justify-center text-blue-500 transition-colors" title="معاينة">
                         <Eye size={14} />
                       </button>
-                      <button className="w-8 h-8 rounded-lg bg-gray-50 hover:bg-gray-100 flex items-center justify-center text-gray-500 transition-colors" title="تحميل">
+                      <button onClick={() => downloadDocument(doc.filePath, doc.fileName)} className="w-8 h-8 rounded-lg bg-gray-50 hover:bg-gray-100 flex items-center justify-center text-gray-500 transition-colors" title="تحميل">
                         <Download size={14} />
                       </button>
                       <button onClick={() => openEdit(doc)}
@@ -282,22 +278,15 @@ export default function LegalPage() {
                      <input type="file" name="file_upload" className="hidden" 
                         onChange={(e) => {
                           const file = e.target.files?.[0];
-                          if(file) setForm({...form, fileName: file.name});
+                          if(file) { setFile(file); setForm({...form, fileName: file.name}); }
                         }} 
                      />
                   </label>
                 </div>
 
-                {/* Media Share Toggle */}
-                <label className="flex items-center gap-3 p-3 bg-blue-50/50 rounded-xl border border-blue-100 cursor-pointer">
-                  <input type="checkbox" checked={form.sharedWithMedia} onChange={e => setForm({...form, sharedWithMedia: e.target.checked})}
-                    className="w-5 h-5 text-primary-600 rounded border-gray-300 focus:ring-primary-500" />
-                  <span className="text-sm font-semibold text-primary-800">مشاركة الوثيقة مباشرة كخبر أو تعميم مع قسم (إدارة المحتوى والإعلام)</span>
-                </label>
-
               </div>
               <div className="flex gap-3 mt-8">
-                <button onClick={handleSave} className="flex-1 btn-primary flex items-center justify-center gap-2">
+                <button onClick={handleSave} disabled={saving} className="flex-1 btn-primary flex items-center justify-center gap-2">
                   <Save size={18} /> حفظ
                 </button>
                 <button onClick={() => setShowModal(false)} className="flex-1 btn-outline">إلغاء</button>
@@ -327,7 +316,7 @@ export default function LegalPage() {
                 <p className="text-sm text-gray-400">تاريخ الإصدار: {previewDoc.date}</p>
               </div>
               <div className="flex gap-3 mt-8">
-                <button className="flex-1 btn-primary flex items-center justify-center gap-2">
+                <button onClick={() => downloadDocument(previewDoc.filePath, previewDoc.fileName)} className="flex-1 btn-primary flex items-center justify-center gap-2">
                   <Download size={18} /> تحميل الوثيقة
                 </button>
                 <button onClick={() => setPreviewDoc(null)} className="flex-1 btn-outline">إغلاق</button>

@@ -1,65 +1,28 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from "next/server";
+import { denied, escapeHtml, requireStaff, sendMail } from "@/lib/server";
 
-/**
- * Mock Email Service
- */
-async function sendMockEmail(to: string, subject: string, content: string) {
-  console.log(`--- 📧 CRON EMAIL SENT to ${to} ---`);
-  console.log(`Subject: ${subject}`);
-  console.log(`Content: ${content}`);
-  console.log('---------------------------');
-  return { success: true };
-}
-
+// تذكير يدوي: المهام المتأخرة أو المستحقة خلال 48 ساعة
 export async function POST(req: NextRequest) {
+  const auth = await requireStaff(req, "canAssignTasks");
+  if (!auth) return denied();
   try {
-    const { tasks, users } = await req.json();
-
-    if (!tasks || !Array.isArray(tasks)) {
-      return NextResponse.json({ error: 'Tasks list required' }, { status: 400 });
+    const [{ data: rows, error }, { data: users }] = await Promise.all([
+      auth.db.from("tasks").select("*"), auth.db.from("profiles").select("id,email"),
+    ]);
+    if (error) throw new Error(error.message);
+    const emails = new Map((users ?? []).map(u => [u.id, u.email]));
+    let sent = 0;
+    for (const row of rows ?? []) {
+      const hours = (new Date(row.data.dueDate).getTime() - Date.now()) / 36e5;
+      const to = emails.get(row.assigned_to);
+      if (row.data.status === "completed" || !to || !(hours <= 48)) continue;
+      const subject = hours <= 0 ? "تنبيه: تأخرت المهمة عن موعدها"
+        : `تذكير: أقل من ${hours <= 24 ? 24 : 48} ساعة على المهمة`;
+      await sendMail(to, subject, `<div dir="rtl"><p>السلام عليكم،</p><p>${subject}: <b>${escapeHtml(row.data.title)}</b></p></div>`);
+      sent++;
     }
-
-    const now = new Date();
-    const notificationsSent = [];
-
-    for (const task of tasks) {
-      if (task.status === 'completed') continue;
-
-      const dueDate = new Date(task.dueDate);
-      const diffMs = dueDate.getTime() - now.getTime();
-      const diffHours = diffMs / (1000 * 60 * 60);
-
-      const user = users.find((u: any) => u.uid === task.assignedTo);
-      if (!user?.email) continue;
-
-      let type = "";
-      let subject = "";
-      let message = "";
-
-      // Logic for 48h, 24h and Overdue
-      if (diffHours <= 0) {
-        type = "overdue";
-        subject = "⚠️ تنبيه: تأخرت المهمة عن موعدها";
-        message = `السلام عليكم، المهمة "${task.title}" قد تجاوزت موعد التسليم النهائي (${new Date(task.dueDate).toLocaleDateString('ar-SA')}). يرجى التحديث فوراً.`;
-      } else if (diffHours <= 24 && diffHours > 20) {
-        // Simple window check to avoid double-sending if run hourly
-        type = "24h";
-        subject = "⏳ تذكير: 24 ساعة متبقية على المهمة";
-        message = `السلام عليكم، متبقي 24 ساعة فقط لتسليم المهمة: ${task.title}.`;
-      } else if (diffHours <= 48 && diffHours > 44) {
-        type = "48h";
-        subject = "🔔 تذكير: 48 ساعة متبقية على المهمة";
-        message = `السلام عليكم، متبقي 48 ساعة لتسليم المهمة: ${task.title}. موعد التسليم: ${new Date(task.dueDate).toLocaleDateString('ar-SA')}.`;
-      }
-
-      if (type) {
-        await sendMockEmail(user.email, subject, message);
-        notificationsSent.push({ taskId: task.id, type, email: user.email });
-      }
-    }
-
-    return NextResponse.json({ success: true, notificationsSent });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ success: true, sent });
+  } catch (e) {
+    return NextResponse.json({ error: e instanceof Error ? e.message : "خطأ" }, { status: 500 });
   }
 }

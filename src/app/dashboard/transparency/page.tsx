@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useGovernance } from "@/lib/governance-context";
+import { useGovernance, ComplianceStatus } from "@/lib/governance-context";
 import { useAuth } from "@/lib/auth-context";
 import { hasPermission } from "@/lib/roles";
 import { motion, AnimatePresence } from "framer-motion";
@@ -15,7 +15,7 @@ import {
 } from "recharts";
 import * as XLSX from "xlsx";
 import jsPDF from "jspdf";
-import "jspdf-autotable";
+import autoTable from "jspdf-autotable";
 
 export default function TransparencyDashboard() {
   const { profile } = useAuth();
@@ -93,7 +93,7 @@ export default function TransparencyDashboard() {
       q.status === "yes" ? "متحقق" : q.status === "partial" ? "جزئي" : "غير متحقق"
     ]);
 
-    (doc as any).autoTable({
+    autoTable(doc, {
       head: [["#", "السؤال", "الوزن", "الحالة"]],
       body: tableData,
       startY: 25,

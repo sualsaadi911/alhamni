@@ -1,6 +1,10 @@
 "use client";
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useRef } from "react";
 import { auditLog } from "./audit-log";
+import { supabase } from "./supabase";
+import { useAuth } from "./auth-context";
+import { notifyError, SAVE_FAILED } from "./client";
+import { hasPermission } from "./roles";
 
 export type ReportCategory = "financial" | "administrative" | "ethical" | "other";
 export type ReportStatus = "new" | "reviewing" | "resolved" | "dismissed";
@@ -28,85 +32,70 @@ interface ReportsState {
 
 interface ReportsContextType {
   state: ReportsState;
-  submitReport: (report: Omit<ReportItem, "id" | "trackingId" | "status" | "timestamp" | "internalNotes">) => string;
+  submitReport: (report: Omit<ReportItem, "id" | "trackingId" | "status" | "timestamp" | "internalNotes">) => Promise<string>;
   updateReportStatus: (id: string, status: ReportStatus, note?: string) => void;
-  getReportByTrackingId: (trackingId: string) => ReportItem | undefined;
 }
 
 const ReportsContext = createContext<ReportsContextType | undefined>(undefined);
 
-const STORAGE_KEY = "alhumani_reports_v1";
+function mapReport(r: any): ReportItem {
+  return {
+    id: r.id, trackingId: r.tracking_id, category: r.category, title: r.title, description: r.description,
+    status: r.status, priority: r.priority, timestamp: r.created_at, isAnonymous: r.is_anonymous,
+    reporterName: r.reporter_name ?? undefined, reporterContact: r.reporter_contact ?? undefined,
+    internalNotes: r.internal_notes ?? undefined,
+  };
+}
 
 export function ReportsProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<ReportsState>({ reports: [] });
 
-  // Load from localStorage
+  const { profile } = useAuth();
+  const canManage = !!profile && hasPermission(profile, "canManageReports");
+  const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      try {
-        setState(JSON.parse(saved));
-      } catch (e) {
-        console.error("Failed to parse reports", e);
-      }
-    }
-  }, []);
-
-  // Save to localStorage
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  }, [state]);
-
-  const submitReport = (data: any) => {
-    const id = Math.random().toString(36).substr(2, 9);
-    const trackingId = "REP-" + Math.random().toString(36).substr(2, 6).toUpperCase();
-    
-    const newReport: ReportItem = {
-      ...data,
-      id,
-      trackingId,
-      status: "new",
-      priority: data.priority || "medium",
-      timestamp: new Date().toISOString(),
-    };
-
-    setState(prev => ({
-      ...prev,
-      reports: [newReport, ...prev.reports]
-    }));
-
-    auditLog.add({
-      action: "إرسال بلاغ جديد",
-      module: "Governance",
-      details: `تم استلام بلاغ جديد برقم تتبع ${trackingId}`,
-      user: "System/Anonymous"
+    if (!canManage) { setState({ reports: [] }); return; }
+    supabase.from("reports").select("*").order("created_at", { ascending: false }).then(({ data, error }) => {
+      if (error) notifyError("تعذّر تحميل البلاغات");
+      else setState({ reports: data.map(mapReport) });
     });
+  }, [canManage, profile?.uid]);
 
+  const submitReport: ReportsContextType["submitReport"] = async (data) => {
+    const bytes = crypto.getRandomValues(new Uint8Array(5));
+    const trackingId = "REP-" + Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+    const { error } = await supabase.from("reports").insert({
+      tracking_id: trackingId, category: data.category, title: data.title, description: data.description,
+      priority: data.priority, is_anonymous: data.isAnonymous,
+      reporter_name: data.isAnonymous ? null : data.reporterName,
+      reporter_contact: data.isAnonymous ? null : data.reporterContact,
+    });
+    if (error) throw error;
     return trackingId;
   };
 
   const updateReportStatus = (id: string, status: ReportStatus, note?: string) => {
     setState(prev => ({
-      ...prev,
-      reports: prev.reports.map(r => 
-        r.id === id ? { ...r, status, internalNotes: note || r.internalNotes } : r
-      )
+      reports: prev.reports.map(r => r.id === id ? { ...r, status, internalNotes: note ?? r.internalNotes } : r),
     }));
-
-    auditLog.add({
-      action: "تحديث حالة بلاغ",
-      module: "Governance",
-      details: `تم تغيير حالة البلاغ ${id} إلى ${status}`,
-      user: "Admin"
-    });
-  };
-
-  const getReportByTrackingId = (trackingId: string) => {
-    return state.reports.find(r => r.trackingId === trackingId);
+    const save = async () => {
+      const { data, error } = await supabase.from("reports")
+        .update({ status, ...(note !== undefined ? { internal_notes: note } : {}) }).eq("id", id).select("id");
+      if (error || !data.length) { notifyError(SAVE_FAILED); return; }
+      if (profile) auditLog.add({
+        actorUid: profile.uid, actorName: profile.name, actorRole: profile.role,
+        action: "report_updated", targetId: id, details: `الحالة: ${status}`,
+      });
+    };
+    // الملاحظات تُحفظ بعد التوقف عن الكتابة، وتغيير الحالة فوراً
+    if (note === undefined) { save(); return; }
+    clearTimeout(timers.current[id]);
+    timers.current[id] = setTimeout(save, 700);
   };
 
   return (
-    <ReportsContext.Provider value={{ state, submitReport, updateReportStatus, getReportByTrackingId }}>
+    <ReportsContext.Provider value={{ state, submitReport, updateReportStatus }}>
       {children}
     </ReportsContext.Provider>
   );

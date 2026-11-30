@@ -1,6 +1,6 @@
 const { GoogleGenerativeAI } = require("@google/generative-ai");
 
-const key = "AIzaSyCTNnnmEsIq9QuuwNUQgkY64RmrMQy2zpU";
+const key = process.env.GOOGLE_AI_KEY;
 
 async function test() {
   console.log("Testing Key directly...");

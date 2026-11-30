@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import nodemailer from "nodemailer";
+import { denied, escapeHtml, requireStaff, sendMail } from "@/lib/server";
 
 function buildWelcomeEmail(name: string, email: string, password: string, role: string, siteUrl: string) {
   return `
@@ -114,6 +114,7 @@ function buildWelcomeEmail(name: string, email: string, password: string, role: 
 }
 
 export async function POST(req: NextRequest) {
+  if (!(await requireStaff(req, "canManageUsers"))) return denied();
   try {
     const { name, email, password, role } = await req.json();
 
@@ -121,27 +122,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "بيانات ناقصة" }, { status: 400 });
     }
 
-    const smtpUser = process.env.SMTP_USER;
-    const smtpPass = process.env.SMTP_PASS;
-
-    if (!smtpUser || !smtpPass) {
-      console.warn("SMTP not configured — skipping welcome email");
-      return NextResponse.json({ skipped: true });
-    }
-
-    const transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: { user: smtpUser, pass: smtpPass },
-    });
-
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? `https://${req.headers.get("host")}`;
 
-    await transporter.sendMail({
-      from: `"منصة ألهمني" <${smtpUser}>`,
-      to: email,
-      subject: `🎉 مرحباً بك في ألهمني يا ${name}`,
-      html: buildWelcomeEmail(name, email, password, role, siteUrl),
-    });
+    await sendMail(email, `🎉 مرحباً بك في ألهمني يا ${name}`,
+      buildWelcomeEmail(escapeHtml(name), escapeHtml(email), escapeHtml(password), escapeHtml(role), siteUrl));
 
     return NextResponse.json({ success: true });
   } catch (error: any) {

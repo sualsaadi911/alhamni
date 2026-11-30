@@ -6,7 +6,8 @@ export type UserRole =
   | "finance"              // مدير الشؤون المالية
   | "legal"                // مدير الحوكمة والشؤون القانونية
   | "media"                // مدير المحتوى والإعلام
-  | "tech_support";        // مدير الدعم الفني
+  | "tech_support"         // مدير الدعم الفني
+  | "member";              // حساب عام بلا صلاحيات
 
 export const ALL_ROLES: UserRole[] = [
   "executive_director",
@@ -26,6 +27,7 @@ export const ROLE_LABELS: Record<UserRole, string> = {
   legal:              "مدير الحوكمة والشؤون القانونية",
   media:              "مدير المحتوى والإعلام",
   tech_support:       "مدير الدعم الفني",
+  member:             "عضو",
 };
 
 export const ROLE_COLORS: Record<UserRole, string> = {
@@ -36,6 +38,7 @@ export const ROLE_COLORS: Record<UserRole, string> = {
   legal:              "bg-amber-100 text-amber-700",
   media:              "bg-blue-100 text-blue-700",
   tech_support:       "bg-orange-100 text-orange-700",
+  member:             "bg-slate-100 text-slate-600",
 };
 
 export const ROLE_BG: Record<UserRole, string> = {
@@ -46,6 +49,7 @@ export const ROLE_BG: Record<UserRole, string> = {
   legal:              "from-amber-400 to-amber-600",
   media:              "from-blue-400 to-blue-600",
   tech_support:       "from-orange-400 to-orange-600",
+  member:             "from-slate-400 to-slate-600",
 };
 
 export const ROLE_EMOJI: Record<UserRole, string> = {
@@ -56,6 +60,7 @@ export const ROLE_EMOJI: Record<UserRole, string> = {
   legal:              "⚖️",
   media:              "📢",
   tech_support:       "🔧",
+  member:             "👤",
 };
 
 // ── Detailed Permission Descriptions (for display in UI) ───────────────────────
@@ -99,6 +104,7 @@ export const ROLE_PERMISSIONS_LIST: Record<UserRole, string[]> = {
     "الدعم الفني للمستخدمين",
     "محادثات ملهم الذكي",
   ],
+  member: [],
 };
 
 // ── Machine-readable Permission Keys ─────────────────────────────────────────
@@ -176,6 +182,7 @@ export const ROLE_PERMISSION_KEYS: Record<UserRole, PermissionKey[]> = {
     "canManageSystem",
     "canManageServices",
   ],
+  member: [],
 };
 
 // ── Per-user permission check (respects customPermissions if set) ─────────────
@@ -183,6 +190,7 @@ export function hasPermission(
   profile: { role: UserRole; customPermissions?: PermissionKey[] },
   key: PermissionKey
 ): boolean {
+  if (profile.role === "member") return false;
   const custom = profile.customPermissions;
   if (custom && custom.length > 0) return custom.includes(key);
   return ROLE_PERMISSION_KEYS[profile.role].includes(key);

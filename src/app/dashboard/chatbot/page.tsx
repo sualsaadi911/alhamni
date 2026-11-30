@@ -9,6 +9,7 @@ import {
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth-context";
 import { hasPermission } from "@/lib/roles";
+import { notifyError, SAVE_FAILED } from "@/lib/client";
 import { useCms } from "@/lib/cms-context";
 
 interface ConversationEntry {
@@ -79,7 +80,8 @@ export default function ChatbotAdminPage() {
     if (!canManage) return;
     setDeleting(id);
     try {
-      await supabase.from("chatbot_conversations").delete().eq("id", id);
+      const { error } = await supabase.from("chatbot_conversations").delete().eq("id", id).select("id").single();
+      if (error) { notifyError(SAVE_FAILED); return; }
       setConversations((prev) => prev.filter((c) => c.id !== id));
       if (selected?.id === id) setSelected(null);
     } finally {
@@ -122,7 +124,6 @@ export default function ChatbotAdminPage() {
         body: JSON.stringify({
           messages: [{ role: "user", content: testMsg }],
           rules: botRules,
-          apiKey: localBotSettings.apiKey || undefined,
         }),
       });
       const data = await res.json();
@@ -445,30 +446,9 @@ export default function ChatbotAdminPage() {
         /* SETTINGS TAB */
         <motion.div variants={fadeUp} initial="hidden" animate="visible" className="space-y-6">
 
-          {/* API Key */}
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-            <h3 className="font-bold text-gray-800 mb-1 flex items-center gap-2"><Key size={16} className="text-blue-500"/> مفتاح Gemini API</h3>
-            <p className="text-xs text-gray-400 mb-4">يُستخدم لتشغيل البوت الذكي. احصل عليه من <span className="text-blue-500 font-medium">aistudio.google.com</span></p>
-            <div className="relative">
-              <input
-                type={showApiKey ? "text" : "password"}
-                value={localBotSettings.apiKey}
-                onChange={e => setLocalBotSettings(p => ({ ...p, apiKey: e.target.value }))}
-                placeholder="AIzaSy..."
-                className="w-full text-sm border border-gray-200 rounded-xl px-4 py-3 pl-10 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 font-mono transition-all"
-                dir="ltr"
-              />
-              <button onClick={() => setShowApiKey(p => !p)}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
-                {showApiKey ? <EyeOff size={16}/> : <Eye size={16}/>}
-              </button>
-            </div>
-            <div className={`mt-3 flex items-center gap-2 text-xs font-medium ${localBotSettings.apiKey ? "text-green-600" : "text-amber-500"}`}>
-              {localBotSettings.apiKey
-                ? <><CheckCircle2 size={13}/> مفتاح محفوظ — البوت يعمل بـ Gemini AI</>
-                : <><AlertCircle size={13}/> لا يوجد مفتاح — البوت يعمل بالردود التلقائية فقط</>}
-            </div>
-          </div>
+          <p className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 text-sm text-gray-600">
+            مفتاح Gemini يُضبط في السيرفر فقط عبر المتغيّر <code dir="ltr">GOOGLE_AI_KEY</code> في Vercel، ولا يُحفظ في المتصفح.
+          </p>
 
           {/* Model */}
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">

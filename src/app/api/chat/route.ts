@@ -1,6 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
+import { adminClient } from "@/lib/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
+
+// حد بسيط لكل نسخة من السيرفر: 20 رسالة في الدقيقة لكل IP
+const hits = new Map<string, { n: number; until: number }>();
+function limited(req: NextRequest) {
+  const ip = req.headers.get("x-real-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0] ?? "local";
+  const now = Date.now();
+  if (hits.size > 5000) hits.clear();
+  const h = hits.get(ip);
+  if (!h || h.until < now) { hits.set(ip, { n: 1, until: now + 60_000 }); return false; }
+  return ++h.n > 20;
+}
 
 interface BotRule {
   keyword: string;
@@ -114,17 +125,19 @@ async function getGeminiResponse(messages: any[], rules: BotRule[], overrideKey?
 }
 
 export async function POST(req: NextRequest) {
+  if (limited(req)) return NextResponse.json({ error: "رسائل كثيرة، انتظر دقيقة ثم حاول." }, { status: 429 });
   try {
-    const { messages, sessionId, rules, apiKey: clientApiKey, model: clientModel } = await req.json();
+    const { messages, sessionId, rules } = await req.json();
 
-    if (!messages || !Array.isArray(messages) || messages.length === 0) {
+    if (!messages || !Array.isArray(messages) || messages.length === 0 || messages.length > 60 ||
+        messages.some((m: any) => typeof m?.content !== "string" || m.content.length > 4000)) {
       return NextResponse.json({ error: "رسائل غير صالحة" }, { status: 400 });
     }
 
     const lastMessage = messages[messages.length - 1];
     let assistantMessage = "";
 
-    const activeKey = (clientApiKey && clientApiKey !== "") ? clientApiKey : process.env.GOOGLE_AI_KEY;
+    const activeKey = process.env.GOOGLE_AI_KEY;
 
     // تحقق من الردود التلقائية أولاً قبل Gemini
     const ruleMatch = checkCustomRules(lastMessage.content, rules || []);
@@ -134,7 +147,7 @@ export async function POST(req: NextRequest) {
         // رد مخصص موجود — استخدمه مباشرة
         assistantMessage = ruleMatch;
       } else if (activeKey && activeKey !== "your_api_key_here") {
-        assistantMessage = await getGeminiResponse(messages, rules || [], activeKey, clientModel);
+        assistantMessage = await getGeminiResponse(messages, rules || [], activeKey);
       } else {
         assistantMessage = getBotResponse(lastMessage.content, rules || []);
       }
@@ -143,12 +156,15 @@ export async function POST(req: NextRequest) {
       assistantMessage = getBotResponse(lastMessage.content, rules || []);
     }
 
-    if (sessionId) {
-      supabase.from("chatbot_conversations").insert({
-        session_id: sessionId,
-        user_message: lastMessage.content || "",
-        assistant_message: assistantMessage,
-      }).then(({ error }) => { if (error) console.error("Supabase Logging Error:", error); });
+    if (sessionId && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+      try {
+        const { error } = await adminClient().from("chatbot_conversations").insert({
+          session_id: String(sessionId).slice(0, 100),
+          user_message: lastMessage.content,
+          assistant_message: assistantMessage,
+        });
+        if (error) console.error("Chat log:", error.message);
+      } catch (e) { console.error("Chat log:", e); }
     }
 
     return NextResponse.json({ message: assistantMessage });

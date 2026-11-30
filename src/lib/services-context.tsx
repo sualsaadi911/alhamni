@@ -4,7 +4,13 @@ import {
 } from "react";
 import { supabase } from "./supabase";
 import { useAuth } from "./auth-context";
+import { hasPermission } from "./roles";
 import { auditLog } from "./audit-log";
+import { notifyError, SAVE_FAILED } from "./client";
+
+function check(error: unknown) {
+  if (error) { notifyError(SAVE_FAILED); throw error; }
+}
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -85,54 +91,22 @@ export function ServicesProvider({ children }: { children: ReactNode }) {
   const [requests, setRequests] = useState<ServiceRequest[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    supabase
-      .from("services")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .then(({ data }) => {
-        if (data) setServices(data.map(mapService));
-        setLoading(false);
-      });
+  const reload = useCallback(async () => {
+    const [s, r] = await Promise.all([
+      supabase.from("services").select("*").order("created_at", { ascending: false }),
+      profile && hasPermission(profile, "canManageServices")
+        ? supabase.from("service_requests").select("*").order("created_at", { ascending: false })
+        : Promise.resolve({ data: [] }),
+    ]);
+    if (s.data) setServices(s.data.map(mapService));
+    if (r.data) setRequests(r.data.map(mapRequest));
+    setLoading(false);
+  }, [profile]);
 
-    const servicesSub = supabase
-      .channel("services")
-      .on("postgres_changes", { event: "*", schema: "public", table: "services" }, () => {
-        supabase
-          .from("services")
-          .select("*")
-          .order("created_at", { ascending: false })
-          .then(({ data }) => { if (data) setServices(data.map(mapService)); });
-      })
-      .subscribe();
-
-    supabase
-      .from("service_requests")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .then(({ data }) => {
-        if (data) setRequests(data.map(mapRequest));
-      });
-
-    const requestsSub = supabase
-      .channel("service_requests")
-      .on("postgres_changes", { event: "*", schema: "public", table: "service_requests" }, () => {
-        supabase
-          .from("service_requests")
-          .select("*")
-          .order("created_at", { ascending: false })
-          .then(({ data }) => { if (data) setRequests(data.map(mapRequest)); });
-      })
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(servicesSub);
-      supabase.removeChannel(requestsSub);
-    };
-  }, []);
+  useEffect(() => { reload().catch(() => setLoading(false)); }, [reload]);
 
   const addService = useCallback(async (data: Omit<Service, "id" | "createdAt" | "createdBy">) => {
-    await supabase.from("services").insert({
+    const { error } = await supabase.from("services").insert({
       title: data.title,
       description: data.description,
       category: data.category,
@@ -142,8 +116,10 @@ export function ServicesProvider({ children }: { children: ReactNode }) {
       is_active: data.isActive,
       created_by: profile?.uid ?? "",
     });
+    check(error);
+    await reload();
     auditLog.add({ actorUid: profile?.uid ?? "", actorName: profile?.name ?? "", actorRole: profile?.role ?? "media", action: "content_published", targetName: data.title });
-  }, [profile]);
+  }, [profile, reload]);
 
   const updateService = useCallback(async (id: string, data: Partial<Omit<Service, "id">>) => {
     const row: Record<string, unknown> = {};
@@ -154,17 +130,21 @@ export function ServicesProvider({ children }: { children: ReactNode }) {
     if (data.image !== undefined) row.image = data.image;
     if (data.details !== undefined) row.details = data.details;
     if (data.isActive !== undefined) row.is_active = data.isActive;
-    await supabase.from("services").update(row).eq("id", id);
+    const { error } = await supabase.from("services").update(row).eq("id", id).select("id").single();
+    check(error);
+    await reload();
     auditLog.add({ actorUid: profile?.uid ?? "", actorName: profile?.name ?? "", actorRole: profile?.role ?? "media", action: "content_updated", targetName: data.title ?? id });
-  }, [profile]);
+  }, [profile, reload]);
 
   const deleteService = useCallback(async (id: string) => {
-    await supabase.from("services").delete().eq("id", id);
+    const { error } = await supabase.from("services").delete().eq("id", id);
+    check(error);
+    await reload();
     auditLog.add({ actorUid: profile?.uid ?? "", actorName: profile?.name ?? "", actorRole: profile?.role ?? "media", action: "content_updated", targetName: id });
-  }, [profile]);
+  }, [profile, reload]);
 
   const submitRequest = useCallback(async (data: Omit<ServiceRequest, "id" | "createdAt" | "status">) => {
-    await supabase.from("service_requests").insert({
+    const { error } = await supabase.from("service_requests").insert({
       service_id: data.serviceId,
       service_title: data.serviceTitle,
       name: data.name,
@@ -173,12 +153,15 @@ export function ServicesProvider({ children }: { children: ReactNode }) {
       details: data.details,
       status: "pending",
     });
+    if (error) throw error;
   }, []);
 
   const updateRequestStatus = useCallback(async (id: string, status: RequestStatus, note?: string) => {
-    await supabase.from("service_requests").update({ status, ...(note ? { note } : {}) }).eq("id", id);
+    const { error } = await supabase.from("service_requests").update({ status, ...(note ? { note } : {}) }).eq("id", id).select("id").single();
+    check(error);
+    await reload();
     auditLog.add({ actorUid: profile?.uid ?? "", actorName: profile?.name ?? "", actorRole: profile?.role ?? "media", action: "content_updated", targetName: `${id} → ${status}` });
-  }, [profile]);
+  }, [profile, reload]);
 
   return (
     <ServicesContext.Provider value={{

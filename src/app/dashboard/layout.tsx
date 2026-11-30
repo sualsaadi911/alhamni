@@ -9,7 +9,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const router = useRouter();
 
   useEffect(() => {
-    if (!loading && !user) router.push("/login");
+    if (loading) return;
+    if (!user) router.push("/login");
+    else if (user.role === "member") router.push("/account");
   }, [user, loading, router]);
 
   if (loading) {
@@ -23,7 +25,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     );
   }
 
-  if (!user) return null;
+  if (!user || user.role === "member") return null;
 
   return (
     <div className="flex min-h-screen bg-gray-50" style={{ direction: "rtl" }}>

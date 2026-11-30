@@ -22,8 +22,7 @@ export const newsArticles: NewsArticle[] = [
     featured: true,
     author: "فريق ألهمني",
     readTime: "٤ دقائق",
-    img: "https://picsum.photos/seed/news1/1200/600",
-    images: ["https://picsum.photos/seed/news1/1200/600", "https://picsum.photos/seed/news1b/1200/600", "https://picsum.photos/seed/news1c/1200/600"],
+    img: "/images/placeholder.svg",
     tags: ["قيادة", "تدريب", "شباب"],
     summary: "أطلقت مبادرة ألهمني الدورة الثالثة من برنامج القيادة الشبابية بمشاركة ٥٠ متدرباً من مختلف مناطق المملكة.",
     content: `أطلقت مبادرة ألهمني الدورة الثالثة من برنامجها الرائد "القيادة الشبابية" بمشاركة ٥٠ متدرباً من مختلف مناطق المملكة العربية السعودية، في خطوة تؤكد التزام المبادرة بتمكين الشباب وتنمية قدراتهم القيادية.
@@ -57,7 +56,7 @@ export const newsArticles: NewsArticle[] = [
     featured: false,
     author: "فريق ألهمني",
     readTime: "٣ دقائق",
-    img: "https://picsum.photos/seed/news2/1200/600",
+    img: "/images/placeholder.svg",
     tags: ["شراكة", "تدريب", "تعاون"],
     summary: "وقّعت المبادرة اتفاقية تعاون لتقديم برامج تدريبية مشتركة للشباب.",
     content: `وقّعت مبادرة ألهمني اتفاقية شراكة استراتيجية مع مركز التدريب المتقدم، بهدف تقديم برامج تدريبية مشتركة تخدم الشباب السعودي وتُمكّنهم من اكتساب مهارات القرن الحادي والعشرين.
@@ -83,7 +82,7 @@ export const newsArticles: NewsArticle[] = [
     featured: false,
     author: "فريق ألهمني",
     readTime: "٣ دقائق",
-    img: "https://picsum.photos/seed/news3/1200/600",
+    img: "/images/placeholder.svg",
     tags: ["رمضان", "تكافل", "إطعام"],
     summary: "نجحت المبادرة في توزيع أكثر من ٥٠٠ وجبة يومياً خلال شهر رمضان على الأسر المحتاجة.",
     content: `في إطار مبادراتها الإنسانية خلال شهر رمضان المبارك، نجحت مبادرة ألهمني في توزيع أكثر من ٥٠٠ وجبة يومياً على الأسر المحتاجة في عدة أحياء بمدينة جدة.
@@ -107,8 +106,7 @@ export const newsArticles: NewsArticle[] = [
     featured: false,
     author: "فريق ألهمني",
     readTime: "٢ دقائق",
-    img: "https://picsum.photos/seed/news4/1200/600",
-    images: ["https://picsum.photos/seed/news4/1200/600", "https://picsum.photos/seed/news4b/1200/600"],
+    img: "/images/placeholder.svg",
     tags: ["أعضاء", "إنجاز", "نمو"],
     summary: "وصل عدد أعضاء مبادرة ألهمني إلى ٢٠٠ عضو نشط، إنجاز يعكس ثقة المجتمع.",
     content: `احتفلت مبادرة ألهمني بإنجاز بارز في مسيرتها، إذ وصل عدد أعضائها النشطين إلى ٢٠٠ عضو، مما يعكس الثقة المتنامية التي يوليها المجتمع لهذه المبادرة الشبابية.
@@ -129,7 +127,7 @@ export const newsArticles: NewsArticle[] = [
     featured: false,
     author: "فريق ألهمني",
     readTime: "٣ دقائق",
-    img: "https://picsum.photos/seed/news5/1200/600",
+    img: "/images/placeholder.svg",
     tags: ["تطوع", "ورشة عمل", "تخطيط"],
     summary: "نظّمت المبادرة ورشة عمل تدريبية حول مهارات التخطيط المجتمعي بمشاركة ٣٠ متطوعاً.",
     content: `نظّمت مبادرة ألهمني ورشة عمل تدريبية متخصصة في مهارات التخطيط المجتمعي، شارك فيها ٣٠ متطوعاً من مختلف التخصصات والخلفيات، في مبادرة تهدف إلى تطوير كفاءات الفريق التطوعي وتزويده بالأدوات اللازمة لإدارة المشاريع المجتمعية بفاعلية.
@@ -154,7 +152,7 @@ export const newsArticles: NewsArticle[] = [
     featured: false,
     author: "فريق ألهمني",
     readTime: "٢ دقائق",
-    img: "https://picsum.photos/seed/news6/1200/600",
+    img: "/images/placeholder.svg",
     tags: ["تقنية", "موقع", "رقمنة"],
     summary: "أطلقت المبادرة موقعها الإلكتروني الجديد بتصميم عصري يتيح التعرف على أنشطتها.",
     content: `أطلقت مبادرة ألهمني موقعها الإلكتروني الجديد بتصميم عصري ومتكامل، يعكس هوية المبادرة ويتيح للزوار التعرف بسهولة على برامجها ومشاريعها وطرق المشاركة.

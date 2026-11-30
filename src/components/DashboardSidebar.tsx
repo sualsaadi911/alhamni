@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import {
   LayoutDashboard, CheckSquare, Users, DollarSign,
   LogOut, ChevronLeft, Bell, Settings,
-  Scale, Megaphone, Wrench, ShieldCheck, HeartHandshake, Bot, AlertTriangle, BarChart2, Briefcase
+  Scale, Megaphone, Wrench, ShieldCheck, HeartHandshake, Bot, AlertTriangle, BarChart2, Briefcase, Inbox
 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { useTasks } from "@/lib/tasks-context";
@@ -39,6 +39,13 @@ export default function DashboardSidebar() {
       show:  true,
       badge: lateTasks > 0 ? lateTasks : null,
       badgeColor: "bg-red-500",
+    },
+    {
+      href:  "/dashboard/inbox",
+      icon:  Inbox,
+      label: "الرسائل وطلبات التبرع",
+      show:  (["canViewFinance", "canManageMedia", "canManageSystem", "canManageServices"] as const)
+        .some(k => hasPermission(profile, k)),
     },
     {
       href:  "/dashboard/users",
@@ -81,6 +88,12 @@ export default function DashboardSidebar() {
       icon:  Megaphone,
       label: "المحتوى والإعلام",
       show:  hasPermission(profile, "canManageMedia"),
+    },
+    {
+      href:  "/dashboard/official",
+      icon:  ShieldCheck,
+      label: "البيانات الرسمية",
+      show:  hasPermission(profile, "canManageMedia") || hasPermission(profile, "canManageSystem"),
     },
     {
       href:  "/dashboard/board-cards",

@@ -5,20 +5,6 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import { Eye, EyeOff, LogIn, AlertCircle } from "lucide-react";
 
-const DEMO_ACCOUNTS = [
-  { email: "admin@alhamni.sa",      password: "admin123", name: "أ. عبدالعزيز بونيان", label: "المؤسس والرئيس التنفيذي"             },
-  { email: "vp@alhamni.sa",         password: "vp1234",   name: "أ. رهف الشيباني",      label: "نائب الرئيس التنفيذي للشؤون الداخلية"},
-  { email: "hr@alhamni.sa",         password: "hr1234",   name: "أ. عبدالله العقيل",    label: "مدير الموارد البشرية والجودة"        },
-  { email: "volunteer@alhamni.sa",  password: "vol123",   name: "أ. ولاء الشريف",       label: "مدير التطوع"                         },
-  { email: "finance@alhamni.sa",    password: "fin123",   name: "أ. حاتم الشهراني",     label: "مسؤول الشؤون المالية"                },
-  { email: "legal@alhamni.sa",      password: "leg123",   name: "أ. حصة أباحسين",       label: "مدير الشؤون القانونية والحوكمة"      },
-  { email: "media@alhamni.sa",      password: "med123",   name: "أ. رهف هزازي",         label: "مدير الإعلام والاتصال"               },
-  { email: "tech@alhamni.sa",       password: "tec123",   name: "أ. سلطان السعدي",      label: "مسؤول الدعم الفني"                   },
-  { email: "dev@alhamni.sa",         password: "dev123",   name: "أ. أفنان الشهري",      label: "مسؤولة تطوير المواقع والذكاء الاصطناعي" },
-  { email: "maram@alhamni.sa",      password: "mar123",   name: "أ. مرام فرحان",        label: "مسؤولة البيانات"                     },
-  { email: "sabreen@alhamni.sa",    password: "sab123",   name: "أ. صابرين ثابت",       label: "نائبة قسم الإعلام والاتصال"          },
-];
-
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -33,10 +19,10 @@ export default function LoginPage() {
     setError("");
     setLoading(true);
     try {
-      await login(email, password);
-      router.push("/dashboard");
-    } catch {
-      setError("البريد الإلكتروني أو كلمة المرور غير صحيحة");
+      const user = await login(email, password);
+      router.push(user.role === "member" ? "/account" : "/dashboard");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "تعذّر تسجيل الدخول");
     } finally {
       setLoading(false);
     }
@@ -70,7 +56,7 @@ export default function LoginPage() {
             {/* الشعار — يأخذ المساحة البيضاء العلوية */}
             <div className="w-72 h-64 overflow-hidden">
               <img
-                src="/logo- الازرق الي بالعرض.png"
+                src="/logo-wide-blue.png"
                 alt="ألهمني"
                 className="w-full h-full object-contain scale-110"
                 style={{ mixBlendMode: 'multiply', filter: 'contrast(1.1)' }}
@@ -159,30 +145,6 @@ export default function LoginPage() {
             </button>
           </form>
 
-          {/* Demo accounts */}
-          <div className="mt-8">
-            <div className="relative mb-4">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-gray-100" />
-              </div>
-              <div className="relative flex justify-center text-xs">
-                <span className="px-3 bg-white text-gray-400">حسابات تجريبية</span>
-              </div>
-            </div>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
-              {DEMO_ACCOUNTS.map((a) => (
-                <button
-                  key={a.email}
-                  type="button"
-                  onClick={() => { setEmail(a.email); setPassword(a.password); }}
-                  className="text-right px-3 py-2 rounded-xl border border-gray-100 hover:border-primary-200 hover:bg-primary-50 transition-all"
-                >
-                  <p className="text-[10px] font-bold text-gray-700 truncate">{a.name}</p>
-                  <p className="text-[9px] text-primary-600 truncate opacity-70">{a.label}</p>
-                </button>
-              ))}
-            </div>
-          </div>
         </div>
       </motion.div>
     </div>

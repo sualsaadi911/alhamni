@@ -6,6 +6,7 @@ import {
   ArrowRight, Info, Lock, EyeOff, ClipboardList 
 } from "lucide-react";
 import Link from "next/link";
+import { notifyError, SEND_FAILED } from "@/lib/client";
 import { useReports, ReportCategory, ReportPriority } from "@/lib/reports-context";
 
 const fadeUp = {
@@ -18,6 +19,7 @@ const fadeUp = {
 
 export default function SubmitReportPage() {
   const { submitReport } = useReports();
+  const [sending, setSending] = useState(false);
   const [step, setStep] = useState(1);
   const [isAnonymous, setIsAnonymous] = useState(true);
   const [trackingId, setTrackingId] = useState("");
@@ -30,9 +32,12 @@ export default function SubmitReportPage() {
     reporterContact: "",
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const id = submitReport({
+    if (sending) return;
+    setSending(true);
+    try {
+    const id = await submitReport({
       ...form,
       isAnonymous,
       reporterName: isAnonymous ? undefined : form.reporterName,
@@ -40,6 +45,11 @@ export default function SubmitReportPage() {
     });
     setTrackingId(id);
     setStep(3);
+    } catch {
+      notifyError(SEND_FAILED);
+    } finally {
+      setSending(false);
+    }
   };
 
   return (

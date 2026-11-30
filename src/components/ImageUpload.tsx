@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
+import { authFetch } from "@/lib/client";
 import { UploadCloud, Loader2, X } from "lucide-react";
 
 export default function ImageUpload({ value, onChange }: { value: string; onChange: (url: string) => void }) {
@@ -24,7 +25,7 @@ export default function ImageUpload({ value, onChange }: { value: string; onChan
       const formData = new FormData();
       formData.append("file", file);
 
-      const res = await fetch("/api/upload", {
+      const res = await authFetch("/api/upload", {
         method: "POST",
         body: formData,
       });

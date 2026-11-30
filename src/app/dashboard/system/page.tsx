@@ -1,5 +1,7 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
+import { useRecords } from "@/lib/use-records";
 import { motion } from "framer-motion";
 import { useAuth } from "@/lib/auth-context";
 import { hasPermission } from "@/lib/roles";
@@ -10,18 +12,12 @@ const fadeUp = {
   visible: (i = 0) => ({ opacity: 1, y: 0, transition: { delay: i * 0.08, duration: 0.4 } }),
 };
 
-const systemStatus = [
-  { label: "الموقع الإلكتروني", status: "يعمل", uptime: "99.9٪", icon: Server, color: "text-sky-500", bg: "bg-sky-50" },
-  { label: "قاعدة البيانات", status: "يعمل", uptime: "99.8٪", icon: Database, color: "text-sky-500", bg: "bg-sky-50" },
-  { label: "المصادقة", status: "يعمل", uptime: "100٪", icon: Shield, color: "text-sky-500", bg: "bg-sky-50" },
-  { label: "التخزين السحابي", status: "تحذير", uptime: "98.5٪", icon: RefreshCw, color: "text-amber-500", bg: "bg-amber-50" },
-];
+interface Ticket { id: string; title: string; user: string; priority: string; status: string; date: string }
 
-const recentTickets = [
-  { id: 1, title: "مشكلة في تسجيل الدخول لأحد المستخدمين", user: "سارة الأحمدي", priority: "عالية", status: "مفتوح", date: "منذ ساعتين" },
-  { id: 2, title: "طلب إعادة تعيين كلمة المرور", user: "خالد الزهراني", priority: "متوسطة", status: "قيد المعالجة", date: "منذ ٤ ساعات" },
-  { id: 3, title: "استفسار عن صلاحيات الوصول", user: "نورة القحطاني", priority: "منخفضة", status: "محلول", date: "أمس" },
-  { id: 4, title: "خطأ في رفع الملفات", user: "فيصل الدوسري", priority: "عالية", status: "محلول", date: "أمس" },
+const SERVICES = [
+  { label: "قاعدة البيانات", icon: Database, check: async () => !(await supabase.from("cms_data").select("key").limit(1)).error },
+  { label: "المصادقة", icon: Shield, check: async () => !(await supabase.auth.getUser()).error },
+  { label: "التخزين السحابي", icon: RefreshCw, check: async () => !(await supabase.storage.from("images").list("", { limit: 1 })).error },
 ];
 
 const PRIORITY_COLORS: Record<string, string> = {
@@ -38,7 +34,28 @@ const TICKET_STATUS_COLORS: Record<string, string> = {
 
 export default function SystemPage() {
   const { profile } = useAuth();
-  const [tickets, setTickets] = useState(recentTickets);
+  const allowed = !!profile && hasPermission(profile, "canManageSystem");
+  const { items: tickets, add, update } = useRecords<Ticket>("ticket", allowed);
+  const [health, setHealth] = useState<(boolean | null)[]>(SERVICES.map(() => null));
+
+  useEffect(() => {
+    if (!allowed) return;
+    Promise.all(SERVICES.map(s => s.check().catch(() => false))).then(setHealth);
+  }, [allowed]);
+
+  const systemStatus = SERVICES.map((s, i) => ({
+    ...s, status: health[i] === null ? "جاري الفحص" : health[i] ? "يعمل" : "متعطل",
+    color: health[i] === false ? "text-red-500" : "text-sky-500", bg: health[i] === false ? "bg-red-50" : "bg-sky-50",
+  }));
+  const overall = health.includes(false) ? "توجد خدمة متعطلة" : health.includes(null) ? "جاري الفحص" : "كل الخدمات تعمل";
+
+  const openTicket = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const el = e.currentTarget;
+    const f = Object.fromEntries(new FormData(el)) as Record<string, string>;
+    if (await add({ title: f.title, priority: f.priority, user: profile?.name ?? "", status: "مفتوح",
+      date: new Date().toLocaleDateString("ar-SA") })) el.reset();
+  };
 
   if (!profile || !hasPermission(profile, "canManageSystem")) {
     return (
@@ -52,8 +69,9 @@ export default function SystemPage() {
     );
   }
 
-  const resolveTicket = (id: number) => {
-    setTickets(prev => prev.map(t => t.id === id ? { ...t, status: "محلول" } : t));
+  const resolveTicket = (id: string) => {
+    const t = tickets.find(x => x.id === id);
+    if (t) update({ ...t, status: "محلول" });
   };
 
   const openCount = tickets.filter(t => t.status === "مفتوح").length;
@@ -73,7 +91,7 @@ export default function SystemPage() {
         </div>
         <div className="flex items-center gap-2 bg-sky-50 border border-sky-200 rounded-2xl px-4 py-2">
           <div className="w-2 h-2 bg-sky-500 rounded-full animate-pulse" />
-          <span className="text-sm font-semibold text-sky-700">النظام يعمل بشكل طبيعي</span>
+          <span className="text-sm font-semibold text-sky-700">{overall}</span>
         </div>
       </motion.div>
 
@@ -99,7 +117,6 @@ export default function SystemPage() {
                 </span>
               </div>
               <p className="font-bold text-gray-800 text-sm mb-1">{s.label}</p>
-              <p className="text-xs text-gray-400">وقت التشغيل: {s.uptime}</p>
             </motion.div>
           ))}
         </div>
@@ -130,7 +147,13 @@ export default function SystemPage() {
           <Users size={18} className="text-primary-500" />
           <h2 className="text-lg font-bold text-primary-700">تذاكر الدعم الفني</h2>
         </div>
+        <form onSubmit={openTicket} className="flex flex-wrap gap-3 px-6 py-4 border-b border-gray-100">
+          <input name="title" aria-label="عنوان التذكرة" placeholder="عنوان التذكرة" required className="input flex-1" />
+          <select name="priority" aria-label="الأولوية" className="input !w-auto"><option>متوسطة</option><option>عالية</option><option>منخفضة</option></select>
+          <button type="submit" className="btn-primary">فتح تذكرة</button>
+        </form>
         <div className="divide-y divide-gray-50">
+          {tickets.length === 0 && <p className="text-center text-gray-400 py-8">لا توجد تذاكر</p>}
           {tickets.map((ticket, i) => (
             <motion.div key={ticket.id} variants={fadeUp} initial="hidden" animate="visible" custom={i}
               className="flex items-center gap-4 px-6 py-4 hover:bg-gray-50 transition-colors">

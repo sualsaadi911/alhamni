@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { safeImg } from "@/lib/official";
 import { ChevronRight, ChevronLeft } from "lucide-react";
 
 interface ImageSliderProps {
@@ -40,7 +41,7 @@ export default function ImageSlider({ images, className = "", autoPlay = true, i
       <AnimatePresence initial={false} mode="wait">
         <motion.img
           key={currentIndex}
-          src={images[currentIndex]}
+          src={safeImg(images[currentIndex])}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}

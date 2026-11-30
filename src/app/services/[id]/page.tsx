@@ -1,8 +1,11 @@
 "use client";
 import { useState } from "react";
 import { motion } from "framer-motion";
+import { useParams } from "next/navigation";
+import { notifyError, SEND_FAILED } from "@/lib/client";
 import { useServices } from "@/lib/services-context";
-import { useCms } from "@/lib/cms-context";
+import { useOfficial } from "@/components/Official";
+import { FALLBACK_EMAIL, FALLBACK_PHONE } from "@/lib/official";
 import { ArrowRight, CheckCircle2, Send, Loader2, Phone, Mail, MessageCircle } from "lucide-react";
 import Link from "next/link";
 
@@ -14,10 +17,11 @@ const fadeUp = {
   }),
 };
 
-export default function ServiceDetailPage({ params }: { params: { id: string } }) {
-  const { id } = params;
+export default function ServiceDetailPage() {
+  const { id } = useParams<{ id: string }>();
   const { services, submitRequest } = useServices();
-  const { settings } = useCms();
+  const official = useOfficial();
+  const settings = { contactPhone: official.phone || FALLBACK_PHONE, contactEmail: official.email || FALLBACK_EMAIL };
   const service = services.find(s => s.id === id);
 
   const [form, setForm]       = useState({ name: "", email: "", phone: "", details: "" });
@@ -57,6 +61,8 @@ export default function ServiceDetailPage({ params }: { params: { id: string } }
         details:      form.details,
       });
       setSubmitted(true);
+    } catch {
+      notifyError(SEND_FAILED);
     } finally {
       setSubmitting(false);
     }

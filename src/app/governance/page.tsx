@@ -4,10 +4,11 @@ import {
   FileText, Shield, Scale, BookOpen, ChevronDown, Download,
   DollarSign, Users, Award, CheckCircle2, AlertCircle,
   Eye, Building2, ClipboardList, TrendingUp, ExternalLink,
-  Calendar, ArrowLeft, Lock,
+  Calendar, ArrowLeft, Lock, AlertTriangle, Info,
 } from "lucide-react";
 import React, { useState } from "react";
 import Link from "next/link";
+import { BankCard, DocLink, IdentityCard, Pending, SpendingChart, useOfficial } from "@/components/Official";
 import { useGovernance } from "@/lib/governance-context";
 
 const fadeUp = {
@@ -26,53 +27,16 @@ const principles = [
 ];
 
 const govDocs = [
-  { icon: FileText, title: "النظام الأساسي للمبادرة",    desc: "الوثيقة التأسيسية التي تحدد هدف المبادرة وطريقة عملها.",       date: "٢٠٢٠", size: "١.٢ م" },
-  { icon: Scale,    title: "سياسة الحوكمة",              desc: "مبادئ الشفافية والمساءلة التي تلتزم بها المبادرة.",            date: "٢٠٢٢", size: "٠.٨ م" },
-  { icon: Shield,   title: "سياسة مكافحة الفساد",        desc: "إجراءات صارمة لضمان النزاهة في جميع أعمال المبادرة.",         date: "٢٠٢٣", size: "٠.٦ م" },
-  { icon: BookOpen, title: "لائحة العمل الداخلية",        desc: "تنظيم أعمال الفريق القيادي والإجراءات الداخلية للمبادرة.",   date: "٢٠٢١", size: "٠.٥ م" },
-  { icon: Users,    title: "لائحة الأعضاء والمتطوعين",    desc: "شروط العضوية وحقوق وواجبات المتطوعين والأعضاء.",             date: "٢٠٢٢", size: "٠.٤ م" },
-  { icon: ClipboardList, title: "سياسة إدارة المخاطر",   desc: "إطار متكامل لتحديد المخاطر والتعامل معها بفعالية.",           date: "٢٠٢٣", size: "٠.٧ م" },
-];
-
-const financialStatements = [
-  {
-    year: "٢٠٢٤",
-    quarter: "Q4",
-    title: "القوائم المالية السنوية ٢٠٢٤",
-    type: "سنوي",
-    audited: true,
-    summary: "إجمالي الإيرادات: ١٢٠,٠٠٠ ريال | الإنفاق البرامجي: ١٠٨,٠٠٠ ريال (٩٠٪)",
-    items: [
-      { label: "إجمالي الإيرادات",     value: "١٢٠,٠٠٠ ريا",  color: "#3B5BA0" },
-      { label: "الإنفاق البرامجي",     value: "١٠٨,٠٠٠ ريا",  color: "#2E4B88" },
-      { label: "المصاريف الإدارية",    value: "١٢,٠٠٠ ريا",   color: "#D97706" },
-      { label: "رصيد الاحتياطي",      value: "٨,٥٠٠ ريا",    color: "#5072C0" },
-    ],
-  },
-  {
-    year: "٢٠٢٣",
-    quarter: "Q4",
-    title: "القوائم المالية السنوية ٢٠٢٣",
-    type: "سنوي",
-    audited: true,
-    summary: "إجمالي الإيرادات: ٩٥,٠٠٠ ريال | الإنفاق البرامجي: ٨٥,٠٠٠ ريال (٨٩٪)",
-    items: [
-      { label: "إجمالي الإيرادات",     value: "٩٥,٠٠٠ ريا",   color: "#3B5BA0" },
-      { label: "الإنفاق البرامجي",     value: "٨٥,٠٠٠ ريا",   color: "#2E4B88" },
-      { label: "المصاريف الإدارية",    value: "١٠,٠٠٠ ريا",   color: "#D97706" },
-      { label: "رصيد الاحتياطي",      value: "٦,٢٠٠ ريا",    color: "#5072C0" },
-    ],
-  },
-];
-
-const complianceCerts = [
-  { title: "شهادة التسجيل الرسمي", issuer: "وزارة الموارد البشرية والتنمية الاجتماعية", date: "٢٠٢٠", status: "سارية", number: "١٢٣٤٥٦", color: "#3B5BA0", icon: Award },
-  { title: "شهادة الامتثال الضريبي", issuer: "هيئة الزكاة والضريبة والجمارك", date: "٢٠٢٤", status: "سارية", number: "ZT-٢٠٢٤-٧٨٩", color: "#2E4B88", icon: CheckCircle2 },
-  { title: "شهادة حوكمة المنظمات", issuer: "مركز الملك عبدالعزيز للحوار الوطني", date: "٢٠٢٣", status: "سارية", number: "GOV-٢٠٢٣-٢٢١", color: "#5072C0", icon: Building2 },
+  { icon: FileText, title: "النظام الأساسي للمبادرة",    desc: "الوثيقة التأسيسية التي تحدد هدف المبادرة وطريقة عملها.", key: "bylaws" },
+  { icon: Scale,    title: "سياسة الحوكمة",              desc: "مبادئ الشفافية والمساءلة التي تلتزم بها المبادرة.", key: "governancePolicy" },
+  { icon: Shield,   title: "سياسة مكافحة الفساد",        desc: "إجراءات صارمة لضمان النزاهة في جميع أعمال المبادرة.", key: "antiCorruption" },
+  { icon: BookOpen, title: "لائحة العمل الداخلية",        desc: "تنظيم أعمال الفريق القيادي والإجراءات الداخلية للمبادرة.", key: "internalRules" },
+  { icon: Users,    title: "لائحة الأعضاء والمتطوعين",    desc: "شروط العضوية وحقوق وواجبات المتطوعين والأعضاء.", key: "membersRules" },
+  { icon: ClipboardList, title: "سياسة إدارة المخاطر",   desc: "إطار متكامل لتحديد المخاطر والتعامل معها بفعالية.", key: "riskPolicy" },
 ];
 
 const disclosureItems = [
-  { label: "نسبة الإنفاق المباشر على البرامج", value: "٩٠٪ أو أكثر",        color: "#3B5BA0", icon: TrendingUp },
+  { label: "نسبة الإنفاق المباشر على البرامج", value: "",        color: "#3B5BA0", icon: TrendingUp },
   { label: "تكرار التدقيق المالي",                 value: "سنوياً",               color: "#2E4B88", icon: ClipboardList },
   { label: "نشر التقارير السنوية",                 value: "عام كامل",              color: "#5072C0", icon: Eye },
   { label: "مدة انتداب أعضاء الفريق",             value: "سنتان قابلة للتجديد",   color: "#D97706", icon: Users },
@@ -81,7 +45,7 @@ const disclosureItems = [
 const faqs = [
   { q: "كيف يتم اختيار أعضاء فريق القيادة؟",  a: "يتم اختيار أعضاء الفريق القيادي وفق معايير موضوعية شفافة تعتمد على الكفاءة والخبرة، مع مراعاة التنوع والتمثيل." },
   { q: "كم مرة يجتمع الفريق القيادي؟",         a: "يجتمع الفريق القيادي دورياً كل ثلاثة أشهر على الأقل، وعند الحاجة لاجتماعات طارئة." },
-  { q: "كيف يتم ضمان الشفافية المالية؟",       a: "تُراجَع حسابات المبادرة دورياً وتُنشر التقارير للداعمين والأعضاء. نلتزم بصرف أكثر من ٩٠٪ مباشرةً على البرامج." },
+  { q: "كيف يتم ضمان الشفافية المالية؟",       a: "تُراجَع حسابات المبادرة دورياً وتُنشر التقارير للداعمين والأعضاء. تُعرض نسبة الصرف على البرامج بعد اعتمادها رسمياً." },
   { q: "هل يمكن الاطلاع على محاضر الاجتماعات؟", a: "نعم، محاضر الجمعيات العمومية متاحة للأعضاء المسجلين والجهات الرقابية المعنية عند الطلب." },
 ];
 
@@ -99,9 +63,12 @@ type TabId = typeof tabs[number]["id"];
 export default function GovernancePage() {
   const { state, getSummary } = useGovernance();
   const summary = getSummary();
+  const official = useOfficial();
+  const financials = official.list("financials");
+  const certs = official.list("testimonials");
+  const compliance = state.isApproved ? `${Math.round(summary.percentage)}%` : "قيد الاعتماد";
   const [openFaq,  setOpenFaq]  = useState<number | null>(0);
   const [activeTab, setActiveTab] = useState<TabId>("overview");
-  const [openFS, setOpenFS] = useState<number | null>(0);
 
   return (
     <div>
@@ -153,7 +120,7 @@ export default function GovernancePage() {
                   <Shield size={20} className="text-primary-600" />
                 </div>
                 <div>
-                  <h3 className="text-xl font-black mb-1 text-slate-900">{Math.round(summary.percentage)}%</h3>
+                  <h3 className="text-xl font-black mb-1 text-slate-900">{compliance}</h3>
                   <p className="text-xs font-bold text-slate-500">مستوى الامتثال العام</p>
                 </div>
               </motion.div>
@@ -234,7 +201,7 @@ export default function GovernancePage() {
               <div className="p-8 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-6 bg-slate-50/30">
                 <div>
                   <h2 className="text-2xl font-black text-slate-900">معيار الشفافية والإفصاح</h2>
-                  <p className="text-slate-500 text-sm mt-1 font-medium">النتائج الرسمية للتقييم الذاتي وفق مؤشرات المركز الوطني لتنمية القطاع غير الربحي</p>
+                  <p className="text-slate-500 text-sm mt-1 font-medium">{state.isApproved ? "نتائج التقييم الذاتي المعتمدة" : "تقييم ذاتي قيد المراجعة ولم يُعتمد بعد،"} وفق مؤشرات المركز الوطني لتنمية القطاع غير الربحي</p>
                 </div>
                 <div className="flex items-center gap-4">
                   <Link href="/governance/report" className="flex items-center gap-2 px-5 py-2.5 bg-red-600 text-white rounded-xl text-sm font-black hover:bg-red-700 transition-all shadow-lg shadow-red-100">
@@ -242,7 +209,7 @@ export default function GovernancePage() {
                   </Link>
                   <div className="text-left">
                     <p className="text-[11px] font-black text-slate-400 uppercase">مستوى الامتثال</p>
-                    <p className={`text-2xl font-black ${summary.complianceColor}`}>{Math.round(summary.percentage)}%</p>
+                    <p className={`text-2xl font-black ${summary.complianceColor}`}>{compliance}</p>
                   </div>
                   <div className="w-12 h-12 rounded-xl bg-white border border-slate-100 flex items-center justify-center shadow-sm">
                     <Shield className="text-primary-600" size={24} />
@@ -324,10 +291,7 @@ export default function GovernancePage() {
                     <h3 className="font-extrabold text-sm text-slate-900 mb-1">{doc.title}</h3>
                     <p className="text-xs text-slate-500 font-medium leading-relaxed mb-3">{doc.desc}</p>
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold text-slate-400">إصدار {doc.date} &middot; {doc.size}</span>
-                      <button className="text-xs font-extrabold text-[#3B5BA0] opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
-                        <Download size={12} /> تحميل
-                      </button>
+                      <DocLink docKey={doc.key} />
                     </div>
                   </div>
                 </motion.div>
@@ -338,88 +302,37 @@ export default function GovernancePage() {
 
         {/* ══ FINANCIAL STATEMENTS ══ */}
         {activeTab === "financial" && (
-          <section className="container max-w-4xl">
-            <h2 className="text-2xl font-extrabold text-slate-900 mb-8">القوائم والتقارير المالية</h2>
-            
-            <div className="space-y-4">
-              {financialStatements.map((fs, i) => (
-                <motion.div key={i} variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} custom={i}
-                  className="bg-white rounded-2xl border transition-all duration-300 overflow-hidden"
-                  style={{ borderColor: openFS === i ? "#3B5BA0" : "#E2E8F0", boxShadow: openFS === i ? "0 4px 12px rgba(59,91,160,0.08)" : "none" }}>
-                  <button onClick={() => setOpenFS(openFS === i ? null : i)}
-                    className="w-full flex items-center justify-between p-6 bg-white hover:bg-slate-50 transition-colors">
-                    <div className="flex items-center gap-5">
-                      <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-colors ${openFS === i ? 'bg-[#3B5BA0] text-white' : 'bg-slate-100 text-slate-600'}`}>
-                        <DollarSign size={20} />
-                      </div>
-                      <div className="text-right">
-                        <div className="flex items-center gap-3">
-                          <h3 className="font-extrabold text-slate-900">{fs.title}</h3>
-                          {fs.audited && <span className="text-[10px] font-black px-2 py-1 bg-indigo-50 text-indigo-700 rounded-md uppercase tracking-wide">مدقق</span>}
-                        </div>
-                        <p className="text-xs font-bold text-slate-500 mt-1">{fs.summary}</p>
-                      </div>
-                    </div>
-                    <ChevronDown size={20} className={`text-slate-400 transition-transform ${openFS === i ? 'rotate-180 text-[#3B5BA0]' : ''}`} />
-                  </button>
-
-                  <AnimatePresence>
-                    {openFS === i && (
-                      <motion.div initial={{ height: 0 }} animate={{ height: "auto" }} exit={{ height: 0 }} className="overflow-hidden">
-                        <div className="p-6 bg-slate-50 border-t border-slate-100">
-                          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                            {fs.items.map((item, j) => (
-                              <div key={j} className="bg-white p-4 rounded-xl border border-slate-200">
-                                <p className="text-xs font-bold text-slate-500 mb-1">{item.label}</p>
-                                <p className="font-black text-slate-900">{item.value}</p>
-                              </div>
-                            ))}
-                          </div>
-                          <div className="mt-6 flex justify-end">
-                            <button className="flex items-center gap-2 text-sm font-bold bg-white border border-slate-200 hover:border-[#3B5BA0] hover:text-[#3B5BA0] px-5 py-2.5 rounded-xl transition-all shadow-sm">
-                              <Download size={14} /> تحميل التقرير الكامل
-                            </button>
-                          </div>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </motion.div>
-              ))}
-            </div>
+          <section className="container max-w-4xl space-y-6">
+            <h2 className="text-2xl font-extrabold text-slate-900">القوائم والتقارير المالية</h2>
+            {financials.length === 0 && <Pending text="تُنشر القوائم المدققة واسم المدقق بعد اعتمادها" />}
+            {financials.map((f, i) => (
+              <div key={i} className="bg-white rounded-2xl border border-slate-200 p-6 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <h3 className="font-extrabold text-slate-900">القوائم المالية المدققة {f.year}</h3>
+                  <p className="text-xs font-bold text-slate-500 mt-1">المدقق الخارجي: {f.auditor}</p>
+                </div>
+                <DocLink href={f.file} />
+              </div>
+            ))}
+            <SpendingChart />
+            <BankCard />
           </section>
         )}
 
         {/* ══ COMPLIANCE ══ */}
         {activeTab === "compliance" && (
-          <section className="container max-w-5xl">
-            <div className="flex items-center justify-between mb-8">
-              <h2 className="text-2xl font-extrabold text-slate-900">الرخص والشهادات</h2>
-              <span className="text-sm font-bold text-[#3B5BA0] px-4 py-1.5 bg-[#F4F7FB] rounded-full border border-[#DCE6F5]">
-                {complianceCerts.length} شهادات سارية
-              </span>
-            </div>
-            
+          <section className="container max-w-5xl space-y-6">
+            <h2 className="text-2xl font-extrabold text-slate-900">الرخص والشهادات</h2>
+            <IdentityCard />
+            {certs.length === 0 && <Pending text="تُنشر الشهادات بعد توثيقها" />}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              {complianceCerts.map((cert, i) => (
-                <motion.div key={i} variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }} custom={i}
-                  className="bg-white rounded-2xl p-6 border border-slate-200 relative overflow-hidden group hover:border-[#3B5BA0] transition-colors">
-                  <div className="absolute top-0 right-0 w-1 h-full bg-[#3B5BA0] opacity-0 group-hover:opacity-100 transition-opacity" />
-                  <cert.icon size={28} className="text-slate-400 group-hover:text-[#3B5BA0] transition-colors mb-5" />
-                  <h3 className="font-extrabold text-slate-900 mb-1">{cert.title}</h3>
-                  <p className="text-xs font-bold text-slate-500 mb-4">{cert.issuer}</p>
-                  
-                  <div className="space-y-2 mt-auto pt-4 border-t border-slate-100">
-                    <div className="flex justify-between text-xs font-medium">
-                      <span className="text-slate-500">سنة الإصدار</span>
-                      <span className="text-slate-900 font-bold">{cert.date}</span>
-                    </div>
-                    <div className="flex justify-between text-xs font-medium">
-                      <span className="text-slate-500">رقم الشهادة</span>
-                      <span className="text-slate-900 font-bold">{cert.number}</span>
-                    </div>
-                  </div>
-                </motion.div>
+              {certs.map((c, i) => (
+                <div key={i} className="bg-white rounded-2xl p-6 border border-slate-200">
+                  <Award size={28} className="text-slate-400 mb-5" />
+                  <h3 className="font-extrabold text-slate-900 mb-1">{c.title}</h3>
+                  <p className="text-xs font-bold text-slate-500 mb-4">{[c.issuer, c.number, c.date].filter(Boolean).join(" · ")}</p>
+                  <DocLink href={c.file} />
+                </div>
               ))}
             </div>
           </section>

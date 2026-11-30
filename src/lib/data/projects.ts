@@ -30,7 +30,7 @@ export const projects: Project[] = [
     location: "الرياض",
     year: "٢٠٢٥",
     beneficiaries: "٥٠ متدرب",
-    img: "https://picsum.photos/seed/lead11/900/500",
+    img: "/images/placeholder.svg",
     color: "#1E4490",
     goals: [
       "تنمية المهارات القيادية الأساسية لدى الشباب",
@@ -54,7 +54,7 @@ export const projects: Project[] = [
     location: "جدة",
     year: "٢٠٢٥",
     beneficiaries: "+٢٠٠ أسرة",
-    img: "https://picsum.photos/seed/fam22/900/500",
+    img: "/images/placeholder.svg",
     color: "#166534",
     goals: [
       "دعم الأسر المحتاجة مادياً ومعنوياً",
@@ -78,7 +78,7 @@ export const projects: Project[] = [
     location: "أونلاين",
     year: "٢٠٢٥",
     beneficiaries: "مجتمعي",
-    img: "https://picsum.photos/seed/arch33/900/500",
+    img: "/images/placeholder.svg",
     color: "#374B6D",
     goals: [
       "توثيق ١٠٠ قصة نجاح مجتمعية",
@@ -100,7 +100,7 @@ export const projects: Project[] = [
     location: "الرياض",
     year: "٢٠٢٥",
     beneficiaries: "+١٠٠٠ مشارك",
-    img: "https://picsum.photos/seed/env44/900/500",
+    img: "/images/placeholder.svg",
     color: "#166534",
     goals: [
       "رفع الوعي البيئي لدى الشباب",

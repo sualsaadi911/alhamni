@@ -3,6 +3,8 @@ import { motion } from "framer-motion";
 import { CheckCircle2, Rocket, Clock, Users, Tag, ArrowLeft, MapPin, Calendar, Heart } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
+import { safeImg } from "@/lib/official";
+import { useOfficial } from "@/components/Official";
 import { useCms } from "@/lib/cms-context";
 
 const fadeUp = {
@@ -22,7 +24,7 @@ const currentProjects = [
     location: "الرياض",
     year: "٢٠٢٥",
     beneficiaries: "٥٠ متدرب",
-    img: "https://picsum.photos/seed/lead11/700/420",
+    img: "/images/placeholder.svg",
     color: "#3B5BA0",
   },
   {
@@ -33,7 +35,7 @@ const currentProjects = [
     location: "جدة",
     year: "٢٠٢٥",
     beneficiaries: "+٢٠٠ أسرة",
-    img: "https://picsum.photos/seed/fam22/700/420",
+    img: "/images/placeholder.svg",
     color: "#059669",
   },
   {
@@ -44,7 +46,7 @@ const currentProjects = [
     location: "أونلاين",
     year: "٢٠٢٥",
     beneficiaries: "مجتمعي",
-    img: "https://picsum.photos/seed/arch33/700/420",
+    img: "/images/placeholder.svg",
     color: "#2563EB",
   },
   {
@@ -55,7 +57,7 @@ const currentProjects = [
     location: "الرياض",
     year: "٢٠٢٥",
     beneficiaries: "+١٠٠٠ مشارك",
-    img: "https://picsum.photos/seed/env44/700/420",
+    img: "/images/placeholder.svg",
     color: "#059669",
   },
 ];
@@ -78,6 +80,7 @@ const allCategories = ["الكل", "تدريب", "دعم اجتماعي", "تو�
 
 export default function ProjectsPage() {
   const { projects: allProjects } = useCms();
+  const { stats } = useOfficial();
   const [activeFilter, setActiveFilter] = useState("الكل");
 
   const filtered = activeFilter === "الكل"
@@ -103,9 +106,9 @@ export default function ProjectsPage() {
           <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={3}
             className="flex flex-wrap justify-center gap-4 mt-8">
             {[
-              { label: "٤ مشاريع نشطة", icon: CheckCircle2 },
+              { label: `${allProjects.filter(x => x.status === "active").length.toLocaleString("ar-SA")} مشاريع نشطة`, icon: CheckCircle2 },
               { label: "٤ مشاريع مستقبلية", icon: Rocket },
-              { label: "+١٢٠٠ مستفيد", icon: Users },
+              ...(stats.beneficiaries ? [{ label: `${stats.beneficiaries.toLocaleString("ar-SA")} مستفيد`, icon: Users }] : []),
             ].map((item, i) => (
               <div key={i} className="flex items-center gap-2 px-4 py-2.5 rounded-2xl"
                 style={{ background: "rgba(59,91,160,0.08)", border: "1px solid rgba(59,91,160,0.15)" }}>
@@ -166,7 +169,7 @@ export default function ProjectsPage() {
 
               {/* Image */}
               <div className="relative h-52 overflow-hidden">
-                <img src={p.img} alt={p.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <img src={safeImg(p.img)} alt={p.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                 <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, transparent 30%, rgba(15,23,42,0.80) 100%)" }} />
                 {/* Overlay badges */}
                 <div className="absolute top-4 right-4">

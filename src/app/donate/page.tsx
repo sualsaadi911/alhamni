@@ -2,6 +2,9 @@
 import { motion } from "framer-motion";
 import { Heart, CheckCircle, Shield, Users, TrendingUp, Star, Lock } from "lucide-react";
 import { useState } from "react";
+import { submitForm, formMessage } from "@/lib/client";
+import { BankCard, DonationFaq, SpendingChart, useOfficial } from "@/components/Official";
+import { useFormGuard } from "@/components/FormGuard";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 40 },
@@ -24,6 +27,26 @@ export default function DonatePage() {
   const [selected, setSelected] = useState<number | null>(100);
   const [custom, setCustom]     = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const guard = useFormGuard();
+  const { payment } = useOfficial();
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    setSending(true);
+    setError("");
+    try {
+      guard.check();
+      await submitForm("donation", { ...Object.fromEntries(form), amount: selected ?? Number(custom) });
+      setSubmitted(true);
+    } catch (err) {
+      setError(formMessage(err));
+    } finally {
+      setSending(false);
+    }
+  };
 
   return (
     <div>
@@ -75,6 +98,13 @@ export default function DonatePage() {
       {/* ── Form ── */}
       <section className="section container">
         <div className="max-w-xl mx-auto">
+          <div id="payment" className="card p-6 mb-8 text-center">
+            {payment ? (
+              <a href={payment.url} target="_blank" rel="noopener noreferrer" className="btn-donate px-8 py-4">الدفع عبر {payment.provider}</a>
+            ) : (
+              <p className="text-sm font-bold text-slate-600">الدفع الإلكتروني غير متاح حالياً. النموذج أدناه يسجل <b>رغبتك في التبرع</b> فقط، ولا يُخصم أي مبلغ.</p>
+            )}
+          </div>
           {submitted ? (
             <motion.div initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }}
               className="rounded-3xl p-16 text-center"
@@ -83,12 +113,12 @@ export default function DonatePage() {
                 style={{ background: "rgba(255,255,255,0.15)", border: "1px solid rgba(255,255,255,0.25)" }}>
                 <CheckCircle size={40} className="text-white" />
               </div>
-              <h3 className="text-2xl font-black text-white mb-3">شكراً على تبرعك!</h3>
+              <h3 className="text-2xl font-black text-white mb-3">تم تسجيل رغبتك في التبرع</h3>
               <p style={{ color: "rgba(255,255,255,0.75)" }}>سيتم التواصل معك قريباً لإتمام عملية التبرع.</p>
             </motion.div>
           ) : (
             <motion.form variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }}
-              onSubmit={(e) => { e.preventDefault(); setSubmitted(true); }}
+              onSubmit={handleSubmit}
               className="card-premium p-10">
               <h2 className="text-2xl font-black mb-2" style={{ color: "#0F172A" }}>اختر مبلغ التبرع</h2>
               <p className="text-sm mb-8" style={{ color: "#64748B" }}>كل ريال يُساهم في بناء مجتمع أفضل</p>
@@ -126,19 +156,21 @@ export default function DonatePage() {
               <div className="space-y-5">
                 <div>
                   <label className="label">الاسم الكامل</label>
-                  <input type="text" required placeholder="محمد العمري" className="input" />
+                  <input type="text" required name="name" placeholder="محمد العمري" className="input" />
                 </div>
                 <div>
                   <label className="label">رقم الجوال</label>
-                  <input type="tel" required placeholder="05XXXXXXXX" className="input" />
+                  <input type="tel" required name="phone" placeholder="05XXXXXXXX" className="input" />
                 </div>
                 <div>
                   <label className="label">البريد الإلكتروني <span className="font-normal" style={{ color: "#94A3B8" }}>(اختياري)</span></label>
-                  <input type="email" placeholder="example@email.com" className="input" />
+                  <input type="email" name="email" placeholder="example@email.com" className="input" />
                 </div>
               </div>
 
-              <button type="submit" disabled={!selected && !custom}
+                {guard.field}
+                {error && <p role="alert" className="text-sm font-bold text-red-600">{error}</p>}
+              <button type="submit" disabled={sending || (!selected && !custom)}
                 className="w-full mt-8 py-4 text-base rounded-2xl font-black text-white transition-all duration-300 flex items-center justify-center gap-2.5"
                 style={{
                   background: (!selected && !custom) ? "#CBD5E1" : "#D97706",
@@ -147,15 +179,22 @@ export default function DonatePage() {
                   cursor: (!selected && !custom) ? "not-allowed" : "pointer",
                 }}>
                 <Heart size={18} fill="currentColor" />
-                تبرع الآن
+                سجّل رغبتك في التبرع
               </button>
 
               <p className="text-center text-xs mt-5 flex items-center justify-center gap-1.5" style={{ color: "#94A3B8" }}>
-                <Lock size={11} /> جميع عمليات التبرع آمنة ومحمية
+                <Lock size={11} /> هذا طلب تبرع ولا يتم خصم أي مبلغ، وسنتواصل معك لإتمامه
               </p>
             </motion.form>
           )}
         </div>
+      </section>
+
+      <section className="container pb-20 max-w-3xl space-y-6">
+        <BankCard />
+        <SpendingChart />
+        <h2 className="text-2xl font-black pt-6 text-slate-900">الأسئلة الشائعة حول التبرع</h2>
+        <DonationFaq />
       </section>
     </div>
   );

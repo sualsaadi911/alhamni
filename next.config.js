@@ -1,14 +1,12 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
   typescript: {
-    ignoreBuildErrors: true,
+    ignoreBuildErrors: false,
   },
   images: {
-    domains: ["firebasestorage.googleapis.com", "picsum.photos", "images.unsplash.com"],
+    remotePatterns: ["firebasestorage.googleapis.com", "picsum.photos", "images.unsplash.com"]
+      .map(hostname => ({ protocol: "https", hostname })),
   },
 };
 
-export default nextConfig;
+module.exports = nextConfig;

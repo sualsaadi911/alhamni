@@ -5,6 +5,8 @@ import { projects as defaultProjects, Project } from "./data/projects";
 import { auditLog } from "./audit-log";
 import { useAuth } from "./auth-context";
 import { supabase } from "./supabase";
+import { notifyError, SAVE_FAILED } from "./client";
+import { DEFAULT_OFFICIAL, mergeOfficial, OfficialData } from "./official";
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -36,7 +38,6 @@ export interface BotRule {
 }
 
 export interface BotSettings {
-  apiKey: string;
   model: string;
   systemPrompt: string;
   botName: string;
@@ -70,6 +71,7 @@ export interface SiteSettings {
   stat4Label: string;
   stat4Value: string;
   enableTaskNotifications: boolean;
+  official: OfficialData;
 }
 
 const DEFAULT_SETTINGS: SiteSettings = {
@@ -99,6 +101,7 @@ const DEFAULT_SETTINGS: SiteSettings = {
   stat4Label: "متطوع نشط",
   stat4Value: "+٢٠٠",
   enableTaskNotifications: true,
+  official: DEFAULT_OFFICIAL,
 };
 
 const DEFAULT_ANNOUNCEMENTS: Announcement[] = [
@@ -136,7 +139,6 @@ const DEFAULT_BOT_RULES: BotRule[] = [
 ];
 
 const DEFAULT_BOT_SETTINGS: BotSettings = {
-  apiKey: "",
   model: "gemini-1.5-flash-latest",
   systemPrompt: `أنت "مُلهم"، المساعد الذكي الرسمي لجمعية "ألهمني". تحدث باللغة العربية الفصحى البسيطة أو اللهجة السعودية الخفيفة. كن ودوداً ومختصراً. إذا لم تعرف الإجابة، أحل المستخدم لصفحات الموقع.`,
   botName: "مُلهم",
@@ -145,26 +147,32 @@ const DEFAULT_BOT_SETTINGS: BotSettings = {
 
 // ── Supabase helpers ───────────────────────────────────────────────────────────
 
-async function loadFromDB<T>(key: string, fallback: T): Promise<T> {
+// مفاتيح فشل تحميلها: لا نحفظ فوقها حتى لا تُستبدل البيانات الحقيقية بالافتراضية
+const failedKeys = new Set<string>();
+
+export async function loadFromDB<T>(key: string, fallback: T): Promise<T> {
   try {
-    const { data, error } = await supabase
-      .from('cms_data')
-      .select('value')
-      .eq('key', key)
-      .single();
-    if (error || !data) return fallback;
-    return data.value as T;
+    const { data, error } = await supabase.from('cms_data').select('value').eq('key', key).maybeSingle();
+    if (error) throw error;
+    failedKeys.delete(key);
+    return data ? data.value as T : fallback;
   } catch {
+    failedKeys.add(key);
     return fallback;
   }
 }
 
-async function saveToDB<T>(key: string, value: T) {
+export async function saveToDB<T>(key: string, value: T): Promise<boolean> {
+  if (failedKeys.has(key)) {
+    notifyError("لم يُحفظ: تعذّر تحميل البيانات الأصلية. حدّث الصفحة وحاول مجدداً.");
+    return false;
+  }
   try {
-    await supabase
-      .from('cms_data')
+    const { error } = await supabase.from('cms_data')
       .upsert({ key, value, updated_at: new Date().toISOString() }, { onConflict: 'key' });
-  } catch { /* ignore */ }
+    if (error) throw error;
+    return true;
+  } catch { notifyError(SAVE_FAILED); return false; }
 }
 
 // ── Context type ───────────────────────────────────────────────────────────────
@@ -172,6 +180,7 @@ async function saveToDB<T>(key: string, value: T) {
 interface CmsContextType {
   settings: SiteSettings;
   updateSettings: (data: Partial<SiteSettings>) => void;
+  saveOfficial: (data: OfficialData) => Promise<boolean>;
   news: NewsArticle[];
   addNews: (article: Omit<NewsArticle, "id">) => void;
   updateNews: (id: string, data: Partial<NewsArticle>) => void;
@@ -223,7 +232,7 @@ export function CmsProvider({ children }: { children: ReactNode }) {
         loadFromDB('botRules', DEFAULT_BOT_RULES),
         loadFromDB('botSettings', DEFAULT_BOT_SETTINGS),
       ]);
-      setSettings({ ...DEFAULT_SETTINGS, ...s });
+      setSettings({ ...DEFAULT_SETTINGS, ...s, official: mergeOfficial(s.official) });
       setNews(n);
       setProjects(p);
       setAnnouncements(a);
@@ -253,12 +262,24 @@ export function CmsProvider({ children }: { children: ReactNode }) {
   // ── Settings ────────────────────────────────────────────────────────────────
   const updateSettings = useCallback((data: Partial<SiteSettings>) => {
     setSettings(prev => {
-      const next = { ...prev, ...data };
+      // البيانات الرسمية تُحفظ عبر saveOfficial فقط حتى لا تطغى عليها نسخة قديمة
+      const next = { ...prev, ...data, official: prev.official };
       debounceSave('settings', next);
       return next;
     });
     logAction("content_updated", "إعدادات الموقع");
   }, [logAction]);
+
+  const saveOfficial = async (official: OfficialData) => {
+    clearTimeout(timers.current.settings);
+    const next = { ...settings, official };
+    const ok = await saveToDB('settings', next);
+    if (ok) {
+      setSettings(next);
+      logAction("content_updated", "البيانات الرسمية");
+    }
+    return ok;
+  };
 
   // ── News ────────────────────────────────────────────────────────────────────
   const addNews = useCallback((article: Omit<NewsArticle, "id">) => {
@@ -346,7 +367,7 @@ export function CmsProvider({ children }: { children: ReactNode }) {
 
   return (
     <CmsContext.Provider value={{
-      settings, updateSettings,
+      settings, updateSettings, saveOfficial,
       news, addNews, updateNews, deleteNews,
       projects, addProject, updateProject, deleteProject,
       announcements, addAnnouncement, updateAnnouncement, deleteAnnouncement,

@@ -9,12 +9,13 @@ import { GovernanceProvider } from "@/lib/governance-context";
 import { ReportsProvider } from "@/lib/reports-context";
 import { VolunteerApplicationsProvider } from "@/lib/volunteer-applications-context";
 import { ServicesProvider } from "@/lib/services-context";
+import ErrorToast from "@/components/ErrorToast";
 import ChatBot from "@/components/ChatBot";
 
 export const metadata: Metadata = {
   title: "جمعية ألهمني",
   description: "جمعية غير ربحية تسعى إلى إلهام المجتمع وتمكينه",
-  icons: { icon: "/logo-square.png" },
+  icons: { icon: "/logo.png" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                       <main className="min-h-screen">{children}</main>
                       <Footer />
                       <ChatBot />
+                      <ErrorToast />
                     </ServicesProvider>
                   </VolunteerApplicationsProvider>
                 </ReportsProvider>

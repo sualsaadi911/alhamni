@@ -7,6 +7,7 @@ import {
   CheckCircle2, AlertCircle, Circle, RotateCcw, Eye,
   StickyNote, History, Lock, BellRing, Loader2,
 } from "lucide-react";
+import { notifyError, postJson } from "@/lib/client";
 import { useAuth } from "@/lib/auth-context";
 import {
   useTasks, Task, TaskStatus, TaskPriority,
@@ -162,7 +163,8 @@ function TaskCard({
 
 // ── Main Page ─────────────────────────────────────────────────────────────────
 export default function TasksPage() {
-  const { profile, allUsers } = useAuth();
+  const { profile, allUsers: everyone } = useAuth();
+  const allUsers = everyone.filter(u => u.role !== "member" && u.status === "active");
   const { getVisibleTasks, addTask, updateTask, deleteTask, updateProgress, updateStatus } = useTasks();
 
   const [view,      setView]      = useState<"board"|"list">("list");
@@ -178,7 +180,7 @@ export default function TasksPage() {
 
   const emptyForm = () => ({
     title: "", description: "", notes: "",
-    assignedTo: allUsers[0]?.uid || "u1",
+    assignedTo: allUsers[0]?.uid || "",
     assignedToName: allUsers[0]?.name || "",
     dueDate: "",
     priority: "medium" as TaskPriority,
@@ -198,12 +200,12 @@ export default function TasksPage() {
   // Visible tasks (RBAC filtered)
   const visibleTasks = getVisibleTasks(profile);
 
-  const filtered = useMemo(() => visibleTasks.filter(t => {
+  const filtered = visibleTasks.filter(t => {
     const matchSearch = t.title.includes(search) || t.assignedToName.includes(search);
     const matchPri    = filterPri === "all" || t.priority === filterPri;
     const matchSt     = filterSt  === "all" || t.status   === filterSt;
     return matchSearch && matchPri && matchSt;
-  }), [visibleTasks, search, filterPri, filterSt]);
+  });
 
   const stats = {
     total:       visibleTasks.length,
@@ -230,7 +232,7 @@ export default function TasksPage() {
     setShowModal(true);
   };
   const handleSave = () => {
-    if (!form.title || !form.dueDate) return;
+    if (!form.title || !form.dueDate || !form.assignedTo) return;
     const member = allUsers.find(u => u.uid === form.assignedTo);
     const payload = {
       ...form,
@@ -248,15 +250,11 @@ export default function TasksPage() {
   const triggerReminders = async () => {
     setIsCronRunning(true);
     try {
-      await fetch("/api/tasks/cron", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tasks: visibleTasks, users: allUsers }),
-      });
+      await postJson("/api/tasks/cron", {});
       setCronDone(true);
       setTimeout(() => setCronDone(false), 3000);
     } catch (err) {
-      console.error("Cron trigger failed:", err);
+      notifyError(err instanceof Error ? err.message : "تعذّر إرسال التذكيرات");
     } finally {
       setIsCronRunning(false);
     }

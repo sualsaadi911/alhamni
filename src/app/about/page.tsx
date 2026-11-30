@@ -2,6 +2,7 @@
 import { motion } from "framer-motion";
 import { Eye, Target, BookOpen, Lightbulb, Compass, Users2, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
+import { IdentityCard, useOfficial } from "@/components/Official";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 40 },
@@ -15,7 +16,7 @@ const timeline = [
   { year: "٢٠٢٠", title: "انطلاق المبادرة", desc: "انطلقت رحلة التطوع ضمن إمكانيات محدودة في مجالات الإرشاد والتوجيه، بهدف حل التحديات المشتركة بين الطلاب." },
   { year: "٢٠٢١", title: "أول كتيب للطلاب الملهمين", desc: "إطلاق أول كتيب يتضمن أفضل الطرق والممارسات الدراسية لرفع الأداء الأكاديمي، مع إضافة مقالات تنموية توجيهية." },
   { year: "٢٠٢٢", title: "الكتيب الثاني — المذاكرة الاحترافية", desc: "إطلاق الكتيب الثاني الذي يتناول أفضل طرق المذاكرة وفق أنماط الشخصيات، مع لقاءات وجلسات حوارية ملهمة." },
-  { year: "٢٠٢٣", title: "كتاب سنة الامتياز", desc: "إطلاق أول كتاب لتجارب الطلاب خلال سنة الامتياز، استفاد منه أكثر من ٤٤ ألف طالب، وتم تبنيه في جامعة الملك سعود للعلوم الصحية." },
+  { year: "٢٠٢٣", title: "كتاب سنة الامتياز", desc: "إطلاق أول كتاب لتجارب الطلاب خلال سنة الامتياز، وتم تبنيه في جامعة الملك سعود للعلوم الصحية." },
   { year: "٢٠٢٤", title: "انطلاقة جديدة بدعم مؤسسة مسك", desc: "بدعم كبير من مؤسسة مسك، انطلقت ألهمني مجدداً مع فريق عمل مبدع وأهداف راسخة، بتركيز على تنمية القدرات البشرية لدى الشباب." },
 ];
 
@@ -33,6 +34,7 @@ const values = [
 ];
 
 export default function AboutPage() {
+  const { stats } = useOfficial();
   return (
     <div>
       {/* ── Hero ── */}
@@ -170,7 +172,7 @@ export default function AboutPage() {
           <span className="section-label">مسيرتنا</span>
           <h2 className="section-title">رحلة ألهمني</h2>
           <span className="cyan-line" />
-          <p className="section-subtitle">من فكرة صغيرة إلى مبادرة تأثيرها يمتد لأكثر من ٤٤ ألف طالب</p>
+          <p className="section-subtitle">{stats.beneficiaries ? `من فكرة صغيرة إلى مبادرة استفاد منها ${stats.beneficiaries.toLocaleString("ar-SA")} مستفيد` : "من فكرة صغيرة إلى مبادرة يمتد أثرها"}</p>
         </motion.div>
 
         <div className="max-w-3xl mx-auto">
@@ -200,6 +202,8 @@ export default function AboutPage() {
           ))}
         </div>
       </section>
+
+      <section className="container pb-20 max-w-3xl"><IdentityCard /></section>
 
       {/* ── CTA ── */}
       <section className="section-light">

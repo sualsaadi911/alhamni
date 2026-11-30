@@ -1,9 +1,10 @@
 "use client";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { ShieldCheck, Lock, Trash2, RefreshCw } from "lucide-react";
+import { ShieldCheck, Lock, RefreshCw } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
-import { hasPermission, permissions } from "@/lib/roles";
+import { notifyError } from "@/lib/client";
+import { hasPermission } from "@/lib/roles";
 import { auditLog, AuditEntry, AUDIT_ACTION_LABELS } from "@/lib/audit-log";
 
 const fadeUp = {
@@ -32,9 +33,8 @@ export default function AuditPage() {
   const { profile } = useAuth();
   const [entries, setEntries] = useState<AuditEntry[]>([]);
 
-  useEffect(() => {
-    setEntries(auditLog.getAll());
-  }, []);
+  const refresh = () => { auditLog.getAll().then(setEntries).catch(() => notifyError("تعذّر تحميل السجل")); };
+  useEffect(refresh, []);
 
   if (!profile || !hasPermission(profile, "canViewAuditLog")) {
     return (
@@ -47,15 +47,6 @@ export default function AuditPage() {
       </div>
     );
   }
-
-  const refresh = () => setEntries(auditLog.getAll());
-
-  const clearLog = () => {
-    if (confirm("هل تريد مسح جميع السجلات؟ لا يمكن التراجع عن هذا الإجراء.")) {
-      auditLog.clear();
-      setEntries([]);
-    }
-  };
 
   return (
     <div>
@@ -70,12 +61,6 @@ export default function AuditPage() {
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-colors">
             <RefreshCw size={15}/> تحديث
           </button>
-          {permissions.isAdmin(profile.role) && entries.length > 0 && (
-            <button onClick={clearLog}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-red-200 bg-red-50 text-sm font-semibold text-red-600 hover:bg-red-100 transition-colors">
-              <Trash2 size={15}/> مسح السجل
-            </button>
-          )}
         </div>
       </motion.div>
 

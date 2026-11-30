@@ -2,7 +2,8 @@
 import { useParams } from "next/navigation";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { getArticleById, newsArticles } from "@/lib/data/news";
+import { useCms } from "@/lib/cms-context";
+import { safeImg } from "@/lib/official";
 import {
   Calendar, Clock, Tag, Share2, ArrowRight,
   ChevronLeft, User, BookOpen, MessageCircle,
@@ -67,7 +68,9 @@ function renderContent(text: string) {
 
 export default function NewsArticlePage() {
   const { id } = useParams<{ id: string }>();
-  const article = getArticleById(id);
+  const { news: newsArticles, loaded } = useCms();
+  const article = newsArticles.find(a => a.id === id);
+  if (!article && !loaded) return <div className="min-h-screen" />;
 
   if (!article) {
     return (
@@ -147,7 +150,7 @@ export default function NewsArticlePage() {
               <motion.div variants={fadeUp} initial="hidden" animate="visible"
                 className="rounded-3xl overflow-hidden mb-8"
                 style={{ boxShadow: "0 16px 48px rgba(0,0,0,0.10)", aspectRatio: "16/8" }}>
-                <img src={article.img} alt={article.title} className="w-full h-full object-cover" />
+                <img src={safeImg(article.img)} alt={article.title} className="w-full h-full object-cover" />
               </motion.div>
 
               {/* Summary */}
@@ -225,7 +228,7 @@ export default function NewsArticlePage() {
                       <Link key={item.id} href={`/news/${item.id}`}
                         className="flex gap-3 group">
                         <div className="w-16 h-14 rounded-xl overflow-hidden flex-shrink-0">
-                          <img src={item.img} alt={item.title}
+                          <img src={safeImg(item.img)} alt={item.title}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                         </div>
                         <div className="flex-1 min-w-0">

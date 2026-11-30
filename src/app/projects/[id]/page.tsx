@@ -2,8 +2,8 @@
 import { useParams, notFound } from "next/navigation";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { useState } from "react";
-import { getProjectById, projects } from "@/lib/data/projects";
+import { useCms } from "@/lib/cms-context";
+import { safeImg } from "@/lib/official";
 import {
   MapPin, Calendar, Users, Target, CheckCircle2,
   Heart, ArrowRight, Share2, BookOpen, TrendingUp,
@@ -27,10 +27,10 @@ const categoryColors: Record<string, { bg: string; color: string }> = {
 
 export default function ProjectDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const project = getProjectById(id);
-  const [donateAmount, setDonateAmount] = useState<number | null>(100);
-  const [donated, setDonated] = useState(false);
+  const { projects, loaded } = useCms();
+  const project = projects.find(x => x.id === id);
 
+  if (!project && !loaded) return <div className="min-h-screen" />;
   if (!project) return notFound();
 
   const catStyle = categoryColors[project.category] ?? { bg: "rgba(59,91,160,0.10)", color: "#3B5BA0" };
@@ -91,7 +91,7 @@ export default function ProjectDetailPage() {
             <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={5}
               className="relative rounded-3xl overflow-hidden"
               style={{ boxShadow: "0 24px 60px rgba(0,0,0,0.30)", aspectRatio: "16/10" }}>
-              <img src={project.img} alt={project.title} className="w-full h-full object-cover" />
+              <img src={safeImg(project.img)} alt={project.title} className="w-full h-full object-cover" />
               {/* Progress overlay */}
               <div className="absolute bottom-0 left-0 right-0 p-5"
                 style={{ background: "linear-gradient(to top, rgba(0,0,0,0.75), transparent)" }}>
@@ -199,46 +199,12 @@ export default function ProjectDetailPage() {
                   <h3 className="text-lg font-black" style={{ color: "#0F172A" }}>ادعم هذا المشروع</h3>
                 </div>
 
-                {!donated ? (
-                  <>
-                    <p className="text-sm mb-5" style={{ color: "#64748B" }}>
-                      تبرعك يُحدث فارقاً حقيقياً في حياة المستفيدين من هذا المشروع.
-                    </p>
-                    <div className="grid grid-cols-3 gap-2 mb-4">
-                      {[50, 100, 250].map((amt) => (
-                        <button key={amt} onClick={() => setDonateAmount(amt)}
-                          className="py-2.5 rounded-xl text-sm font-bold transition-all"
-                          style={{
-                            background: donateAmount === amt ? "#D97706" : "rgba(217,119,6,0.08)",
-                            color: donateAmount === amt ? "white" : "#D97706",
-                            border: donateAmount === amt ? "none" : "1px solid rgba(217,119,6,0.20)",
-                            boxShadow: donateAmount === amt ? "0 4px 12px rgba(217,119,6,0.30)" : "none",
-                          }}>
-                          {amt} ريال
-                        </button>
-                      ))}
-                    </div>
-                    <button onClick={() => setDonated(true)}
-                      className="w-full btn-donate py-3 text-base font-black">
-                      <Heart size={16} fill="currentColor" /> تبرع الآن
-                    </button>
-                    <Link href="/donate"
-                      className="block text-center text-sm font-semibold mt-3 transition-colors"
-                      style={{ color: "#3B5BA0" }}>
-                      خيارات تبرع أخرى
-                    </Link>
-                  </>
-                ) : (
-                  <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
-                    className="text-center py-4">
-                    <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4"
-                      style={{ background: "rgba(5,150,105,0.10)" }}>
-                      <CheckCircle2 size={32} style={{ color: "#059669" }} />
-                    </div>
-                    <p className="text-lg font-black mb-1" style={{ color: "#059669" }}>شكراً لك!</p>
-                    <p className="text-sm" style={{ color: "#64748B" }}>تبرعك وصل وسيُحدث فارقاً</p>
-                  </motion.div>
-                )}
+                <p className="text-sm mb-5" style={{ color: "#64748B" }}>
+                  سجّل رغبتك في دعم المشروع عبر صفحة التبرع، ولا يُخصم أي مبلغ من هذه الصفحة.
+                </p>
+                <Link href="/donate" className="w-full btn-donate py-3 text-base font-black">
+                  <Heart size={16} fill="currentColor" /> صفحة التبرع
+                </Link>
               </motion.div>
 
               {/* Project Stats */}
@@ -268,7 +234,12 @@ export default function ProjectDetailPage() {
               <motion.div variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }}
                 className="card p-5 flex items-center justify-between">
                 <span className="text-sm font-bold" style={{ color: "#334155" }}>شارك المشروع</span>
-                <button className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all"
+                <button onClick={async () => {
+                  try {
+                    if (navigator.share) await navigator.share({ title: document.title, url: location.href });
+                    else { await navigator.clipboard.writeText(location.href); alert("نُسخ الرابط"); }
+                  } catch { /* ألغى المستخدم المشاركة */ }
+                }} className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all"
                   style={{ background: "rgba(59,91,160,0.08)", color: "#3B5BA0" }}>
                   <Share2 size={14} /> مشاركة
                 </button>
@@ -291,7 +262,7 @@ export default function ProjectDetailPage() {
                   <motion.div key={p.id} variants={fadeUp} initial="hidden" whileInView="visible"
                     viewport={{ once: true }} custom={i} className="card overflow-hidden group">
                     <div className="h-44 overflow-hidden">
-                      <img src={p.img} alt={p.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                      <img src={safeImg(p.img)} alt={p.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
                     </div>
                     <div className="p-5">
                       <span className="badge text-xs mb-2" style={catStyle}>{p.category}</span>

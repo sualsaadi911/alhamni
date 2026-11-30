@@ -1,5 +1,9 @@
 "use client";
-import { createContext, useContext, useState, useCallback, ReactNode } from "react";
+import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from "react";
+import { supabase } from "./supabase";
+import { useAuth } from "./auth-context";
+import { hasPermission } from "./roles";
+import { notifyError, SAVE_FAILED, submitForm } from "./client";
 
 export type ApplicationStatus = "قيد المراجعة" | "مقبول" | "مرفوض";
 
@@ -16,48 +20,39 @@ export interface VolunteerApplication {
 
 interface VolunteerApplicationsContextType {
   applications: VolunteerApplication[];
-  submitApplication: (data: Omit<VolunteerApplication, "id" | "date" | "status">) => void;
+  submitApplication: (data: Omit<VolunteerApplication, "id" | "date" | "status">) => Promise<void>;
   updateStatus: (id: string, status: ApplicationStatus) => void;
   pendingCount: number;
 }
 
-const INITIAL: VolunteerApplication[] = [
-  {
-    id: "a1", name: "نورة القحطاني", phone: "0551234567",
-    email: "noura@example.com", program: "منسق فعاليات",
-    message: "أرغب في المشاركة في برامج التوعية المجتمعية وتنمية مهاراتي القيادية.",
-    date: "2026-04-22", status: "قيد المراجعة",
-  },
-  {
-    id: "a2", name: "فيصل الدوسري", phone: "0509876543",
-    email: "faisal@example.com", program: "مصمم جرافيك",
-    message: "لدي خبرة في البرمجة وأريد المساهمة في دعم المبادرات التقنية.",
-    date: "2026-04-20", status: "قيد المراجعة",
-  },
-  {
-    id: "a3", name: "منال الشهري", phone: "0567891234",
-    email: "manal@example.com", program: "مدرب متطوع",
-    message: "خريجة إدارة أعمال وأريد دعم رواد الأعمال الشباب.",
-    date: "2026-04-18", status: "مقبول",
-  },
-];
+const toStatus = (s: string): ApplicationStatus =>
+  s === "مقبول" || s === "مرفوض" ? s : "قيد المراجعة";
 
 const VolunteerApplicationsContext = createContext<VolunteerApplicationsContextType>({} as VolunteerApplicationsContextType);
 
 export function VolunteerApplicationsProvider({ children }: { children: ReactNode }) {
-  const [applications, setApplications] = useState<VolunteerApplication[]>(INITIAL);
+  const [applications, setApplications] = useState<VolunteerApplication[]>([]);
+  const { profile } = useAuth();
+  const canManage = !!profile && (hasPermission(profile, "canManageVolunteers") || hasPermission(profile, "canViewAnalytics"));
 
-  const submitApplication = useCallback((data: Omit<VolunteerApplication, "id" | "date" | "status">) => {
-    const newApp: VolunteerApplication = {
-      id: `app-${Date.now()}`,
-      ...data,
-      date: new Date().toISOString().split("T")[0],
-      status: "قيد المراجعة",
-    };
-    setApplications(prev => [newApp, ...prev]);
-  }, []);
+  useEffect(() => {
+    if (!canManage) { setApplications([]); return; }
+    supabase.from("submissions").select("*").eq("kind", "volunteer").order("created_at", { ascending: false })
+      .then(({ data, error }) => {
+        if (error) notifyError("تعذّر تحميل طلبات التطوع");
+        else setApplications(data.map(r => ({
+          name: "", phone: "", email: "", program: "", message: "",
+          ...r.data, id: r.id, date: r.created_at, status: toStatus(r.status),
+        })));
+      });
+  }, [canManage, profile?.uid]);
 
-  const updateStatus = useCallback((id: string, status: ApplicationStatus) => {
+  const submitApplication = useCallback(
+    (data: Omit<VolunteerApplication, "id" | "date" | "status">) => submitForm("volunteer", data), []);
+
+  const updateStatus = useCallback(async (id: string, status: ApplicationStatus) => {
+    const { data, error } = await supabase.from("submissions").update({ status }).eq("id", id).select("id");
+    if (error || !data.length) { notifyError(SAVE_FAILED); return; }
     setApplications(prev => prev.map(a => a.id === id ? { ...a, status } : a));
   }, []);
 

@@ -1,5 +1,6 @@
 "use client";
 import { motion } from "framer-motion";
+import { DocLink, Pending, useOfficial } from "@/components/Official";
 import { FileText, Download, Users, TrendingUp, DollarSign, CheckSquare, Shield } from "lucide-react";
 
 const fadeUp = {
@@ -11,19 +12,21 @@ const fadeUp = {
 };
 
 const reports = [
-  { year: "٢٠٢٤", title: "التقرير السنوي ٢٠٢٤", desc: "ملخص شامل لأنشطة المبادرة وإنجازاتها المالية والبرامجية.", pages: "٤٨ صفحة", size: "٣.٢ ميغابايت" },
-  { year: "٢٠٢٣", title: "التقرير السنوي ٢٠٢٣", desc: "استعراض تفصيلي لمشاريع وبرامج المبادرة والتقرير المالي المدقق.", pages: "٤٢ صفحة", size: "٢.٨ ميغابايت" },
-  { year: "٢٠٢٢", title: "التقرير السنوي ٢٠٢٢", desc: "نتائج ومؤشرات الأداء للعام الثالث من تأسيس المبادرة.", pages: "٣٦ صفحة", size: "٢.١ ميغابايت" },
-];
-
-const highlights = [
-  { icon: Users,       value: "+٤٤K", label: "طالب مستفيد",   color: "#3B5BA0" },
-  { icon: TrendingUp,  value: "٤٥",   label: "لقاء تدريبي",    color: "#059669" },
-  { icon: DollarSign,  value: "٩٢٪",  label: "تذهب للبرامج",  color: "#D97706" },
-  { icon: CheckSquare, value: "+٥٠٠", label: "ساعة تطوعية",    color: "#7C3AED" },
+  { key: "report2025", year: "٢٠٢٥", title: "التقرير السنوي ٢٠٢٥", desc: "يُضاف عند توفره." },
+  { key: "report2024", year: "٢٠٢٤", title: "التقرير السنوي ٢٠٢٤", desc: "ملخص شامل لأنشطة المبادرة وإنجازاتها المالية والبرامجية." },
+  { key: "report2023", year: "٢٠٢٣", title: "التقرير السنوي ٢٠٢٣", desc: "استعراض تفصيلي لمشاريع وبرامج المبادرة." },
+  { key: "report2022", year: "٢٠٢٢", title: "التقرير السنوي ٢٠٢٢", desc: "نتائج ومؤشرات الأداء للعام الثالث من تأسيس المبادرة." },
 ];
 
 export default function ReportsPage() {
+  const o = useOfficial();
+  const n = (v?: number) => v?.toLocaleString("ar-SA") ?? <Pending text="قيد التوثيق" />;
+  const highlights = [
+    { icon: Users,       value: n(o.stats.beneficiaries), label: "مستفيد" },
+    { icon: TrendingUp,  value: n(o.stats.programs), label: "برنامج منفذ" },
+    { icon: DollarSign,  value: o.spending ? `${o.spending.ratio.toLocaleString("ar-SA")}٪` : n(), label: "تذهب للبرامج" },
+    { icon: CheckSquare, value: n(o.nvgHours), label: "ساعة تطوعية" },
+  ];
   return (
     <div>
       {/* ── Hero ── */}
@@ -70,7 +73,7 @@ export default function ReportsPage() {
           <span className="section-label">التقارير المتاحة</span>
           <h2 className="section-title">حمّل التقارير</h2>
           <span className="cyan-line" />
-          <p className="section-subtitle">جميع التقارير متاحة للتحميل المجاني</p>
+          <p className="section-subtitle">تُتاح التقارير للتحميل المجاني بعد اعتمادها</p>
         </motion.div>
 
         <div className="space-y-5">
@@ -90,12 +93,8 @@ export default function ReportsPage() {
                 </div>
                 <h3 className="font-black mb-1.5" style={{ color: "#0F172A" }}>{r.title}</h3>
                 <p className="text-sm mb-1" style={{ color: "#64748B" }}>{r.desc}</p>
-                <p className="text-xs" style={{ color: "#94A3B8" }}>{r.pages} · {r.size}</p>
               </div>
-              <button className="flex items-center gap-2 px-5 py-3 rounded-2xl text-sm font-bold transition-all hover:scale-[1.03] flex-shrink-0"
-                style={{ background: "#3B5BA0", color: "white", boxShadow: "0 4px 14px rgba(59,91,160,0.28)" }}>
-                <Download size={16} /> تحميل
-              </button>
+              <DocLink docKey={r.key} label="تحميل" />
             </motion.div>
           ))}
         </div>
@@ -105,7 +104,7 @@ export default function ReportsPage() {
           style={{ background: "rgba(59,91,160,0.05)", border: "1px solid rgba(59,91,160,0.12)" }}>
           <Shield size={20} className="flex-shrink-0 mt-0.5" style={{ color: "#3B5BA0" }} />
           <p className="text-sm leading-relaxed" style={{ color: "#334155" }}>
-            جميع تقاريرنا المالية خاضعة لمراجعة مدققين خارجيين مستقلين. نلتزم بأعلى معايير الشفافية في إدارة الأموال والموارد.
+            تُنشر القوائم المالية المدققة واسم المدقق الخارجي في صفحة الحوكمة بعد اعتمادها. نلتزم بأعلى معايير الشفافية في إدارة الأموال والموارد.
           </p>
         </motion.div>
       </section>

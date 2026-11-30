@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
 import { motion } from "framer-motion";
+import { authFetch, notifyError, SAVE_FAILED } from "@/lib/client";
+import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth-context";
 import { ROLE_LABELS, ROLE_COLORS } from "@/lib/roles";
 import { Save, User, Bell, Shield, Eye, EyeOff, Camera } from "lucide-react";
@@ -15,12 +17,7 @@ export default function SettingsPage() {
   const { profile, updateUserProfile } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [saved, setSaved] = useState(false);
-  const [notifSettings, setNotifSettings] = useState({
-    newAnnouncements: true,
-    userRequests: true,
-    docUpdates: false,
-    financialReports: true,
-  });
+  const [saving, setSaving] = useState(false);
   const [profileForm, setProfileForm] = useState({
     name: profile?.name || "",
     email: profile?.email || "",
@@ -30,21 +27,29 @@ export default function SettingsPage() {
 
   if (!profile) return null;
 
-  const handleSave = () => {
-    setSaved(true);
-    setTimeout(() => setSaved(false), 3000);
+  const handleSave = async () => {
+    const { name, currentPassword, newPassword } = profileForm;
+    if (saving) return;
+    if (newPassword && newPassword.length < 8) { notifyError("كلمة المرور الجديدة ٨ أحرف على الأقل"); return; }
+    if (newPassword && !currentPassword) { notifyError("أدخل كلمة المرور الحالية"); return; }
+    setSaving(true);
+    try {
+      if (newPassword) {
+        const { error: wrong } = await supabase.auth.signInWithPassword({ email: profile.email, password: currentPassword });
+        if (wrong) throw new Error(wrong.status === 400 ? "كلمة المرور الحالية غير صحيحة" : SAVE_FAILED);
+        const { error } = await supabase.auth.updateUser({ password: newPassword });
+        if (error) throw new Error("تعذّر تغيير كلمة المرور: " + error.message);
+      }
+      if (name.trim() && name.trim() !== profile.name) await updateUserProfile({ name: name.trim() });
+      setProfileForm(f => ({ ...f, currentPassword: "", newPassword: "" }));
+      setSaved(true);
+      setTimeout(() => setSaved(false), 3000);
+    } catch (e) {
+      notifyError(e instanceof Error ? e.message : SAVE_FAILED);
+    } finally {
+      setSaving(false);
+    }
   };
-
-  const toggleNotif = (key: keyof typeof notifSettings) => {
-    setNotifSettings(prev => ({ ...prev, [key]: !prev[key] }));
-  };
-
-  const notifItems = [
-    { key: "newAnnouncements" as const, label: "الإعلانات الجديدة", desc: "استلام إشعار عند نشر إعلان جديد" },
-    { key: "userRequests" as const, label: "طلبات المستخدمين", desc: "إشعار عند وجود طلبات انضمام جديدة" },
-    { key: "docUpdates" as const, label: "تحديثات الوثائق", desc: "إشعار عند تحديث وثائق الحوكمة" },
-    { key: "financialReports" as const, label: "التقارير المالية", desc: "إشعار عند اكتمال التقارير المالية" },
-  ];
 
   return (
     <div className="max-w-2xl">
@@ -80,9 +85,14 @@ export default function SettingsPage() {
                   if (!file) return;
                   const formData = new FormData();
                   formData.append("file", file);
-                  const res = await fetch("/api/upload", { method: "POST", body: formData });
-                  const data = await res.json();
-                  if (data.success) await updateUserProfile({ avatar: data.url });
+                  try {
+                    const res = await authFetch("/api/upload", { method: "POST", body: formData });
+                    const data = await res.json();
+                    if (!data.success) throw new Error(data.error);
+                    await updateUserProfile({ avatar: data.url });
+                  } catch (err) {
+                    notifyError(err instanceof Error ? err.message : SAVE_FAILED);
+                  }
                 }} />
             </label>
           </div>
@@ -108,8 +118,9 @@ export default function SettingsPage() {
             <label className="block text-sm font-semibold text-gray-700 mb-2">البريد الإلكتروني</label>
             <input
               type="email"
-              value={profileForm.email}
-              onChange={(e) => setProfileForm({ ...profileForm, email: e.target.value })}
+              value={profile.email}
+              readOnly
+              title="تغيير البريد عبر مدير الموارد البشرية"
               className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-300"
             />
           </div>
@@ -156,36 +167,11 @@ export default function SettingsPage() {
         </div>
       </motion.div>
 
-      {/* Notifications Section */}
-      <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={3} className="bg-white rounded-2xl shadow-sm border border-primary-50 p-6 mb-8">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-8 h-8 rounded-lg bg-primary-100 flex items-center justify-center">
-            <Bell size={16} className="text-primary-600" />
-          </div>
-          <h2 className="text-lg font-bold text-gray-800">إعدادات الإشعارات</h2>
-        </div>
-        <div className="space-y-1">
-          {notifItems.map(({ key, label, desc }) => (
-            <div key={key} className="flex items-center justify-between py-3.5 border-b border-gray-50 last:border-0">
-              <div>
-                <p className="font-medium text-gray-700 text-sm">{label}</p>
-                <p className="text-xs text-gray-400 mt-0.5">{desc}</p>
-              </div>
-              <button
-                onClick={() => toggleNotif(key)}
-                className={`relative w-12 h-6 rounded-full transition-colors duration-200 ${notifSettings[key] ? "bg-primary-500" : "bg-gray-200"}`}
-              >
-                <span className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-all duration-200 ${notifSettings[key] ? "left-7" : "left-1"}`} />
-              </button>
-            </div>
-          ))}
-        </div>
-      </motion.div>
-
       {/* Save Button */}
       <motion.div variants={fadeUp} initial="hidden" animate="visible" custom={4}>
         <button
           onClick={handleSave}
+          disabled={saving}
           className={`btn-primary flex items-center gap-2 transition-colors ${saved ? "!bg-indigo-500 hover:!bg-indigo-600" : ""}`}
         >
           <Save size={18} />

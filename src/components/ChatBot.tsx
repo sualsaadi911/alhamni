@@ -106,7 +106,7 @@ export default function ChatBot() {
         setIsLoading(false);
       }
     },
-    [input, isLoading, messages, sessionId, isOpen, isMinimized]
+    [input, isLoading, messages, sessionId, isOpen, isMinimized, botRules]
   );
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {

@@ -188,7 +188,7 @@ function RequestRow({ req, onStatusChange }: { req: ServiceRequest; onStatusChan
   const [open, setOpen] = useState(false);
   const cfg = STATUS_CONFIG[req.status];
   const Icon = cfg.icon;
-  const date = req.createdAt?.toDate().toLocaleDateString("ar-SA") ?? "";
+  const date = req.createdAt ? new Date(req.createdAt).toLocaleDateString("ar-SA") : "";
 
   return (
     <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
@@ -260,12 +260,6 @@ export default function DashboardServicesPage() {
     }
   };
 
-  useEffect(() => {
-    if (!loading && services.length === 0) {
-      seedSampleData();
-    }
-  }, [loading]);
-
   if (!profile || !hasPermission(profile, "canManageServices")) {
     return (
       <div className="flex flex-col items-center justify-center h-64 gap-3">
@@ -304,7 +298,7 @@ export default function DashboardServicesPage() {
       {/* Tabs */}
       <div className="flex gap-1 bg-gray-100 rounded-xl p-1 mb-6 w-fit">
         {([
-          { id: "services" as Tab, label: "الخدمات",    icon: Briefcase },
+          { id: "services" as Tab, label: "الخدمات",    icon: Briefcase, badge: 0 },
           { id: "requests" as Tab, label: "الطلبات",    icon: Inbox,    badge: pendingCount },
         ] as const).map(t => (
           <button key={t.id} onClick={() => setTab(t.id)}

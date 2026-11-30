@@ -2,6 +2,10 @@
 import { motion } from "framer-motion";
 import { Mail, Phone, MapPin, Send, CheckCircle, Clock, Instagram, Twitter } from "lucide-react";
 import { useState } from "react";
+import { submitForm, formMessage } from "@/lib/client";
+import { Pending, useOfficial } from "@/components/Official";
+import { FALLBACK_EMAIL, FALLBACK_PHONE } from "@/lib/official";
+import { useFormGuard } from "@/components/FormGuard";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 40 },
@@ -11,7 +15,7 @@ const fadeUp = {
   }),
 };
 
-const contactInfo = [
+const baseContact = [
   { icon: Mail,      label: "البريد الإلكتروني", value: "inspiredme019@gmail.com",  href: "mailto:inspiredme019@gmail.com",  color: "#3B5BA0", bg: "rgba(59,91,160,0.07)",   border: "rgba(59,91,160,0.14)" },
   { icon: Phone,     label: "الهاتف",            value: "0560662474",               href: "tel:0560662474",                  color: "#059669", bg: "rgba(5,150,105,0.07)",    border: "rgba(5,150,105,0.15)" },
   { icon: Instagram, label: "إنستغرام",          value: "@alhumani_",               href: "https://instagram.com/alhumani_", color: "#9D174D", bg: "rgba(157,23,77,0.07)",    border: "rgba(157,23,77,0.14)" },
@@ -21,6 +25,29 @@ const contactInfo = [
 
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
+  const guard = useFormGuard();
+  const o = useOfficial();
+  const email = o.email ?? FALLBACK_EMAIL, phone = o.phone || FALLBACK_PHONE;
+  const contactInfo = baseContact.map((c, i) => i === 0 ? { ...c, value: email, href: `mailto:${email}` }
+    : i === 1 ? { ...c, value: phone, href: `tel:${phone}` } : c);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    setSending(true);
+    setError("");
+    try {
+      guard.check();
+      await submitForm("contact", { ...Object.fromEntries(form) });
+      setSubmitted(true);
+    } catch (err) {
+      setError(formMessage(err));
+    } finally {
+      setSending(false);
+    }
+  };
 
   return (
     <div>
@@ -69,6 +96,10 @@ export default function ContactPage() {
                 </div>
               </motion.a>
             ))}
+            <div className="card p-5 text-sm font-bold text-slate-700">
+              <p className="text-xs mb-1 text-slate-400">العنوان الوطني والمدينة</p>
+              {[o.city, o.nationalAddress].filter(Boolean).join("، ") || <Pending />}
+            </div>
           </div>
 
           {/* ── Form ── */}
@@ -86,7 +117,7 @@ export default function ContactPage() {
               </motion.div>
             ) : (
               <motion.form variants={fadeUp} initial="hidden" whileInView="visible" viewport={{ once: true }}
-                onSubmit={(e) => { e.preventDefault(); setSubmitted(true); }}
+                onSubmit={handleSubmit}
                 className="card-premium p-10 space-y-6">
                 <div>
                   <h2 className="text-2xl font-black mb-1" style={{ color: "#0F172A" }}>أرسل رسالة</h2>
@@ -95,26 +126,28 @@ export default function ContactPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div>
                     <label className="label">الاسم الكامل</label>
-                    <input type="text" required placeholder="محمد العمري" className="input" />
+                    <input type="text" required name="name" placeholder="محمد العمري" className="input" />
                   </div>
                   <div>
                     <label className="label">البريد الإلكتروني</label>
-                    <input type="email" required placeholder="example@email.com" className="input" />
+                    <input type="email" required name="email" placeholder="example@email.com" className="input" />
                   </div>
                 </div>
                 <div>
                   <label className="label">رقم الجوال <span className="font-normal" style={{ color: "#94A3B8" }}>(اختياري)</span></label>
-                  <input type="tel" placeholder="05XXXXXXXX" className="input" />
+                  <input type="tel" name="phone" placeholder="05XXXXXXXX" className="input" />
                 </div>
                 <div>
                   <label className="label">الموضوع</label>
-                  <input type="text" required placeholder="استفسار / اقتراح / شراكة..." className="input" />
+                  <input type="text" required name="subject" placeholder="استفسار / اقتراح / شراكة..." className="input" />
                 </div>
                 <div>
                   <label className="label">الرسالة</label>
-                  <textarea required rows={5} placeholder="اكتب رسالتك هنا..." className="input resize-none" />
+                  <textarea required rows={5} name="message" placeholder="اكتب رسالتك هنا..." className="input resize-none" />
                 </div>
-                <button type="submit" className="btn-primary w-full py-4 text-base">
+                {guard.field}
+                {error && <p role="alert" className="text-sm font-bold text-red-600">{error}</p>}
+                <button type="submit" disabled={sending} className="btn-primary w-full py-4 text-base">
                   <Send size={18} />
                   إرسال الرسالة
                 </button>

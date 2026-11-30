@@ -2,6 +2,9 @@
 import { motion } from "framer-motion";
 import { HandHeart, Clock, CheckCircle2, Award } from "lucide-react";
 import { useState, useRef } from "react";
+import { formMessage } from "@/lib/client";
+import { useFormGuard } from "@/components/FormGuard";
+import { Pending, useOfficial } from "@/components/Official";
 import { useVolunteerApplications } from "@/lib/volunteer-applications-context";
 
 const fadeUp = {
@@ -37,9 +40,18 @@ export default function VolunteerPage() {
   const programRef = useRef<HTMLSelectElement>(null);
   const msgRef     = useRef<HTMLTextAreaElement>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const guard = useFormGuard();
+  const official = useOfficial();
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    submitApplication({
+    setSending(true);
+    setError("");
+    try {
+    guard.check();
+    await submitApplication({
       name:    nameRef.current?.value    || "",
       phone:   phoneRef.current?.value   || "",
       email:   emailRef.current?.value   || "",
@@ -47,6 +59,11 @@ export default function VolunteerPage() {
       message: msgRef.current?.value     || "",
     });
     setSubmitted(true);
+    } catch (err) {
+      setError(formMessage(err));
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -125,6 +142,18 @@ export default function VolunteerPage() {
         </div>
       </section>
 
+      {/* ── National platform ── */}
+      <section id="nvg" className="container pb-4 max-w-3xl">
+        <div className="card p-8 text-center">
+          <h2 className="text-xl font-black mb-4 text-slate-900">المنصة الوطنية للعمل التطوعي</h2>
+          <p className="text-sm text-slate-600 mb-4">الساعات الموثقة رسمياً:{" "}
+            {official.nvgHours ? <b>{official.nvgHours.toLocaleString("ar-SA")} ساعة {official.nvgAsOf && `(حتى ${official.nvgAsOf})`}</b> : <Pending text="تُعرض بعد التوثيق في المنصة" />}</p>
+          {official.nvgUrl
+            ? <a href={official.nvgUrl} target="_blank" rel="noopener noreferrer" className="btn-outline">صفحة الجمعية في المنصة</a>
+            : <Pending text="رابط الجمعية في المنصة قيد الإضافة" />}
+        </div>
+      </section>
+
       {/* ── Form ── */}
       <section className="section container">
         <div className="max-w-xl mx-auto">
@@ -175,7 +204,9 @@ export default function VolunteerPage() {
                 <label className="label">نبذة مختصرة عنك وخبراتك</label>
                 <textarea ref={msgRef} rows={4} placeholder="اكتب هنا..." className="input resize-none" />
               </div>
-              <button type="submit" className="btn-primary w-full py-4 text-base">
+                {guard.field}
+                {error && <p role="alert" className="text-sm font-bold text-red-600">{error}</p>}
+              <button type="submit" disabled={sending} className="btn-primary w-full py-4 text-base">
                 <HandHeart size={18} />
                 أرسل طلب التطوع
               </button>

@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/lib/auth-context";
 import { useCms } from "@/lib/cms-context";
@@ -30,11 +30,6 @@ export default function BoardCardsPage() {
   const { profile } = useAuth();
   const router = useRouter();
   
-  if (!profile || !hasPermission(profile, "canManageBoardCards")) {
-    if (typeof window !== "undefined") router.replace("/dashboard");
-    return null;
-  }
-
   const { board, addBoardMember, updateBoardMember, deleteBoardMember } = useCms();
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -44,6 +39,10 @@ export default function BoardCardsPage() {
     email: "", phone: "", department: "",
     status: "نشط",
   });
+
+  const allowed = !!profile && hasPermission(profile, "canManageBoardCards");
+  useEffect(() => { if (profile && !allowed) router.replace("/dashboard"); }, [profile, allowed, router]);
+  if (!allowed) return null;
 
   const openAdd = () => {
     setEditingId(null);
@@ -212,7 +211,7 @@ export default function BoardCardsPage() {
                 
                 <div>
                   <label className="block text-xs font-bold text-gray-700 mb-1.5">صورة العضو (اختياري)</label>
-                  <ImageUpload value={form.img} onChange={url => setForm({ ...form, img: url })} />
+                  <ImageUpload value={form.img ?? ""} onChange={url => setForm({ ...form, img: url })} />
                 </div>
                 
                 <div>
