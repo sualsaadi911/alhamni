@@ -1,324 +1,129 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
-import { LogIn, Heart, ChevronDown, UserCircle, UserPlus, LayoutDashboard, Menu, X } from "lucide-react";
+import { ChevronDown, Heart, LayoutDashboard, LogIn, Menu, UserCircle, UserPlus, X } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
-import { useCms } from "@/lib/cms-context";
+import { useBrand } from "@/components/site/data";
+import { GROUPS, NAV, isCurrent, type NavGroup } from "@/components/site/nav";
+import s from "@/components/site/chrome.module.css";
 
-type SimpleLink   = { href: string; label: string; children?: undefined };
-type DropdownLink = { label: string; href?: undefined; children: { href: string; label: string }[] };
-type NavItem      = SimpleLink | DropdownLink;
-
-const navLinks: NavItem[] = [
-  { href: "/",        label: "الرئيسية" },
-  { href: "/about",   label: "عن المبادرة" },
-  {
-    label: "أنشطتنا",
-    children: [
-      { href: "/projects",      label: "المشاريع" },
-      { href: "/news",          label: "الأخبار" },
-      { href: "/announcements", label: "الإعلانات" },
-    ],
-  },
-  {
-    label: "شاركنا",
-    children: [
-      { href: "/volunteer", label: "التطوع" },
-      { href: "/partners",  label: "الشركاء" },
-      { href: "/services",  label: "خدماتنا" },
-      { href: "/impact",    label: "إثبات الأثر" },
-    ],
-  },
-  {
-    label: "الشفافية",
-    children: [
-      { href: "/reports",    label: "التقارير السنوية" },
-      { href: "/governance", label: "الحوكمة" },
-      { href: "/board",      label: "فريق ألهمني" },
-      { href: "/policies",   label: "اللوائح والسياسات" },
-    ],
-  },
-  { href: "/contact", label: "تواصل معنا" },
-];
-
-/* ── Dropdown Item ─────────────────────────────────────── */
-function NavDropdown({ item, pathname, scrolled }: { item: NavItem; pathname: string; scrolled: boolean }) {
+function Dropdown({ group, pathname }: { group: NavGroup; pathname: string }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-
+  const button = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, []);
-
-  if (!item.children) {
-    const active = pathname === item.href;
-    return (
-      <Link href={item.href}
-        className={`nav-link text-sm py-1`}
-        style={scrolled ? (active ? { color: "#3B5BA0" } : {}) : { color: "rgba(255,255,255,0.88)" }}>
-        {item.label}
-      </Link>
-    );
-  }
-
-  const isActive = item.children.some(c => pathname === c.href);
+    if (!open) return;
+    const outside = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, [open]);
 
   return (
-    <div ref={ref} className="relative">
-      <button onClick={() => setOpen(!open)}
-        className={`nav-link text-sm py-1 flex items-center gap-1.5`}
-        style={scrolled ? (isActive ? { color: "#3B5BA0" } : {}) : { color: "rgba(255,255,255,0.88)" }}>
-        {item.label}
-        <ChevronDown size={12} className={`transition-transform duration-200 opacity-70 ${open ? "rotate-180" : ""}`} />
+    <div ref={ref} className={s.group}
+      onBlur={e => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}
+      onKeyDown={e => { if (e.key === "Escape" && open) { setOpen(false); button.current?.focus(); } }}>
+      <button ref={button} type="button" className={s.link} aria-expanded={open} aria-controls={`menu-${group.id}`}
+        data-current={group.links.some(l => isCurrent(pathname, l.href)) || undefined} onClick={() => setOpen(!open)}>
+        {group.label}<ChevronDown size={16} aria-hidden="true" />
       </button>
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, y: 6, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 6, scale: 0.97 }}
-            transition={{ duration: 0.15 }}
-            className="absolute top-full right-0 mt-3 w-52 bg-white rounded-2xl overflow-hidden z-50"
-            style={{ boxShadow: "0 16px 48px rgba(0,0,0,0.12), 0 4px 12px rgba(0,0,0,0.06)", border: "1px solid #E2E8F0" }}>
-            <div className="p-1.5">
-              {item.children.map(child => (
-                <Link key={child.href} href={child.href} onClick={() => setOpen(false)}
-                  className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-150 ${
-                    pathname === child.href
-                      ? "text-white"
-                      : "text-slate-600 hover:text-[#3B5BA0]"
-                  }`}
-                  style={pathname === child.href ? { background: "#3B5BA0" } : {}}>
-                  {child.label}
-                </Link>
-              ))}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <ul id={`menu-${group.id}`} className={s.menu} data-open={open || undefined}>
+        {group.links.map(l => (
+          <li key={l.href}>
+            <Link href={l.href} aria-current={isCurrent(pathname, l.href) ? "page" : undefined} onClick={() => setOpen(false)}>
+              <span>{l.label}</span><span>{l.desc}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
 
-/* ── Main Navbar ───────────────────────────────────────── */
 export default function Navbar() {
-  const [open,       setOpen]       = useState(false);
-  const [scrolled,   setScrolled]   = useState(false);
-  const [mobileOpen, setMobileOpen] = useState<string | null>(null);
-  const pathname = usePathname();
-  const { user }  = useAuth();
-  const { settings } = useCms();
+  const pathname = usePathname() ?? "/";
+  const { user } = useAuth();
+  const brand = useBrand();
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  const sheet = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    window.addEventListener("scroll", onScroll);
+    const onScroll = () => setScrolled(window.scrollY > 16);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => { setOpen(false); setMobileOpen(null); }, [pathname]);
+  useEffect(() => {
+    const el = sheet.current;
+    if (!el || !open) return;
+    el.showModal();
+    document.documentElement.style.overflow = "hidden";
+    // عند الانتقال إلى عرض الحاسوب تُغلق القائمة حتى لا تبقى الصفحة مقفلة
+    const wide = matchMedia("(min-width: 68rem)");
+    const close = () => setOpen(false);
+    wide.addEventListener("change", close);
+    return () => { el.close(); document.documentElement.style.overflow = ""; wide.removeEventListener("change", close); };
+  }, [open]);
 
-  if (pathname?.startsWith("/dashboard")) return null;
+  if (pathname.startsWith("/dashboard")) return null;
 
-  /* Is hero page (white hero navbar needs special treatment) */
-  const isHomepage = pathname === "/";
+  const account = user
+    ? [{ href: "/account", label: "حسابي", Icon: UserCircle }, { href: "/dashboard", label: "لوحة التحكم", Icon: LayoutDashboard }]
+    : [{ href: "/register", label: "تسجيل", Icon: UserPlus }, { href: "/login", label: "دخول", Icon: LogIn }];
+  const current = (href: string) => isCurrent(pathname, href) ? "page" as const : undefined;
+
+  const clear = pathname === "/" && !scrolled;
 
   return (
-    <motion.nav
-      initial={{ y: -72 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.45, ease: "easeOut" }}
-      className="fixed top-0 w-full z-50 transition-all duration-300"
-      style={scrolled ? {
-        background: "rgba(255,255,255,0.97)",
-        backdropFilter: "blur(16px)",
-        borderBottom: "1px solid #E2E8F0",
-        boxShadow: "0 4px 20px rgba(0,0,0,0.06)",
-      } : {
-        background: isHomepage ? `${settings.primaryColor}f0` : "rgba(255,255,255,0.95)", // f0 = ~94% opacity
-        backdropFilter: "blur(16px)",
-        borderBottom: isHomepage ? "none" : "1px solid #E2E8F0",
-      }}>
-      <div className="container">
-        <div className="flex items-center justify-between py-4">
-
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-3 flex-shrink-0 group">
-            <div className="h-10 overflow-hidden flex items-center">
-              <img
-                src={scrolled || !isHomepage ? "/logo.png" : "/logo-wide-white.png"}
-                alt="ألهمني"
-                className="h-14 w-auto object-contain transition-transform duration-300 group-hover:scale-110"
-              />
-            </div>
+    <div className={s.chrome} style={brand}>
+      <a href="#content" className={s.skip}>تخطَّ إلى المحتوى</a>
+      <header className={s.bar} data-clear={clear || undefined} data-scrolled={scrolled || undefined}>
+        <div className={s.inner}>
+          <Link href="/" className={s.logo} aria-label="ألهمني، الصفحة الرئيسية">
+            <img src={clear ? "/logo-wide-white.png" : "/logo.png"} alt="" width={639} height={270} />
           </Link>
-
-          {/* Desktop Nav */}
-          <div className="hidden lg:flex items-center gap-5">
-            {navLinks.map(link => (
-              <div key={link.label}
-                className={!scrolled && isHomepage ? "[&_.nav-link]:!text-white [&_.nav-link:hover]:!text-white/80" : ""}>
-                <NavDropdown item={link} pathname={pathname} scrolled={scrolled || !isHomepage} />
-              </div>
-            ))}
+          <nav className={s.desktop} aria-label="القائمة الرئيسية">
+            {NAV.map(item => "links" in item
+              ? <Dropdown key={item.id} group={item} pathname={pathname} />
+              : <Link key={item.href} href={item.href} className={s.link} aria-current={current(item.href)}>{item.label}</Link>)}
+          </nav>
+          <div className={s.actions}>
+            {account.map(a => <Link key={a.href} href={a.href} className={s.account}><a.Icon size={18} aria-hidden="true" /> {a.label}</Link>)}
+            <Link href="/donate" className={s.donate} aria-current={current("/donate")}><Heart size={17} fill="currentColor" aria-hidden="true" /> تبرع</Link>
+            <button type="button" className={s.toggle} aria-label="فتح القائمة" aria-expanded={open} onClick={() => setOpen(true)}>
+              <Menu size={24} aria-hidden="true" />
+            </button>
           </div>
-
-          {/* Desktop Actions */}
-          <div className="hidden lg:flex items-center gap-2.5">
-            {/* Donate */}
-            <Link href="/donate"
-              className="flex items-center gap-2 text-sm font-bold px-4 py-2.5 rounded-xl transition-all duration-200"
-              style={{
-                background: scrolled || !isHomepage ? "#F4F7FB" : "rgba(255,255,255,0.12)",
-                color: scrolled || !isHomepage ? "#3B5BA0" : "white",
-                border: scrolled || !isHomepage ? "1px solid #DCE6F5" : "1px solid rgba(255,255,255,0.25)",
-              }}>
-              <Heart size={13} fill="currentColor" /> تبرع
-            </Link>
-
-            {user ? (
-              <>
-                <Link href="/account"
-                  className="flex items-center gap-2 text-sm font-bold px-4 py-2.5 rounded-xl transition-all"
-                  style={{
-                    background: scrolled || !isHomepage ? "#F8FAFC" : "rgba(255,255,255,0.10)",
-                    color: scrolled || !isHomepage ? "#475569" : "white",
-                    border: scrolled || !isHomepage ? "1px solid #E2E8F0" : "1px solid rgba(255,255,255,0.20)",
-                  }}>
-                  <UserCircle size={14} /> حسابي
-                </Link>
-                <Link href="/dashboard" className="btn-primary text-sm py-2.5 px-5">
-                  <LayoutDashboard size={14} /> لوحة التحكم
-                </Link>
-              </>
-            ) : (
-              <>
-                <Link href="/register"
-                  className="flex items-center gap-2 text-sm font-semibold px-4 py-2.5 rounded-xl transition-all"
-                  style={{
-                    background: "transparent",
-                    color: scrolled || !isHomepage ? settings.primaryColor : "white",
-                  }}>
-                  <UserPlus size={14} /> تسجيل
-                </Link>
-                <Link href="/login"
-                  className="flex items-center gap-2 text-sm font-bold px-5 py-2.5 rounded-xl transition-all text-white"
-                  style={{ background: settings.primaryColor, boxShadow: `0 4px 12px ${settings.primaryColor}40` }}>
-                  <LogIn size={14} /> دخول
-                </Link>
-              </>
-            )}
-          </div>
-
-          {/* Mobile Toggle */}
-          <button
-            className="lg:hidden p-2.5 rounded-xl transition-all"
-            style={{
-              color: scrolled || !isHomepage ? settings.primaryColor : "white",
-              background: scrolled || !isHomepage ? `${settings.primaryColor}15` : "rgba(255,255,255,0.12)",
-            }}
-            onClick={() => setOpen(!open)}
-            aria-label="القائمة">
-            {open ? <X size={20} /> : <Menu size={20} />}
-          </button>
         </div>
-      </div>
+      </header>
 
-      {/* Mobile Menu */}
-      <AnimatePresence>
+      <dialog ref={sheet} className={s.sheet} aria-label="القائمة" onClose={() => setOpen(false)}>
         {open && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.22 }}
-            className="lg:hidden bg-white overflow-hidden"
-            style={{ borderTop: "1px solid #F1F5F9", boxShadow: "0 12px 32px rgba(0,0,0,0.09)" }}>
-            <div className="container py-5 flex flex-col gap-1">
-              {navLinks.map(link => {
-                if (!link.children) {
-                  return (
-                    <Link key={link.href} href={link.href}
-                      className="py-3 px-4 rounded-xl text-sm font-semibold transition-colors"
-                      style={{
-                        background: pathname === link.href ? `${settings.primaryColor}15` : "transparent",
-                        color: pathname === link.href ? settings.primaryColor : "#475569",
-                      }}>
-                      {link.label}
-                    </Link>
-                  );
-                }
-                return (
-                  <div key={link.label}>
-                    <button
-                      onClick={() => setMobileOpen(mobileOpen === link.label ? null : link.label)}
-                      className="w-full py-3 px-4 rounded-xl text-sm font-semibold flex items-center justify-between"
-                      style={{ color: "#475569" }}>
-                      {link.label}
-                      <ChevronDown size={13} className={`opacity-50 transition-transform ${mobileOpen === link.label ? "rotate-180" : ""}`} />
-                    </button>
-                    {mobileOpen === link.label && (
-                      <div className="mr-4 mb-2 mt-1 space-y-0.5 border-r-2 pr-4" style={{ borderColor: "#CCFBF1" }}>
-                        {link.children.map(child => (
-                          <Link key={child.href} href={child.href}
-                            className="block py-2.5 px-3 rounded-xl text-sm font-medium transition-colors"
-                            style={{
-                              color: pathname === child.href ? settings.primaryColor : "#64748B",
-                              background: pathname === child.href ? `${settings.primaryColor}15` : "transparent",
-                            }}>
-                            {child.label}
-                          </Link>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-
-              {/* Mobile Bottom Actions */}
-              <div className="flex flex-wrap gap-2.5 pt-4 mt-2" style={{ borderTop: "1px solid #F1F5F9" }}>
-                <Link href="/donate"
-                  className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold"
-                  style={{ background: "#FFFBEB", color: "#D97706", border: "1px solid #FDE68A" }}>
-                  <Heart size={13} fill="currentColor" /> تبرع
-                </Link>
-                {user ? (
-                  <>
-                    <Link href="/account"
-                      className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold"
-                      style={{ background: `${settings.primaryColor}15`, color: settings.primaryColor, border: `1px solid ${settings.primaryColor}30` }}>
-                      <UserCircle size={13} /> حسابي
-                    </Link>
-                    <Link href="/dashboard"
-                      className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold text-white"
-                      style={{ background: settings.primaryColor }}>
-                      لوحة التحكم
-                    </Link>
-                  </>
-                ) : (
-                  <>
-                    <Link href="/register"
-                      className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold"
-                      style={{ background: "#F8FAFC", color: settings.primaryColor, border: "1px solid #E2E8F0" }}>
-                      <UserPlus size={13} /> تسجيل
-                    </Link>
-                    <Link href="/login"
-                      className="flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold text-white"
-                      style={{ background: settings.primaryColor }}>
-                      <LogIn size={13} /> دخول
-                    </Link>
-                  </>
-                )}
-              </div>
+          <>
+            <div className={s.sheetTop}>
+              <img src="/logo.png" alt="ألهمني" width={639} height={270} />
+              <button type="button" className={s.toggle} aria-label="إغلاق القائمة" onClick={() => setOpen(false)}><X size={24} aria-hidden="true" /></button>
             </div>
-          </motion.div>
+            <nav className={s.sheetNav} aria-label="قائمة الجوال" onClick={e => { if ((e.target as HTMLElement).closest("a")) setOpen(false); }}>
+              <ul className={s.sheetMain}>
+                {NAV.map(i => "links" in i ? null : <li key={i.href}><Link href={i.href} aria-current={current(i.href)}>{i.label}</Link></li>)}
+              </ul>
+              {GROUPS.map(g => (
+                <section key={g.id} aria-labelledby={`sheet-${g.id}`}>
+                  <h2 id={`sheet-${g.id}`}>{g.label}</h2>
+                  <ul>{g.links.map(l => <li key={l.href}><Link href={l.href} aria-current={current(l.href)}>{l.label}</Link></li>)}</ul>
+                </section>
+              ))}
+              <div className={s.sheetFoot}>
+                <Link href="/donate" className={s.donate}><Heart size={18} fill="currentColor" aria-hidden="true" /> تبرع</Link>
+                {account.map(a => <Link key={a.href} href={a.href} className={s.account}><a.Icon size={18} aria-hidden="true" /> {a.label}</Link>)}
+              </div>
+            </nav>
+          </>
         )}
-      </AnimatePresence>
-    </motion.nav>
+      </dialog>
+    </div>
   );
 }

@@ -1,0 +1,163 @@
+/* الشريط العلوي والتذييل ونافذة المساعد. ألوان الهوية (--brand/--accent/--deep) تأتي من إعدادات الجمعية. */
+.chrome, .footer, .chat {
+  --ink: #0e1a36; --text: #43506b; --mist: #f4f7fb; --line: #d9e2ef;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+.chrome :focus-visible, .footer :focus-visible, .chat :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; border-radius: 0.25rem; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; z-index: 70; top: 0.75rem; inset-inline-start: 0.75rem; padding: 0.75rem 1.25rem; background: var(--deep); color: #fff; border-radius: 0.25rem; font-weight: 600; transform: translateY(-200%); }
+.skip:focus { transform: none; }
+
+.bar { position: fixed; z-index: 50; inset-block-start: 0; inset-inline: 0; background: #fff; box-shadow: 0 1px 0 var(--line); transition: background-color 200ms ease, box-shadow 200ms ease; }
+.bar[data-clear] { background: transparent; box-shadow: none; }
+.bar[data-clear] :is(.link, .account, .toggle) { color: #fff; }
+.bar[data-clear] :is(.link[aria-current], .link[data-current]) { text-decoration-color: var(--accent); }
+.bar[data-clear] .donate { background: #fff; color: var(--deep); }
+.bar[data-clear] .donate:focus-visible { outline-color: #fff; }
+.bar[data-scrolled] { box-shadow: 0 1px 0 var(--line), 0 10px 30px -18px rgb(26 46 91 / 0.28); }
+.inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; max-width: 80rem; height: 4.75rem; margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 3rem); }
+.logo { flex: none; }
+/* في ملف الشعار هامش فارغ حوله؛ يُقصّ بصريًا دون تعديل الملف */
+.logo img, .sheetTop img { width: 8.25rem; height: 3.5rem; object-fit: cover; }
+
+.desktop { display: none; }
+.link { display: inline-flex; align-items: center; gap: 0.375rem; min-height: 2.75rem; padding-inline: 0.75rem; font-size: 1rem; font-weight: 500; color: var(--deep); white-space: nowrap; text-decoration: underline 2px transparent; text-underline-offset: 0.6em; transition: text-decoration-color 160ms ease; }
+.link[aria-current], .link[data-current] { text-decoration-color: var(--brand); }
+.link svg { transition: transform 180ms var(--ease-out); }
+.link[aria-expanded="true"] svg { transform: rotate(180deg); }
+.group { position: relative; }
+.menu { position: absolute; top: calc(100% + 0.5rem); inset-inline-start: 0; width: 17.5rem; padding: 0.5rem; background: #fff; border-radius: 0.25rem; box-shadow: 0 0 0 1px var(--line), 0 24px 48px -20px rgb(26 46 91 / 0.35); visibility: hidden; opacity: 0; transform: translateY(-6px); transform-origin: top; transition: opacity 150ms ease, transform 180ms var(--ease-out), visibility 0s 180ms; }
+.menu[data-open] { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+.menu a { display: grid; padding: 0.625rem 0.875rem; border-radius: 0.25rem; transition: background-color 120ms ease; }
+.menu a span:first-child { font-weight: 600; line-height: 1.7; color: var(--deep); }
+.menu a span:last-child { font-size: 0.9375rem; line-height: 1.7; color: var(--text); }
+.menu a[aria-current] { background: var(--mist); }
+.menu a:focus-visible { outline-offset: -3px; color: var(--brand); }
+
+.actions { display: flex; align-items: center; gap: 0.5rem; }
+.account, .donate, .footDonate { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; font-weight: 600; white-space: nowrap; border-radius: 0.25rem; transition: background-color 160ms ease, color 160ms ease, transform 160ms var(--ease-out); }
+.account { padding-inline: 0.75rem; color: var(--deep); }
+.donate { padding-inline: 1.25rem; background: var(--brand); color: #fff; }
+.donate:active, .footDonate:active, .account:active { transform: scale(0.97); }
+.chrome .donate:focus-visible { outline-color: var(--deep); border-radius: 0.25rem; }
+.actions .account { display: none; }
+.toggle { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; color: var(--deep); border-radius: 0.25rem; }
+
+/* ── قائمة الجوال ── */
+.sheet { width: 100%; max-width: 100%; height: 100%; max-height: 100%; margin: 0; padding: 0; border: 0; overflow-y: auto; overscroll-behavior: contain; background: #fff; color: var(--ink); }
+.sheet[open] { animation: sheet 220ms var(--ease-out); }
+@keyframes sheet { from { opacity: 0; transform: translateY(-0.75rem); } }
+.sheetTop { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; height: 4.75rem; padding-inline: clamp(1.25rem, 4vw, 3rem); background: #fff; }
+.sheetNav { display: grid; gap: 1.5rem; padding: 0.5rem clamp(1.25rem, 4vw, 3rem) 2rem; }
+.sheetMain a { display: block; padding-block: 0.375rem; font-size: 1.5rem; font-weight: 600; line-height: 1.8; color: var(--deep); }
+.sheetNav section { padding-top: 1.25rem; border-top: 1px solid var(--line); }
+.sheetNav h2 { margin-bottom: 0.25rem; font-size: 1rem; line-height: 1.8; color: var(--text); }
+.sheetNav section ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1rem; }
+.sheetNav section a { display: flex; align-items: center; min-height: 2.75rem; font-size: 1.0625rem; font-weight: 500; line-height: 1.7; color: var(--deep); }
+.sheetNav a[aria-current] { color: var(--brand); text-decoration: underline 2px; text-underline-offset: 0.5em; }
+.sheetFoot { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.sheetFoot .donate { grid-column: 1 / -1; min-height: 3.5rem; font-size: 1.0625rem; color: #fff; text-decoration: none; }
+.sheetFoot .account { min-height: 3.25rem; box-shadow: inset 0 0 0 1.5px var(--line); }
+
+/* ── التذييل ── */
+.footer { position: relative; overflow: clip; background: var(--deep); color: #fff; }
+.sill { --plank: var(--brand); --nail: var(--accent); height: 1.75rem; background: radial-gradient(circle at 50% 50%, var(--nail) 0 4px, transparent 4.6px) 50% 50% / 4.5rem 100% repeat-x var(--plank); }
+.footMark { position: absolute; width: clamp(16rem, 34vw, 30rem); inset-inline-end: -6rem; top: -7rem; color: #fff; opacity: 0.06; pointer-events: none; }
+.footMark circle { fill: currentColor; }
+.footInner { position: relative; max-width: 80rem; margin-inline: auto; padding: clamp(3.5rem, 6vw, 5.5rem) clamp(1.25rem, 4vw, 3rem) 6.5rem; }
+.footTop { display: grid; gap: 3rem; }
+.footAbout img { width: 9.5rem; height: 4rem; object-fit: cover; margin-inline-start: -0.5rem; }
+.footAbout p { margin-block: 1rem 1.5rem; max-width: 38ch; line-height: 1.95; color: rgb(255 255 255 / 0.82); text-wrap: pretty; }
+.footDonate { min-height: 3.25rem; padding-inline: 1.5rem; background: #fff; color: var(--deep); }
+.footer .footDonate:focus-visible { outline-color: #fff; border-radius: 0.25rem; }
+.footNav { display: grid; grid-template-columns: 1fr 1fr; gap: 2.25rem 1.5rem; }
+.footNav h2 { margin-bottom: 0.375rem; font-weight: 700; line-height: 1.8; color: var(--accent); }
+.footNav a { display: inline-flex; align-items: center; min-height: 2.5rem; color: rgb(255 255 255 / 0.88); }
+.footNav a, .legal a, .footContact a { text-decoration: underline 1px transparent; text-underline-offset: 0.4em; transition: text-decoration-color 160ms ease; }
+.footContact { display: grid; gap: 0.5rem 2.5rem; margin-top: 3rem; padding-block: 1.5rem; border-block: 1px solid rgb(255 255 255 / 0.18); font-style: normal; line-height: 1.8; }
+.footContact > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.75rem; }
+.footContact span { color: rgb(255 255 255 / 0.72); }
+.footContact a { display: inline-block; padding-block: 0.375rem; }
+.legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem 2.5rem; padding-top: 1.75rem; font-size: 0.9375rem; line-height: 1.9; color: rgb(255 255 255 / 0.78); }
+.legal ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.75rem; }
+.legal a { display: inline-block; padding-block: 0.25rem; text-decoration-color: rgb(255 255 255 / 0.4); }
+
+/* ── المساعد ملهم ── */
+.chat { position: relative; z-index: 45; }
+.launch { position: fixed; inset-block-end: 1.25rem; left: 1.25rem; display: inline-flex; align-items: center; gap: 0.625rem; min-height: 3.25rem; padding-inline: 0.5rem 1.25rem; background: var(--deep); color: #fff; font-weight: 600; border-radius: 2rem; box-shadow: 0 0 0 2px rgb(255 255 255 / 0.85), 0 14px 30px -12px rgb(14 26 54 / 0.6); transition: transform 160ms var(--ease-out), background-color 160ms ease, opacity 160ms ease; }
+.launch img { width: 2.25rem; height: 2.25rem; border-radius: 50%; background: #fff; }
+.launch > svg { padding: 0.5rem; }
+.launch[data-away]:not(:focus-visible) { opacity: 0; pointer-events: none; transform: translateY(0.75rem); }
+.launch:active { transform: scale(0.97); }
+.chat .launch:focus-visible { outline-color: var(--brand); outline-offset: 5px; border-radius: 2rem; }
+.unread { position: absolute; top: -0.125rem; inset-inline-start: 0.25rem; width: 0.875rem; height: 0.875rem; border-radius: 50%; background: #d4372c; box-shadow: 0 0 0 2px #fff; }
+.panel { position: fixed; inset-block-end: 5.25rem; left: 1.25rem; display: flex; flex-direction: column; width: min(24rem, calc(100vw - 2.5rem)); height: min(36rem, calc(100dvh - 7rem)); overflow: clip; background: #fff; color: var(--ink); border-radius: 0.25rem; box-shadow: 0 0 0 1px var(--line), 0 30px 70px -24px rgb(14 26 54 / 0.5); transform-origin: bottom left; }
+.panel[hidden] { display: none; }
+.panel:not([hidden]) { animation: panel 200ms var(--ease-out); }
+.panel[data-min] { height: auto; }
+@keyframes panel { from { opacity: 0; transform: translateY(0.5rem) scale(0.97); } }
+.panelTop { display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1rem; background: var(--deep); color: #fff; }
+.panelTop img { width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #fff; }
+.panelTop p { flex: 1; line-height: 1.6; font-weight: 600; }
+.panelTop p span { display: block; font-size: 0.875rem; font-weight: 400; color: rgb(255 255 255 / 0.82); }
+.panelTop button { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 0.25rem; transition: background-color 120ms ease; }
+.panelTop button:focus-visible { outline-offset: -3px; }
+.log { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem; background: var(--mist); }
+.log:focus-visible { outline-offset: -3px; }
+.msg { max-width: 88%; padding: 0.75rem 1rem; line-height: 1.85; font-size: 0.9375rem; white-space: pre-wrap; overflow-wrap: anywhere; background: #fff; border-radius: 0.25rem; align-self: flex-start; box-shadow: 0 0 0 1px var(--line); }
+.msg[data-me] { align-self: flex-end; background: var(--brand); color: #fff; border-radius: 0.25rem; box-shadow: none; }
+.msg a { font-weight: 600; text-decoration: underline; text-underline-offset: 0.3em; color: var(--brand); }
+.typing { display: flex; gap: 0.375rem; padding-block: 1.125rem; }
+.typing i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--brand); animation: typing 1s ease-in-out infinite; }
+.typing i:nth-child(2) { animation-delay: 150ms; }
+.typing i:nth-child(3) { animation-delay: 300ms; }
+@keyframes typing { 0%, 60%, 100% { opacity: 0.25; } 30% { opacity: 1; } }
+.suggest { display: grid; gap: 0.5rem; }
+.suggest button { padding: 0.625rem 0.875rem; min-height: 2.75rem; text-align: start; font-size: 0.9375rem; line-height: 1.7; color: var(--deep); background: #fff; border-radius: 0.25rem; box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow 120ms ease; }
+.compose { padding: 0.75rem 1rem 0.625rem; box-shadow: 0 -1px 0 var(--line); }
+.compose > div:first-child { display: flex; align-items: flex-end; gap: 0.5rem; }
+.compose textarea { flex: 1; min-width: 0; min-height: 2.75rem; max-height: 7rem; padding: 0.625rem 0.875rem; font-size: 1rem; line-height: 1.6; resize: none; border-radius: 0.25rem; background: var(--mist); box-shadow: inset 0 0 0 1px #8593ad; field-sizing: content; }
+.chat .compose textarea:focus { outline: 0; box-shadow: inset 0 0 0 2px var(--brand); background: #fff; border-radius: 0.25rem; }
+.compose button[type="submit"] { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; flex: none; background: var(--brand); color: #fff; border-radius: 0.25rem; transition: opacity 120ms ease; }
+.compose button[type="submit"]:disabled { opacity: 0.45; }
+.composeFoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; margin-top: 0.25rem; font-size: 0.875rem; line-height: 1.8; color: var(--text); }
+.composeFoot button { min-height: 2rem; color: var(--brand); font-weight: 600; text-decoration: underline; text-underline-offset: 0.3em; }
+
+@media (hover: hover) and (pointer: fine) {
+  .link:hover { text-decoration-color: color-mix(in srgb, var(--brand) 45%, transparent); }
+  .menu a:hover { background: var(--mist); }
+  .donate:hover, .launch:hover { background: color-mix(in srgb, var(--brand) 78%, #000); }
+  .account:hover { background: color-mix(in srgb, var(--accent) 40%, transparent); }
+  .bar[data-clear] .account:hover { background: rgb(255 255 255 / 0.12); }
+  .bar[data-clear] .donate:hover { background: var(--accent); }
+  .footDonate:hover { background: var(--accent); }
+  .footNav a:hover, .legal a:hover, .footContact a:hover { text-decoration-color: currentColor; }
+  .panelTop button:hover { background: rgb(255 255 255 / 0.16); }
+  .suggest button:hover { box-shadow: inset 0 0 0 2px var(--brand); }
+}
+/* الاسم يظهر حين يتسع الهامش، فلا يغطي الزر المحتوى */
+@media (max-width: 104rem) {
+  .launch { padding: 0.5rem; }
+  .launch > span:not(.unread) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (min-width: 40rem) {
+  .footNav { grid-template-columns: repeat(4, auto); justify-content: space-between; }
+  .footContact { display: flex; flex-wrap: wrap; }
+  .sheetNav section ul { grid-template-columns: repeat(4, 1fr); }
+}
+@media (min-width: 68rem) {
+  .desktop { display: flex; align-items: center; }
+  .actions .toggle { display: none; }
+  .actions .account { display: inline-flex; }
+  .footTop { grid-template-columns: 1fr 1.7fr; gap: 5rem; }
+  .footInner { padding-bottom: 3rem; }
+  .legal { padding-inline-end: 4rem; } /* مساحة زر المساعد */
+}
+@media (min-width: 68rem) and (max-width: 78rem) {
+  .link, .account { padding-inline: 0.5rem; }
+  .actions .account svg { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet[open], .panel:not([hidden]), .typing i { animation: none; }
+  .menu, .launch, .donate, .account, .footDonate, .link svg { transition-property: opacity, visibility, background-color; transition-duration: 1ms; }
+}

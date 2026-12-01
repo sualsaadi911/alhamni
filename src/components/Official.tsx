@@ -1,47 +1,66 @@
 "use client";
-import { useState } from "react";
-import { Download, ChevronDown, ExternalLink, Copy } from "lucide-react";
-import { useCms } from "@/lib/cms-context";
+import { useEffect, useState } from "react";
+import { Check, Copy, Download, ExternalLink } from "lucide-react";
 import { FAQS, published } from "@/lib/official";
+import { useSite } from "@/components/site/data";
+import { Accordion, Facts } from "@/components/site/ui";
+import { arNum } from "@/components/site/content";
+import s from "@/components/site/site.module.css";
 
-export const useOfficial = () => published(useCms().settings.official);
+export const useOfficial = () => published(useSite().settings.official);
 
-export const Pending = ({ text = "سيُنشر بعد اعتماده" }: { text?: string }) => (
-  <span className="text-xs font-bold px-3 py-1.5 rounded-full inline-block bg-slate-100 text-slate-500">{text}</span>
-);
+export const Pending = ({ text = "يُنشر بعد اعتماده" }: { text?: string }) => <span className={s.pending}>{text}</span>;
 
-export function DocLink({ docKey, href, label = "تحميل PDF" }: { docKey?: string; href?: string; label?: string }) {
-  const o = useOfficial();
-  const url = href ?? (docKey ? o.doc(docKey) : undefined);
-  return url ? (
-    <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-bold text-primary-600 hover:underline">
-      <Download size={14} /> {label}
-    </a>
-  ) : <Pending />;
+/** حجم الملف من ترويسة الخادم إن أتاحها، ولا يُعرض رقم مقدّر. */
+function useFileSize(url?: string) {
+  const [size, setSize] = useState("");
+  useEffect(() => {
+    if (!url) return;
+    const stop = new AbortController();
+    fetch(url, { method: "HEAD", signal: stop.signal }).then(r => {
+      const n = r.ok ? Number(r.headers.get("content-length")) : 0;
+      if (n > 0) setSize(n >= 1048576 ? `${arNum(Math.round(n / 104857.6) / 10)} م.ب` : `${arNum(Math.max(1, Math.round(n / 1024)))} ك.ب`);
+    }).catch(() => {});
+    return () => stop.abort();
+  }, [url]);
+  return size;
 }
 
-const Row = ({ label, children }: { label: string; children: React.ReactNode }) => (
-  <div className="flex flex-wrap items-center justify-between gap-3 py-4 border-b border-slate-100 last:border-0">
-    <span className="text-sm font-bold text-slate-500">{label}</span>
-    <span className="font-black text-slate-900 break-words">{children}</span>
-  </div>
+export function DocLink({ docKey, href, label = "تحميل", name }: { docKey?: string; href?: string; label?: string; name?: string }) {
+  const o = useOfficial();
+  const url = href ?? (docKey ? o.doc(docKey) : undefined);
+  const size = useFileSize(url);
+  if (!url) return <Pending />;
+  return (
+    <a href={url} target="_blank" rel="noopener noreferrer" className={s.docLink}>
+      <Download size={18} aria-hidden="true" />
+      <span>{label}{name && <span className={s.srOnly}> {name}</span>}</span>
+      <span className={s.small}>PDF{size && `، ${size}`}</span>
+    </a>
+  );
+}
+
+export const External = ({ href, children }: { href: string; children: React.ReactNode }) => (
+  <a href={href} target="_blank" rel="noopener noreferrer" className={s.docLink}>
+    <span>{children}</span> <ExternalLink size={16} aria-hidden="true" /><span className={s.srOnly}>(يفتح في نافذة جديدة)</span>
+  </a>
 );
 
 export function IdentityCard() {
   const o = useOfficial();
   return (
-    <div id="official" className="card p-8">
-      <h3 className="text-xl font-black mb-4 text-slate-900">البيانات الرسمية</h3>
-      <Row label="رقم الترخيص">{o.license ?? <Pending />}</Row>
-      <Row label="جهة الترخيص">{o.licenseIssuer || <Pending />}</Row>
-      <Row label="شهادة التسجيل"><DocLink docKey="license" /></Row>
-      <Row label="اللائحة الأساسية"><DocLink docKey="bylaws" /></Row>
-      <Row label="محضر التأسيس"><DocLink docKey="minutes" /></Row>
-      <Row label="المدينة">{o.city || <Pending />}</Row>
-      <Row label="العنوان الوطني">{o.nationalAddress || <Pending />}</Row>
-      <Row label="التحقق عبر المركز الوطني لتنمية القطاع غير الربحي">
-        {o.ncnpUrl ? <a href={o.ncnpUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-primary-600 hover:underline">تحقق الآن <ExternalLink size={14} /></a> : <Pending />}
-      </Row>
+    <div id="official" className={s.panel}>
+      <h2 className={s.h3}>البيانات الرسمية</h2>
+      <Facts items={[
+        { label: "رقم الترخيص", value: o.license ?? <Pending /> },
+        { label: "جهة الترخيص", value: o.licenseIssuer || <Pending /> },
+        { label: "شهادة التسجيل", value: <DocLink docKey="license" name="شهادة التسجيل" /> },
+        { label: "اللائحة الأساسية", value: <DocLink docKey="bylaws" name="اللائحة الأساسية" /> },
+        { label: "محضر التأسيس", value: <DocLink docKey="minutes" name="محضر التأسيس" /> },
+        { label: "المدينة", value: o.city || <Pending /> },
+        { label: "العنوان الوطني", value: o.nationalAddress || <Pending /> },
+        { label: "التحقق عبر المركز الوطني لتنمية القطاع غير الربحي", value: o.ncnpUrl ? <External href={o.ncnpUrl}>تحقق الآن</External> : <Pending /> },
+      ]} />
     </div>
   );
 }
@@ -50,21 +69,24 @@ export function BankCard() {
   const { bank } = useOfficial();
   const [copied, setCopied] = useState(false);
   return (
-    <div id="bank" className="card p-8">
-      <h3 className="text-xl font-black mb-4 text-slate-900">الحساب البنكي الرسمي</h3>
+    <div id="bank" className={s.panel}>
+      <h2 className={s.h3}>الحساب البنكي الرسمي</h2>
       {bank ? (
-        <>
-          <Row label="البنك">{bank.bankName}</Row>
-          <Row label="اسم الحساب">{bank.accountName}</Row>
-          <Row label="الآيبان">
-            <span dir="ltr">{bank.iban}</span>{" "}
-            <button type="button" aria-label="نسخ الآيبان" className="text-primary-600 inline-flex items-center gap-1 text-xs"
-              onClick={() => navigator.clipboard?.writeText(bank.iban).then(() => setCopied(true)).catch(() => {})}>
-              <Copy size={13} /> {copied ? "نُسخ" : "نسخ"}
-            </button>
-          </Row>
-        </>
-      ) : <p className="text-sm text-slate-500 leading-relaxed">لم يُنشر الحساب البنكي بعد. <b>لا تحوّل إلى أي حساب لم يُنشر هنا باسم الجمعية.</b></p>}
+        <Facts items={[
+          { label: "البنك", value: bank.bankName },
+          { label: "اسم الحساب", value: bank.accountName },
+          { label: "الآيبان", value: (
+            <span className={s.iban}>
+              <bdi dir="ltr">{bank.iban.replace(/(.{4})(?=.)/g, "$1 ")}</bdi>
+              <button type="button" className={s.btnQuiet}
+                onClick={() => navigator.clipboard?.writeText(bank.iban).then(() => setCopied(true)).catch(() => {})}>
+                {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+                <span aria-live="polite">{copied ? "نُسخ" : "نسخ الآيبان"}</span>
+              </button>
+            </span>
+          ) },
+        ]} />
+      ) : <p className={s.body}>لم يُنشر الحساب البنكي بعد. <strong>لا تحوّل إلى أي حساب لم يُنشر هنا باسم الجمعية.</strong></p>}
     </div>
   );
 }
@@ -73,36 +95,17 @@ export function BankCard() {
 export function SpendingChart() {
   const { spending } = useOfficial();
   return (
-    <div id="spending" className="card p-8">
-      <h3 className="text-xl font-black mb-4 text-slate-900">نسبة الصرف على البرامج</h3>
+    <div id="spending" className={s.panel}>
+      <h2 className={s.h3}>نسبة الصرف على البرامج</h2>
       {spending ? (
-        <div>
-          <p className="text-4xl font-black text-slate-900 mb-3">{spending.ratio.toLocaleString("ar-SA")}٪</p>
-          <div role="img" aria-label={`نسبة الصرف على البرامج ${spending.ratio}٪ لعام ${spending.year}`}
-            title={`البرامج ${spending.ratio}٪ — غير ذلك ${Math.round((100 - spending.ratio) * 100) / 100}٪`}
-            className="h-3 w-full rounded overflow-hidden bg-slate-100">
-            <div className="h-full rounded" style={{ width: `${spending.ratio}%`, background: "#3B5BA0" }} />
-          </div>
-          <p className="text-xs text-slate-500 mt-3">السنة المالية {spending.year} · المصدر: {spending.source}</p>
-        </div>
-      ) : <Pending text="تُعرض النسبة بعد اعتمادها رسمياً" />}
+        <>
+          <p className={s.figure}>{arNum(spending.ratio)}٪</p>
+          <div className={s.bar}><div style={{ "--done": spending.ratio / 100 } as React.CSSProperties} /></div>
+          <p className={s.small}>السنة المالية {spending.year}، المصدر: {spending.source}</p>
+        </>
+      ) : <p className={s.body}>تُعرض النسبة بعد اعتمادها رسميًا.</p>}
     </div>
   );
 }
 
-export function DonationFaq() {
-  const [open, setOpen] = useState<number | null>(0);
-  return (
-    <div id="faq" className="space-y-3">
-      {FAQS.map((f, i) => (
-        <div key={f.q} className="card">
-          <button type="button" aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)}
-            className="w-full flex items-center justify-between p-5 text-right font-black text-slate-900">
-            {f.q} <ChevronDown size={18} className={`flex-shrink-0 transition-transform ${open === i ? "rotate-180" : ""}`} />
-          </button>
-          {open === i && <p className="px-5 pb-5 text-sm leading-loose text-slate-600">{f.a}</p>}
-        </div>
-      ))}
-    </div>
-  );
-}
+export const DonationFaq = () => <Accordion name="faq" items={FAQS.map(f => ({ title: f.q, body: <p>{f.a}</p> }))} />;

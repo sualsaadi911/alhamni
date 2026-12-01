@@ -1,0 +1,70 @@
+"use client";
+import { useState } from "react";
+import Link from "next/link";
+import { ArrowLeft, Search } from "lucide-react";
+import { realImg } from "@/components/site/content";
+import { Empty, Filters, Loading, Page, PageHeader, Photo, Section, SubNav, TextLink, plural } from "@/components/site/ui";
+import { useServices } from "@/lib/services-context";
+import s from "@/components/site/site.module.css";
+
+const ALL = "الكل";
+const COUNT = { zero: "لا توجد نتائج", one: "خدمة واحدة", two: "خدمتان", few: "خدمات", many: "خدمة" };
+
+/** توحيد الهمزات والتاء المربوطة والتشكيل حتى يجد الزائر ما كتبه. */
+const fold = (t: string) => t.replace(/[ً-ْـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").toLowerCase();
+
+export default function Services() {
+  const { services, loading } = useServices();
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState(ALL);
+  const active = services.filter(x => x.isActive);
+  const categories = [ALL, ...new Set(active.map(x => x.category))];
+  const cat = categories.includes(filter) ? filter : ALL;
+  const q = fold(search.trim());
+  const shown = active.filter(x => (cat === ALL || x.category === cat) && (!q || fold(`${x.title} ${x.description}`).includes(q)));
+
+  return (
+    <Page>
+      <PageHeader title="خدماتنا" tone="sky" lead="خدمات متنوعة يقدمها فريق ألهمني. اطلب ما تحتاجه وسنتواصل معك." />
+      <SubNav />
+      <Section tone="mist">
+        {loading ? <Loading label="جارٍ تحميل الخدمات" /> : !active.length ? (
+          <Empty title="لا توجد خدمات منشورة حاليًا">
+            <p>تظهر الخدمات هنا فور إتاحتها. وحتى ذلك الحين، اكتب لنا ما تحتاجه وسنخبرك بما يمكن تقديمه.</p>
+            <TextLink href="/contact">تواصل معنا</TextLink>
+          </Empty>
+        ) : (
+          <>
+            <div className={s.search}>
+              <Search size={18} aria-hidden="true" />
+              <input type="search" aria-label="البحث في الخدمات" placeholder="ابحث عن خدمة" value={search} onChange={e => setSearch(e.target.value)} className={s.input} />
+            </div>
+            <Filters label="تصفية الخدمات حسب المجال" options={categories} value={cat} onChange={setFilter} count={plural(shown.length, COUNT)} />
+            {shown.length ? (
+              <ul className={s.services}>
+                {shown.map(x => {
+                  const img = realImg(x.image);
+                  return (
+                    <li key={x.id}>
+                      <Link href={`/services/${x.id}`} className={s.service}>
+                        {img && <Photo src={img} alt="" className={s.servicePhoto} />}
+                        <p className={s.meta}><span>{x.category}</span></p>
+                        <h2 className={s.h3}>{x.icon && <span aria-hidden="true">{x.icon} </span>}{x.title}</h2>
+                        <p className={`${s.body} ${s.clamp}`}>{x.description}</p>
+                        <span className={s.cardMore}>طلب الخدمة <ArrowLeft size={18} aria-hidden="true" /></span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <Empty title="لا توجد خدمة تطابق بحثك">
+                <button type="button" className={s.btnQuiet} onClick={() => { setSearch(""); setFilter(ALL); }}>عرض كل الخدمات</button>
+              </Empty>
+            )}
+          </>
+        )}
+      </Section>
+    </Page>
+  );
+}
