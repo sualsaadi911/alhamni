@@ -185,8 +185,8 @@ export function published(o: OfficialData) {
   };
 }
 
-export const FALLBACK_EMAIL = "inspiredme019@gmail.com";
-export const FALLBACK_PHONE = "0560662474";
+export const FALLBACK_EMAIL = "Alhamni.team@gmail.com";
+export const FALLBACK_PHONE = "+966 56 066 2474";
 
 /** صور المصادر العشوائية تُستبدل بإطار محايد حتى تُرفع صور حقيقية */
 export const PLACEHOLDER_IMG = "/images/placeholder.svg";

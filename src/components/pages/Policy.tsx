@@ -7,7 +7,7 @@ import s from "@/components/site/site.module.css";
 export default function PolicyView({ policy }: { policy: Policy }) {
   return (
     <Page>
-      <PageHeader title={policy.title} crumbs={[{ href: "/policies", label: "اللوائح والسياسات" }]} />
+      <PageHeader tone="navy" title={policy.title} crumbs={[{ href: "/policies", label: "اللوائح والسياسات" }]} />
       <SubNav />
       <Section>
         <div className={s.article}>

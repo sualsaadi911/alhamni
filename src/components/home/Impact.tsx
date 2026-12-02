@@ -1,8 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useOfficial } from "@/components/Official";
-import { Motif, type MotifKind } from "@/components/site/Motif";
-import { TIMELINE, arNum } from "@/components/site/content";
+import { Mark } from "@/components/site/Bloom";
+import { arNum } from "@/components/site/content";
+import { TIMELINE } from "@/components/site/org";
+import { BigFigure } from "@/components/pages/Org";
 import { useSite } from "@/components/site/data";
 import { TextLink, cx } from "@/components/site/ui";
 import s from "@/components/site/site.module.css";
@@ -33,9 +35,7 @@ function Count({ value }: { value: number }) {
   return <span ref={ref}><span aria-hidden="true">{arNum(shown)}</span><span className={s.srOnly}>{arNum(value)}</span></span>;
 }
 
-const ART: MotifKind[] = ["sun", "rain", "grape", "palm"];
-
-/** الموثّق ملوّن، وما لم يوثَّق محزوز بلا لون. */
+/** ما وُثّق رقم، وما لم يوثَّق يُقال صراحة. */
 export function Stats() {
   const { settings } = useSite();
   const o = useOfficial();
@@ -48,39 +48,41 @@ export function Stats() {
   const any = stats.some(x => x.val);
   return (
     <section className={cx(s.section, s.sky)} aria-labelledby="home-stats">
-      <div className={s.wrap}>
+      <div className={cx(s.wrap, h.statsGrid)}>
         <div className={h.statsTop}>
           <h2 id="home-stats" className={s.h2}>أثرنا بالأرقام</h2>
           <p className={s.lead}>
-            {any ? "أرقام اعتمدتها الجمعية رسميًا." : "لا ننشر رقمًا قبل توثيقه. الحشوة تُلوَّن حين يُعتمد رقمها، وتبقى محزوزة حتى ذلك الحين."}
+            {any ? "أرقام اعتمدتها الجمعية رسميًا." : "لا ننشر رقمًا قبل توثيقه."}
             {any && o.stats.asOf && <> آخر تحديث <bdi dir="ltr">{o.stats.asOf}</bdi>.</>}
           </p>
-        </div>
-        <dl className={h.ledger}>
-          {stats.map((x, i) => (
-            <div key={x.noun} data-set={!!x.val || undefined}>
-              <dt>{x.val ? x.label : x.noun}</dt>
-              <dd>{x.val ? <Count key={x.val} value={x.val} /> : "قيد التوثيق"}</dd>
-              <Motif kind={ART[i]} paint={!!x.val} className={h.ledgerArt} />
-            </div>
-          ))}
-        </dl>
-        <div className={h.statsFoot}>
-          <p>رقم الترخيص: <strong>{o.license ?? "يُنشر بعد اعتماده"}</strong></p>
+          <BigFigure />
           <div className={s.statsLinks}>
+            <TextLink href="/achievements">أثرنا وإنجازاتنا</TextLink>
             <TextLink href="/governance">الحوكمة والشفافية</TextLink>
             <TextLink href="/reports">التقارير السنوية</TextLink>
             <TextLink href="/policies">اللوائح والسياسات</TextLink>
           </div>
+        </div>
+        <div>
+          <dl className={h.ledger}>
+            {stats.map(x => (
+              <div key={x.noun} data-set={!!x.val || undefined}>
+                <dt>{x.val ? x.label : x.noun}</dt>
+                <dd>{x.val ? <Count key={x.val} value={x.val} /> : "قيد التوثيق"}</dd>
+              </div>
+            ))}
+            <div data-set={!!o.license || undefined} data-text="">
+              <dt>رقم الترخيص</dt>
+              <dd><bdi dir="ltr">{o.license}</bdi></dd>
+            </div>
+          </dl>
         </div>
       </div>
     </section>
   );
 }
 
-const STATIONS: MotifKind[] = ["sun", "flower", "palm", "braid", "grape"];
-
-/** عارضة بمسامير: كل مسمار عام. */
+/** الانطلاق برعم، ثم بتلة لكل عام حتى تكتمل الزهرة. */
 export function Journey() {
   const [at, setAt] = useState(TIMELINE.length - 1);
   const list = useRef<HTMLDivElement>(null);
@@ -94,30 +96,24 @@ export function Journey() {
     (list.current?.children[i] as HTMLElement | undefined)?.focus();
   };
   return (
-    <section className={cx(s.section, s.navy, h.journey)} aria-labelledby="home-journey">
-      <div className={s.wrap}>
-        <div className={s.head}>
-          <div>
-            <h2 id="home-journey" className={s.h2}>رحلة ألهمني</h2>
-            <p className={s.lead}>من مبادرة بين الطلاب إلى كتيبات وكتاب وفريق. اختر عامًا.</p>
-          </div>
-          <TextLink href="/impact">إثبات الأثر</TextLink>
-        </div>
-        <div ref={list} role="tablist" aria-label="أعوام الرحلة" className={h.years} onKeyDown={onKey}>
-          {TIMELINE.map((x, i) => (
-            <button key={x.year} id={`year-${i}`} type="button" role="tab" aria-selected={i === at} aria-controls="year-panel"
-              tabIndex={i === at ? 0 : -1} data-past={i < at || undefined} onClick={() => setAt(i)}>{x.year}</button>
-          ))}
-        </div>
+    <section className={cx(s.navy, h.journey)} aria-labelledby="home-journey">
+      <div className={h.journeyMark}><Mark lit={at} /></div>
+      <div className={h.journeyText}>
+        <h2 id="home-journey" className={s.h2}>رحلة ألهمني</h2>
+        <p className={s.lead}>من رحلة تطوعية عام ٢٠٢٠ إلى جمعية مرخصة عام ٢٠٢٥. اختر عامًا.</p>
         <div id="year-panel" role="tabpanel" aria-labelledby={`year-${at}`} tabIndex={0} className={h.station}>
-          <div key={at} className={h.stationText}>
+          <div key={at}>
+            <p className={h.stationYear} aria-hidden="true">{t.year}</p>
             <h3>{t.title}</h3>
             <p>{t.desc}</p>
           </div>
-          <div className={h.stationArt} aria-hidden="true">
-            {STATIONS.map((k, i) => <span key={k} data-on={i <= at || undefined}><Motif kind={k} paint={i <= at} /></span>)}
-          </div>
         </div>
+      </div>
+      <div ref={list} role="tablist" aria-label="أعوام الرحلة" className={h.years} onKeyDown={onKey}>
+        {TIMELINE.map((x, i) => (
+          <button key={x.year} id={`year-${i}`} type="button" role="tab" aria-selected={i === at} aria-controls="year-panel"
+            tabIndex={i === at ? 0 : -1} data-past={i < at || undefined} onClick={() => setAt(i)}>{x.year}</button>
+        ))}
       </div>
     </section>
   );

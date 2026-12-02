@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Heart } from "lucide-react";
+import { Heart } from "lucide-react";
 import { useOfficial } from "@/components/Official";
 import { arNum, realImg } from "@/components/site/content";
 import { useSite } from "@/components/site/data";
@@ -46,7 +46,7 @@ export default function Projects() {
                   <p className={s.body}>{p.desc}</p>
                   <Progress value={p.progress} />
                   <div className={s.projectActs}>
-                    <Link href={`/projects/${p.id}`} className={s.btn}>تفاصيل المشروع <ArrowLeft size={18} aria-hidden="true" /></Link>
+                    <Link href={`/projects/${p.id}`} className={s.btn}>تفاصيل المشروع</Link>
                     <Link href="/donate" className={s.btnLine}><Heart size={17} aria-hidden="true" /> دعم المشروع</Link>
                   </div>
                 </div>
@@ -69,7 +69,7 @@ export default function Projects() {
       </Section>
 
       <Closing title="ادعم مشاريعنا" lead="تبرعك يُحدث فرقًا مباشرًا في حياة المستفيدين."
-        action={<Link href="/donate" className={s.btnLight}><Heart size={18} fill="currentColor" aria-hidden="true" /> تبرع الآن</Link>}
+        action={<Link href="/donate" className={s.btn}><Heart size={18} fill="currentColor" aria-hidden="true" /> تبرع الآن</Link>}
         ways={[
           { href: "/volunteer", title: "تطوع معنا", desc: "شارك بوقتك وخبرتك في برامجنا" },
           { href: "/partners", title: "كن شريكًا", desc: "للجهات التي تشاركنا الغاية" },

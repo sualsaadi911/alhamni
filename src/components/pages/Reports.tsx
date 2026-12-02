@@ -21,7 +21,7 @@ export default function Reports() {
   ];
   return (
     <Page>
-      <PageHeader title="التقارير السنوية" lead="نُفصح بشكل كامل عن أنشطتنا وإدارتنا للموارد. ثقتكم أمانة عندنا." />
+      <PageHeader tone="navy" title="التقارير السنوية" lead="نُفصح بشكل كامل عن أنشطتنا وإدارتنا للموارد. ثقتكم أمانة عندنا." />
       <SubNav />
 
       <Section label="list">

@@ -18,7 +18,7 @@ export default function News() {
           {recent.map((n, i) => (
             <article key={n.id}>
               <Link href={`/news/${n.id}`} data-lead={i === 0 || undefined}>
-                <Cover src={realImg(n.images?.[0] || n.img)} tone={i + 1} text={n.category} className={h.newsCover} />
+                {i === 0 && <Cover src={realImg(n.images?.[0] || n.img)} tone={1} text={n.category} className={h.newsCover} />}
                 <div>
                   <p className={s.meta}><span>{n.category}</span><span>{n.date}</span></p>
                   <h3>{n.title}</h3>

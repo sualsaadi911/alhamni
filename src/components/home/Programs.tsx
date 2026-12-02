@@ -1,6 +1,7 @@
 "use client";
+import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { Dash } from "@/components/site/Bloom";
 import { realImg } from "@/components/site/content";
 import { useSite } from "@/components/site/data";
 import { Cover, Photo, Progress, SectionHead, cx, useSeen } from "@/components/site/ui";
@@ -8,31 +9,35 @@ import { useServices } from "@/lib/services-context";
 import s from "@/components/site/site.module.css";
 import h from "./home.module.css";
 
-/** مشروع بارز ومشروعان جانبيان، بدل ثلاث بطاقات متطابقة. */
+/** مسرح واحد: الأسماء قائمة كبيرة، والمشهد والتفاصيل يتبدلان مع الاسم المختار. */
 export function Projects() {
   const { projects } = useSite();
-  const ref = useSeen<HTMLUListElement>();
-  const active = (projects || []).filter(p => p?.status === "active").slice(0, 3);
+  const [pick, setPick] = useState(0);
+  const ref = useSeen<HTMLDivElement>();
+  const active = (projects || []).filter(p => p?.status === "active").slice(0, 5);
   if (!active.length) return null;
+  const at = Math.min(pick, active.length - 1);
   return (
-    <section className={cx(s.section, s.mist)} aria-labelledby="home-projects">
+    <section className={cx(s.section, h.stageSec)} aria-labelledby="home-projects">
       <div className={s.wrap}>
         <SectionHead id="home-projects" title="مشاريع تصنع الفارق" lead="مبادراتنا الاستراتيجية" href="/projects" link="عرض كل المشاريع" />
-        <ul ref={ref} className={h.bento}>
-          {active.map((p, i) => (
-            <li key={p.id}>
-              <Link href={`/projects/${p.id}`} className={h.tile} data-lead={i === 0 || undefined}>
-                <Cover src={realImg(p.img)} tone={i} text={p.category} className={h.tileCover} />
-                <div className={h.tileBody}>
+        <div ref={ref} className={h.stage}>
+          <div className={h.scene} aria-hidden="true">
+            {active.map((p, i) => <div key={p.id} data-on={i === at || undefined}><Cover src={realImg(p.img)} tone={i} text={p.category + p.id} className={h.sceneCover} /></div>)}
+          </div>
+          <ul className={h.names}>
+            {active.map((p, i) => (
+              <li key={p.id} data-on={i === at || undefined} onPointerEnter={e => { if (e.pointerType === "mouse") setPick(i); }}>
+                <h3><Link href={`/projects/${p.id}`} onFocus={() => setPick(i)}>{p.title}</Link></h3>
+                <div className={h.more}><div>
                   <p className={s.meta}><span>{p.category}</span><span>{p.location}</span><span>{p.year}</span></p>
-                  <h3>{p.title}</h3>
                   <p className={s.body}>{p.desc}</p>
                   <Progress value={p.progress} />
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
+                </div></div>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   );
@@ -56,7 +61,7 @@ export function Services() {
                   <p className={s.meta}><span>{x.category}</span></p>
                   <h3 className={s.h3}>{x.icon && <span aria-hidden="true">{x.icon} </span>}{x.title}</h3>
                   <p className={`${s.body} ${s.clamp}`}>{x.description}</p>
-                  <span className={s.cardMore}>طلب الخدمة <ArrowLeft size={18} aria-hidden="true" /></span>
+                  <span className={s.cardMore}>طلب الخدمة <Dash /></span>
                 </Link>
               </li>
             );

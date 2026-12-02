@@ -9,7 +9,7 @@ export default function Policies() {
   const email = useOfficial().email ?? FALLBACK_EMAIL;
   return (
     <Page>
-      <PageHeader title="اللوائح والسياسات" lead="نعمل وفق لوائح وسياسات واضحة تضمن النزاهة والشفافية في كل ما نقوم به." />
+      <PageHeader tone="navy" title="اللوائح والسياسات" lead="نعمل وفق لوائح وسياسات واضحة تضمن النزاهة والشفافية في كل ما نقوم به." />
       <SubNav />
       <Section className={s.split} label="pol">
         <div className={s.sticky}>

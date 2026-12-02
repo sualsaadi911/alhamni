@@ -25,3 +25,13 @@
 | ui-ux-pro-max | github.com/nextlevelbuilder/ui-ux-pro-max-skill | مثبّتة على مستوى المستخدم | MIT | إصدار أقدم من المصدر، لم يُكرّر داخل المشروع |
 
 مهارات المشروع الخاصة (alhamni-*) مكتوبة هنا ولا تعدّل المصادر أعلاه. فُحصت ولم تُثبّت: react-view-transitions وcomposition-patterns (لا حاجة)، ومهارات ui-ux-pro-max الفرعية (تتكرر مع نظام التصميم).
+
+## دفعة «المدّة» (2026-12-01)
+
+| المهارة | المصدر | commit | الرخصة | ما نُسخ |
+|---|---|---|---|---|
+| animate, animation-performance, break-ui | github.com/emilkowalski/skills | cdc447a | MIT | ملفات Markdown والرخصة |
+
+روجعت نسخ المصدر الحالية: impeccable (d0a9235، وSKILL.md مطابق للمثبّت)، anthropics/skills (e4bb5d9)، vercel-labs/agent-skills (5a37a63)، ui-ux-pro-max (8dcc92c).
+فُحصت ولم تُثبّت: **taste-skill 2.5.1** (952435f) لأن SKILL.md يسجّل Stop hook يشغّل سكربتًا تلقائيًا. **gsap-skills** (aed9cfd) لأن المشهد نُفّذ دون GSAP.
+مهارتان جديدتان للمشروع: alhamni-creative-direction وalhamni-madd.

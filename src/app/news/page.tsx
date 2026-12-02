@@ -5,7 +5,7 @@ import { loadPublic } from "@/lib/public-cms";
 
 export const metadata: Metadata = {
   title: "الأخبار",
-  description: "أخبار مبادرة ألهمني وفعالياتها.",
+  description: "أخبار جمعية ألهمني وفعالياتها.",
 };
 
 export default async function Page() {

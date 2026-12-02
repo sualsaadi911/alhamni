@@ -4,8 +4,8 @@ import { SnapshotProvider } from "@/components/site/data";
 import { loadPublic } from "@/lib/public-cms";
 
 export const metadata: Metadata = {
-  title: "فريق ألهمني",
-  description: "القيادة التنفيذية ولجان مبادرة ألهمني.",
+  title: "مجلس الإدارة",
+  description: "أعضاء مجلس إدارة جمعية ألهمني ومناصبهم.",
 };
 
 export default async function Page() {

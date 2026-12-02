@@ -1,7 +1,4 @@
-/* الدخول من الحشوة: تنتقل الزخرفة نفسها إلى رأس الصفحة التالية. */
-::view-transition-group(.door) { animation-duration: 420ms; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
-::view-transition-old(.door), ::view-transition-new(.door) { animation-duration: 420ms; height: 100%; object-fit: contain; }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: 180ms; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; }
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 1ms !important; animation-delay: 0s !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 1ms !important; }
 }

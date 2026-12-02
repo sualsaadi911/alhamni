@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CircleCheck, CircleDashed, CircleX, TriangleAlert } from "lucide-react";
+import { CircleCheck, CircleDashed, CircleX, TriangleAlert } from "lucide-react";
 import { BankCard, DocLink, External, IdentityCard, Pending, SpendingChart, useOfficial } from "@/components/Official";
+import { Dash } from "@/components/site/Bloom";
 import { arNum } from "@/components/site/content";
 import { Empty, Page, PageHeader, Section, SectionHead, SubNav, cx } from "@/components/site/ui";
 import { useGovernance, type ComplianceStatus } from "@/lib/governance-context";
@@ -11,14 +12,14 @@ import s from "@/components/site/site.module.css";
 const PRINCIPLES = [
   { title: "الشفافية", desc: "نُفصح عن قراراتنا وميزانياتنا للأعضاء والجمهور بشكل دوري ومنتظم." },
   { title: "المساءلة", desc: "كل مسؤول يُقدم تقاريره للهيئة المختصة بانتظام، ونتحمل مسؤولية قراراتنا." },
-  { title: "النزاهة", desc: "لا تسامح مع أي شكل من أشكال الفساد أو تضارب المصالح في عمل المبادرة." },
+  { title: "النزاهة", desc: "لا تسامح مع أي شكل من أشكال الفساد أو تضارب المصالح في عمل الجمعية." },
 ];
 
 const DOCS = [
-  { title: "النظام الأساسي للمبادرة", desc: "الوثيقة التأسيسية التي تحدد هدف المبادرة وطريقة عملها.", key: "bylaws" },
-  { title: "سياسة الحوكمة", desc: "مبادئ الشفافية والمساءلة التي تلتزم بها المبادرة.", key: "governancePolicy" },
-  { title: "سياسة مكافحة الفساد", desc: "إجراءات صارمة لضمان النزاهة في جميع أعمال المبادرة.", key: "antiCorruption" },
-  { title: "لائحة العمل الداخلية", desc: "تنظيم أعمال الفريق القيادي والإجراءات الداخلية للمبادرة.", key: "internalRules" },
+  { title: "النظام الأساسي للجمعية", desc: "الوثيقة التأسيسية التي تحدد هدف الجمعية وطريقة عملها.", key: "bylaws" },
+  { title: "سياسة الحوكمة", desc: "مبادئ الشفافية والمساءلة التي تلتزم بها الجمعية.", key: "governancePolicy" },
+  { title: "سياسة مكافحة الفساد", desc: "إجراءات صارمة لضمان النزاهة في جميع أعمال الجمعية.", key: "antiCorruption" },
+  { title: "لائحة العمل الداخلية", desc: "تنظيم أعمال الفريق القيادي والإجراءات الداخلية للجمعية.", key: "internalRules" },
   { title: "لائحة الأعضاء والمتطوعين", desc: "شروط العضوية وحقوق وواجبات المتطوعين والأعضاء.", key: "membersRules" },
   { title: "سياسة إدارة المخاطر", desc: "إطار متكامل لتحديد المخاطر والتعامل معها بفعالية.", key: "riskPolicy" },
 ];
@@ -88,7 +89,7 @@ export default function Governance() {
 
   return (
     <Page>
-      <PageHeader title="الحوكمة والشفافية"
+      <PageHeader tone="navy" title="الحوكمة والشفافية"
         lead="نلتزم بأعلى معايير الحوكمة المؤسسية والشفافية المطلقة. تعكس أرقامنا ووثائقنا مسؤوليتنا تجاه شركائنا والمجتمع." />
       <SubNav />
 
@@ -115,10 +116,10 @@ export default function Governance() {
                 ))}
               </dl>
               <div className={s.goto}>
-                <a href="#documents" onClick={e => { e.preventDefault(); go("documents"); }}><span><strong>مكتبة اللوائح والوثائق</strong><span>دليل السياسات التشغيلية والتأسيسية</span></span><ArrowLeft size={22} aria-hidden="true" /></a>
-                <a href="#financial" onClick={e => { e.preventDefault(); go("financial"); }}><span><strong>التدقيق المالي</strong><span>القوائم المالية الربعية والسنوية</span></span><ArrowLeft size={22} aria-hidden="true" /></a>
-                <Link href="/board"><span><strong>فريق ألهمني</strong><span>الهيكل التنظيمي والقيادة</span></span><ArrowLeft size={22} aria-hidden="true" /></Link>
-                <Link href="/reports"><span><strong>تقارير الأداء</strong><span>تقارير الأثر وحوكمة المشاريع</span></span><ArrowLeft size={22} aria-hidden="true" /></Link>
+                <a href="#documents" onClick={e => { e.preventDefault(); go("documents"); }}><span><strong>مكتبة اللوائح والوثائق</strong><span>دليل السياسات التشغيلية والتأسيسية</span></span><Dash /></a>
+                <a href="#financial" onClick={e => { e.preventDefault(); go("financial"); }}><span><strong>التدقيق المالي</strong><span>القوائم المالية الربعية والسنوية</span></span><Dash /></a>
+                <Link href="/board"><span><strong>مجلس الإدارة</strong><span>أعضاء المجلس ومناصبهم</span></span><Dash /></Link>
+                <Link href="/reports"><span><strong>تقارير الأداء</strong><span>تقارير الأثر وحوكمة المشاريع</span></span><Dash /></Link>
               </div>
             </div>
           </Section>
@@ -145,7 +146,7 @@ export default function Governance() {
             <div className={s.stack} style={{ marginTop: "2rem" }}>
               <div className={s.callout}>
                 <strong>حول معايير الحوكمة</strong>
-                <p>يعد معيار الشفافية والإفصاح أحد المعايير الثلاثة المعتمدة في «دليل حوكمة الجمعيات الأهلية» من المركز الوطني لتنمية القطاع غير الربحي. نهدف من خلال هذا التقييم إلى تعزيز ثقة المجتمع والشركاء من خلال إتاحة الوصول المباشر للمعلومات والسياسات المالية والإدارية للمبادرة.</p>
+                <p>يعد معيار الشفافية والإفصاح أحد المعايير الثلاثة المعتمدة في «دليل حوكمة الجمعيات الأهلية» من المركز الوطني لتنمية القطاع غير الربحي. نهدف من خلال هذا التقييم إلى تعزيز ثقة المجتمع والشركاء من خلال إتاحة الوصول المباشر للمعلومات والسياسات المالية والإدارية للجمعية.</p>
               </div>
               <div><Link href="/governance/report" className={s.btnLine}><TriangleAlert size={18} aria-hidden="true" /> الإبلاغ عن مخالفة</Link></div>
             </div>

@@ -21,9 +21,9 @@ const DOORS: { key: ListKey; id: string; title: string; wait: string; fit?: bool
     render: x => <><Img src={x.image} alt={x.name} /><div><p className={s.body} style={{ whiteSpace: "pre-line" }}>{x.text}</p><strong>{x.name}</strong><p className={s.small}>{x.role}</p></div></> },
   { key: "testimonials", id: "certificates", title: "الشهادات الموثقة", wait: "شهادات صادرة عن جهات معتمدة مع ملفاتها.",
     render: x => <div><strong>{x.title}</strong><p className={s.meta}>{join(x.issuer, x.number, x.date)}</p><DocLink href={safeUrl(x.file)} name={x.title} /></div> },
-  { key: "media", id: "media", title: "التغطيات الإعلامية", wait: "ما نشرته وسائل الإعلام عن المبادرة.",
+  { key: "media", id: "media", title: "التغطيات الإعلامية", wait: "ما نشرته وسائل الإعلام عن الجمعية.",
     render: x => <div><p className={s.meta}>{join(x.source, x.date)}</p>{safeUrl(x.url) ? <External href={x.url}>{x.title}</External> : <strong>{x.title}</strong>}</div> },
-  { key: "awards", id: "awards", title: "الجوائز", wait: "جوائز وتكريمات نالتها المبادرة.", fit: true,
+  { key: "awards", id: "awards", title: "الجوائز", wait: "جوائز وتكريمات نالتها الجمعية.", fit: true,
     render: x => <><Img src={x.image} alt={x.title} /><div><strong>{x.title}</strong><p className={s.meta}>{join(x.issuer, x.year)}</p></div></> },
 ];
 
@@ -61,7 +61,7 @@ export default function Impact() {
       )}
 
       <Closing title="هل لديك ما يوثّق الأثر؟" lead="إن شاركت في برنامج من برامجنا، فقصتك أو صورتك جزء من هذا السجل، ولا تُنشر إلا بموافقتك."
-        action={<Link href="/contact" className={s.btnLight}>شاركنا قصتك</Link>}
+        action={<Link href="/contact" className={s.btn}>شاركنا قصتك</Link>}
         ways={[
           { href: "/reports", title: "التقارير السنوية", desc: "تقارير الأداء بالأعوام" },
           { href: "/governance", title: "الحوكمة والشفافية", desc: "المعايير والقوائم والوثائق" },

@@ -4,10 +4,15 @@ import { Check, Copy, Download, ExternalLink } from "lucide-react";
 import { FAQS, published } from "@/lib/official";
 import { useSite } from "@/components/site/data";
 import { Accordion, Facts } from "@/components/site/ui";
+import { ORG } from "@/components/site/org";
 import { arNum } from "@/components/site/content";
 import s from "@/components/site/site.module.css";
 
-export const useOfficial = () => published(useSite().settings.official);
+/** الترخيص الرسمي قيمة أساسية، وما تعتمده لوحة التحكم يتقدم عليها. */
+export const useOfficial = () => {
+  const o = published(useSite().settings.official);
+  return { ...o, license: o.license ?? ORG.license };
+};
 
 export const Pending = ({ text = "يُنشر بعد اعتماده" }: { text?: string }) => <span className={s.pending}>{text}</span>;
 
@@ -52,7 +57,9 @@ export function IdentityCard() {
     <div id="official" className={s.panel}>
       <h2 className={s.h3}>البيانات الرسمية</h2>
       <Facts items={[
-        { label: "رقم الترخيص", value: o.license ?? <Pending /> },
+        { label: "الاسم الرسمي", value: ORG.name },
+        { label: "رقم الترخيص", value: <bdi dir="ltr">{o.license}</bdi> },
+        { label: "الرقم الوطني الموحد", value: <bdi dir="ltr">{ORG.unified}</bdi> },
         { label: "جهة الترخيص", value: o.licenseIssuer || <Pending /> },
         { label: "شهادة التسجيل", value: <DocLink docKey="license" name="شهادة التسجيل" /> },
         { label: "اللائحة الأساسية", value: <DocLink docKey="bylaws" name="اللائحة الأساسية" /> },

@@ -1,10 +1,9 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
 import { formMessage } from "@/lib/client";
 import { cleanPhone, validEmail, validName, validPhone } from "@/lib/validation";
 import { useFormGuard } from "@/components/FormGuard";
-import { Motif, motifFor } from "./Motif";
+import { Mark } from "./Bloom";
 import { arNum } from "./content";
 import { cx } from "./ui";
 import s from "./site.module.css";
@@ -143,7 +142,7 @@ export function Done({ title, children }: { title: string; children: React.React
   }, []);
   return (
     <div className={s.done}>
-      <Motif kind={motifFor(usePathname() ?? "/")} paint draw />
+      <div className={s.doneMark}><Mark /></div>
       <h2 ref={ref} tabIndex={-1} className={s.h3}>{title}</h2>
       <div className={s.body}>{children}</div>
     </div>

@@ -12,26 +12,26 @@ import { VolunteerApplicationsProvider } from "@/lib/volunteer-applications-cont
 import { ServicesProvider } from "@/lib/services-context";
 import { SnapshotProvider } from "@/components/site/data";
 import ErrorToast from "@/components/ErrorToast";
-import ChatBot from "@/components/ChatBot";
 import { loadPublic } from "@/lib/public-cms";
+import { ORG } from "@/components/site/org";
 import { SITE_URL } from "@/lib/site-url";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "جمعية ألهمني", template: "%s | جمعية ألهمني" },
-  description: "جمعية غير ربحية تسعى إلى إلهام المجتمع وتمكينه",
+  title: { default: "جمعية ألهمني لتنمية القدرات الشبابية", template: "%s | جمعية ألهمني" },
+  description: ORG.brief,
   icons: { icon: "/logo.png" },
   openGraph: { type: "website", locale: "ar_SA", siteName: "جمعية ألهمني", images: ["/logo-wide-blue.png"] },
 };
 
-export const viewport: Viewport = { themeColor: "#1A2E5B" };
+export const viewport: Viewport = { themeColor: "#091F5B" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const snapshot = await loadPublic("settings");
   return (
     <html lang="ar" dir="rtl" data-scroll-behavior="smooth">
       <head>
-        <link rel="preload" href="/fonts/alexandria-arabic.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/noto-kufi-arabic-arabic.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body>
         <AuthProvider>
@@ -45,7 +45,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                         <Navbar />
                         <main id="content" tabIndex={-1} className="min-h-screen focus:outline-none">{children}</main>
                         <Footer />
-                        <ChatBot />
                         <ErrorToast />
                       </SnapshotProvider>
                     </ServicesProvider>

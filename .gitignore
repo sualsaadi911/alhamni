@@ -5,3 +5,6 @@ out/
 .env*.local
 public/uploads/
 .DS_Store
+
+# بيانات رسمية بانتظار التحقق (الآيبان): لا تُرفع، فالمستودع عام
+docs/official-data-pending.md

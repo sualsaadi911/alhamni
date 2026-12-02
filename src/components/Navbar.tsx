@@ -27,15 +27,17 @@ function Dropdown({ group, pathname }: { group: NavGroup; pathname: string }) {
         data-current={group.links.some(l => isCurrent(pathname, l.href)) || undefined} onClick={() => setOpen(!open)}>
         {group.label}<ChevronDown size={16} aria-hidden="true" />
       </button>
-      <ul id={`menu-${group.id}`} className={s.menu} data-open={open || undefined}>
-        {group.links.map(l => (
-          <li key={l.href}>
-            <Link href={l.href} aria-current={isCurrent(pathname, l.href) ? "page" : undefined} onClick={() => setOpen(false)}>
-              <span>{l.label}</span><span>{l.desc}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <div id={`menu-${group.id}`} className={s.menu} data-open={open || undefined}>
+        <ul>
+          {group.links.map(l => (
+            <li key={l.href}>
+              <Link href={l.href} aria-current={isCurrent(pathname, l.href) ? "page" : undefined} onClick={() => setOpen(false)}>
+                {l.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }
@@ -46,10 +48,22 @@ export default function Navbar() {
   const brand = useBrand();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [away, setAway] = useState(false);
+  const bar = useRef<HTMLElement>(null);
   const sheet = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 16);
+    let y = window.scrollY;
+    const onScroll = () => {
+      const now = window.scrollY;
+      setScrolled(now > 16);
+      // ينسحب الشريط مع القراءة نزولًا ويعود مع أول صعود. التركيز والقائمة المفتوحة يبقيانه
+      if (Math.abs(now - y) > 6) {
+        const busy = bar.current?.matches(":focus-within") || bar.current?.querySelector("[data-open]");
+        setAway(now > y && now > 480 && !busy);
+        y = now;
+      }
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -61,7 +75,7 @@ export default function Navbar() {
     el.showModal();
     document.documentElement.style.overflow = "hidden";
     // عند الانتقال إلى عرض الحاسوب تُغلق القائمة حتى لا تبقى الصفحة مقفلة
-    const wide = matchMedia("(min-width: 68rem)");
+    const wide = matchMedia("(min-width: 78rem)");
     const close = () => setOpen(false);
     wide.addEventListener("change", close);
     return () => { el.close(); document.documentElement.style.overflow = ""; wide.removeEventListener("change", close); };
@@ -79,9 +93,9 @@ export default function Navbar() {
   return (
     <div className={s.chrome} style={brand}>
       <a href="#content" className={s.skip}>تخطَّ إلى المحتوى</a>
-      <header className={s.bar} data-clear={clear || undefined} data-scrolled={scrolled || undefined}>
+      <header ref={bar} className={s.bar} data-clear={clear || undefined} data-scrolled={scrolled || undefined} data-away={away || undefined}>
         <div className={s.inner}>
-          <Link href="/" className={s.logo} aria-label="ألهمني، الصفحة الرئيسية">
+          <Link href="/" className={s.logo} aria-label="جمعية ألهمني، الصفحة الرئيسية">
             <img src={clear ? "/logo-wide-white.png" : "/logo.png"} alt="" width={639} height={270} />
           </Link>
           <nav className={s.desktop} aria-label="القائمة الرئيسية">
@@ -103,7 +117,7 @@ export default function Navbar() {
         {open && (
           <>
             <div className={s.sheetTop}>
-              <img src="/logo.png" alt="ألهمني" width={639} height={270} />
+              <img src="/logo-wide-white.png" alt="ألهمني" width={639} height={270} />
               <button type="button" className={s.toggle} aria-label="إغلاق القائمة" onClick={() => setOpen(false)}><X size={24} aria-hidden="true" /></button>
             </div>
             <nav className={s.sheetNav} aria-label="قائمة الجوال" onClick={e => { if ((e.target as HTMLElement).closest("a")) setOpen(false); }}>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Motif } from "@/components/site/Motif";
+import { Mark } from "@/components/site/Bloom";
 import { Page, TextLink } from "@/components/site/ui";
 import s from "@/components/site/site.module.css";
 
@@ -11,7 +11,7 @@ export default function NotFound() {
     <Page>
       <section className={s.mist}>
         <div className={`${s.wrap} ${s.lost}`}>
-          <Motif kind="braid" />
+          <Mark lit={2} />
           <h1 className={s.h1p}>الصفحة غير موجودة</h1>
           <p className={s.lead}>ربما نُقلت الصفحة أو تغيّر رابطها. تجد ما تبحث عنه غالبًا في أحد هذه الأبواب.</p>
           <div className={s.btnRow}>

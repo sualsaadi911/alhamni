@@ -17,7 +17,7 @@ export default function Announcements() {
 
   return (
     <Page>
-      <PageHeader title="الإعلانات" lead="ابقَ على اطلاع بأحدث أخبار وفعاليات مبادرة ألهمني." />
+      <PageHeader title="الإعلانات" lead="ابقَ على اطلاع بأحدث أخبار وفعاليات جمعية ألهمني." />
       <SubNav />
       <Section>
         {published.length ? (
@@ -26,8 +26,7 @@ export default function Announcements() {
             {shown.map((a, i) => (
               <article key={a.id} className={s.notice} data-first={i === 0 || undefined}>
                 <p className={s.meta}><span>{a.category}</span><span>{a.date}</span></p>
-                <h2 className={i === 0 ? s.h2 : s.h3}>{a.title}</h2>
-                {a.content && <p className={s.body}>{a.content}</p>}
+                <div><h2 className={i === 0 ? s.h2 : s.h3}>{a.title}</h2>{a.content && <p className={s.body}>{a.content}</p>}</div>
               </article>
             ))}
           </>

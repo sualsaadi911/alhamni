@@ -6,6 +6,8 @@
 
 /* ─── Premium Design Tokens (Corporate UI Pass) ─── */
 :root {
+  --font-body: 'DIN Next LT W23', 'Noto Kufi Arabic', sans-serif;
+  --font-head: 'Noto Kufi Arabic', 'DIN Next LT W23', sans-serif;
   /* Rich, Trust-Inspiring Corporate Blues */
   --primary:        #2B519B;  /* Deeper, more saturated primary blue */
   --primary-dark:   #1A3668;  /* Very dark royal navy for high contrast bases */
@@ -35,7 +37,7 @@
 
 /* ─── Base ──────────────────────────────────────────────── */
 * {
-  font-family: 'Alexandria', sans-serif;
+  font-family: var(--font-body);
   box-sizing: border-box;
 }
 

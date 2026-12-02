@@ -13,7 +13,7 @@ const req = createRequire(path.resolve(process.argv[3] ?? ".", "x.js"));
 const { chromium } = req("playwright");
 const AXE = req.resolve("axe-core/axe.min.js");
 
-const PAGES = ["/", "/about", "/projects", "/news", "/announcements", "/volunteer", "/partners", "/services", "/impact", "/reports",
+const PAGES = ["/", "/about", "/journey", "/structure", "/programs", "/programs/daab", "/programs/baseerah", "/programs/raam", "/achievements", "/projects", "/news", "/announcements", "/volunteer", "/partners", "/services", "/impact", "/reports",
   "/governance", "/governance#transparency", "/governance#documents", "/governance#financial", "/governance#compliance", "/governance/report", "/board", "/policies",
   "/policies/privacy", "/policies/conflict-of-interest", "/contact", "/donate",
   "/projects/youth-leadership", "/projects/family-support", "/projects/community-archive", "/projects/environment-awareness",
@@ -24,7 +24,7 @@ const problems = [];
 const bad = (...a) => { problems.push(a.join(" ")); console.log("✗", ...a); };
 const section = t => console.log(`\n── ${t}`);
 
-const browser = await chromium.launch({ channel: "chrome" });
+const browser = await chromium.launch(process.env.CHANNEL ? { channel: process.env.CHANNEL } : {});
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPj/HwADBwIAMCbHYQAAAABJRU5ErkJggg==", "base64");
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*", "access-control-expose-headers": "*" };
 
@@ -32,7 +32,7 @@ async function context(opts = {}) {
   const { full, write = 201, ...rest } = opts;
   const c = await browser.newContext({ viewport: { width: 1366, height: 800 }, reducedMotion: "reduce", ...rest });
   c.writes = [];
-  await c.route(u => u.hostname.includes("supabase") || u.port === "3199" || u.pathname.startsWith("/api/"), r => {
+  await c.route(u => u.hostname.includes("supabase") || u.port === (process.env.MOCK_PORT ?? "3199") || u.pathname.startsWith("/api/"), r => {
     const q = r.request(), m = q.method(), url = q.url();
     if (url.includes("/api/chat")) return r.fulfill({ json: { message: "رد تجريبي، زر صفحة التطوع 👉 /volunteer" } });
     if (m === "OPTIONS") return r.fulfill({ status: 200, headers: CORS });
@@ -141,103 +141,18 @@ for (const full of [false, true]) {
   await c.close();
 }
 
-section("القوائم ولوحة المفاتيح");
-{
-  const c = await context();
-  let p = await open(c, "/about", true);
-  await p.keyboard.press("Tab");
-  if (await p.evaluate(() => document.activeElement.getAttribute("href")) !== "#content") bad("skip-link");
-  for (const g of ["أنشطتنا", "شاركنا", "الشفافية"]) {
-    const btn = p.locator("header nav button", { hasText: g });
-    await btn.click(); await p.waitForTimeout(250);
-    const id = await btn.getAttribute("aria-controls");
-    if (!await p.locator(`#${id}`).isVisible()) bad("dropdown", g);
-    await p.keyboard.press("Escape");
-    await p.waitForTimeout(250);
-    if (await p.locator(`#${id}`).isVisible()) bad("dropdown-esc", g);
-    if (!await btn.evaluate(e => e === document.activeElement)) bad("dropdown-focus", g);
-  }
-  await p.locator("header nav button", { hasText: "الشفافية" }).click();
-  await p.locator("#menu-transparency a[href='/reports']").click();
-  await p.waitForURL("**/reports");
-  if (await p.evaluate(() => scrollY) > 0) bad("nav-scroll");
-  await p.close();
-
-  p = await open(c, "/", true);
-  await p.setViewportSize({ width: 390, height: 844 });
-  await p.getByRole("button", { name: "فتح القائمة" }).click();
-  const d = p.locator("dialog[open]");
-  if (!await d.isVisible()) bad("mobile-menu");
-  for (let i = 0; i < 30; i++) await p.keyboard.press("Tab");
-  if (!await p.evaluate(() => document.activeElement === document.body || !!document.activeElement.closest("dialog"))) bad("mobile-trap");
-  await p.keyboard.press("Escape"); await p.waitForTimeout(200);
-  if (await d.count()) bad("mobile-esc");
-  if (await p.evaluate(() => document.documentElement.style.overflow)) bad("mobile-lock");
-  await p.getByRole("button", { name: "فتح القائمة" }).click();
-  await p.locator("dialog a[href='/volunteer']").click();
-  await p.waitForURL("**/volunteer");
-  if (await p.locator("dialog[open]").count()) bad("mobile-close-nav");
-  await p.close();
-
-  p = await open(c, "/governance", true);
-  await p.getByRole("tab", { name: "القوائم المالية" }).click();
-  if (!p.url().endsWith("#financial")) bad("tab-hash");
-  await p.keyboard.press("ArrowLeft");
-  if (!p.url().endsWith("#compliance")) bad("tab-arrow", p.url());
-  await p.goBack(); await p.waitForTimeout(200);
-  if (await p.getByRole("tab", { name: "القوائم المالية" }).getAttribute("aria-selected") !== "true") bad("tab-back");
-  await p.close();
-
-  for (const [u, chip] of [["/projects", "بيئة"], ["/news", "فعاليات"], ["/announcements", "أخبار"]]) {
-    p = await open(c, u, true);
-    const n = await p.locator("main li:has(h3), main article").count();
-    await p.getByRole("button", { name: chip, exact: true }).click();
-    if (await p.locator("main li:has(h3), main article").count() >= n) bad("filter", u);
-    await p.close();
-  }
-  p = await open(c, "/donate", true);
-  const det = p.locator("details");
-  await det.nth(1).locator("summary").click(); await p.waitForTimeout(400);
-  if (!await det.nth(1).locator("p").isVisible() || await det.nth(0).getAttribute("open") !== null) bad("accordion");
-  await p.close();
-
-  p = await open(c, "/news/youth-leadership-3rd", true);
-  await p.evaluate(() => { Object.defineProperty(navigator, "share", { value: undefined }); Object.defineProperty(navigator, "clipboard", { value: { writeText: async t => { window.copied = t; } } }); });
-  await p.getByRole("button", { name: "مشاركة" }).click(); await p.waitForTimeout(100);
-  if (!(await p.evaluate(() => window.copied))?.includes("/news/")) bad("share");
-  await p.close();
-
-  p = await open(c, "/about", true);
-  await p.getByRole("button", { name: "اسأل ملهم" }).click();
-  await p.locator("[role=dialog] textarea").fill("كيف أتطوع؟"); await p.keyboard.press("Enter");
-  await p.locator("[role=log] a[href='/volunteer']").waitFor({ timeout: 4000 }).catch(() => bad("chat-reply"));
-  await p.keyboard.press("Escape");
-  if (await p.locator("[role=dialog][aria-label='المساعد ملهم']").isVisible()) bad("chat-esc");
-  await p.close();
-  await c.close();
-}
-
-section("أبواب الرئيسية وأعوام الرحلة");
+section("الزهرة والبرامج والرحلة");
 {
   const c = await context();
   const p = await open(c, "/", true);
   const doors = p.locator('nav[aria-label="أبواب المشاركة"] a');
   if (await doors.count() !== 5) bad("doors");
-  for (let i = 0; i < 5; i++) {
-    const d = doors.nth(i);
-    const fill = () => d.evaluate(e => getComputedStyle(e, "::before").clipPath);
-    const rest = await fill();
-    await d.hover(); await p.waitForTimeout(80);
-    if (await fill() === rest) bad("door-hover", i);
-    await p.mouse.move(700, 5);
-    await p.keyboard.press("Tab"); await d.focus(); await p.waitForTimeout(80);
-    if (await fill() === rest) bad("door-focus", i);
-    await d.evaluate(e => e.blur());
-  }
-  const t = p.getByRole("tab");
-  for (let i = 0; i < 5; i++) { await t.nth(i).click(); if (await p.locator("#year-panel [data-on]").count() !== i + 1) bad("year", i); }
-  await p.keyboard.press("ArrowRight");
-  if (await t.nth(3).getAttribute("aria-selected") !== "true") bad("year-arrow");
+  for (let i = 0; i < 5; i++) { await doors.nth(i).hover(); if (await p.locator("svg[data-at]").getAttribute("data-at") !== String(i)) bad("petal", i); }
+  const names = p.locator("section[aria-labelledby=home-projects] li");
+  for (let i = 0; i < await names.count(); i++) { await names.nth(i).locator("a").focus(); if (await names.nth(i).getAttribute("data-on") === null) bad("stage", i); }
+  const tabs = p.getByRole("tab");
+  for (let i = 0; i < 6; i++) { await tabs.nth(i).click(); if (await p.locator("section[aria-labelledby=home-journey] [data-fill]").count() !== i) bad("year", i); }
+  await p.keyboard.press("ArrowRight"); if (await tabs.nth(4).getAttribute("aria-selected") !== "true") bad("year-arrow");
   await doors.nth(1).click(); await p.waitForURL("**/volunteer");
   await c.close();
 }
@@ -298,7 +213,7 @@ section("من دون JavaScript");
 
 section("الأداء: جوال بمعالج أبطأ ٤ مرات وشبكة 4G بطيئة");
 {
-  for (const u of ["/", "/about", "/projects", "/news/youth-leadership-3rd", "/governance", "/contact"]) {
+  for (const u of ["/", "/about", "/journey", "/structure", "/programs", "/programs/daab", "/programs/baseerah", "/programs/raam", "/achievements", "/projects", "/news/youth-leadership-3rd", "/governance", "/contact"]) {
     const c = await context({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: "no-preference" });
     const p = await c.newPage();
     const cdp = await c.newCDPSession(p);

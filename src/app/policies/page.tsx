@@ -3,7 +3,7 @@ import View from "@/components/pages/Policies";
 
 export const metadata: Metadata = {
   title: "اللوائح والسياسات",
-  description: "اللوائح والسياسات التي تعمل بها مبادرة ألهمني.",
+  description: "اللوائح والسياسات التي تعمل بها جمعية ألهمني.",
 };
 
 export default function Page() {

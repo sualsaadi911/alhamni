@@ -35,7 +35,7 @@ export default function Partners() {
       </Section>
 
       <Closing title="كن شريكًا معنا" lead="انضم إلى قائمة شركائنا وكن جزءًا من التغيير المجتمعي الإيجابي."
-        action={<a href={mail} className={s.btnLight}><Mail size={18} aria-hidden="true" /> مراسلة فريق الشراكات</a>}
+        action={<a href={mail} className={s.btn}><Mail size={18} aria-hidden="true" /> مراسلة فريق الشراكات</a>}
         ways={[
           { href: "/projects", title: "المشاريع", desc: "ما ننفّذه وما نخطط له" },
           { href: "/governance", title: "الحوكمة والشفافية", desc: "المعايير والقوائم والوثائق" },

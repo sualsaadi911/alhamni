@@ -6,7 +6,7 @@ description: اختبار موقع ألهمني العام آليًا: الصف�
 # اختبار الموقع
 يكمل `webapp-testing` بسيناريوهات المشروع. **كل طلب كتابة إلى Supabase أو /api يُعترض، فلا تصل بيانات اختبار إلى القاعدة.** لا تُعطّل هذا الاعتراض.
 
-يحتاج Chrome المثبّت، ومجلدًا مؤقتًا خارج المشروع فيه: `npm i playwright axe-core`
+يحتاج متصفح Playwright (أو `CHANNEL=chrome`)، ومجلدًا مؤقتًا خارج المشروع فيه: `npm i playwright axe-core`
 
 ```bash
 # 1) الوضع الحقيقي
@@ -23,3 +23,5 @@ bash .claude/skills/alhamni-website-testing/scripts/serve.sh real
 بناء mock يضمّن عنوان الخادم الوهمي، فلا يُنشر أبدًا.
 
 ما لا يغطيه: الإرسال الفعلي إلى القاعدة، ورد المساعد الحقيقي، وSafari وFirefox.
+
+عند عمل جلستين معًا: `PORT=3201 MOCK_PORT=3198` قبل serve.sh وaudit.mjs.

@@ -23,7 +23,13 @@ export function useSite() {
   return { ...cms, ...snap, settings };
 }
 
+/** ألوان الهوية البصرية: #344EAD و#BAD6EB و#091F5B، وما تعتمده لوحة التحكم يتقدم عليها. */
 export function useBrand() {
   const { settings } = useSite();
-  return { "--brand": settings.primaryColor, "--accent": settings.goldColor, "--deep": settings.navyColor } as React.CSSProperties;
+  const pick = (v: string | undefined, legacy: string[], brand: string) => !v || legacy.includes(v.toUpperCase()) ? brand : v;
+  return {
+    "--brand": pick(settings.primaryColor, ["#3B5BA0", "#2B519B"], "#344EAD"),
+    "--accent": pick(settings.goldColor, ["#BDD8EF"], "#BAD6EB"),
+    "--deep": pick(settings.navyColor, ["#1A2E5B", "#1A3668"], "#091F5B"),
+  } as React.CSSProperties;
 }

@@ -21,7 +21,7 @@ export default function News() {
 
   return (
     <Page>
-      <PageHeader title="الأخبار" lead="تابع آخر أخبار وفعاليات مبادرة ألهمني." />
+      <PageHeader title="الأخبار" lead="تابع آخر أخبار وفعاليات جمعية ألهمني." />
       <SubNav />
 
       {!lead && <Section><Empty title="لا توجد أخبار منشورة حاليًا"><p>تُنشر المستجدات هنا أولًا بأول.</p></Empty></Section>}

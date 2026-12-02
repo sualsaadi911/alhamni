@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { Motif } from "@/components/site/Motif";
+import { Mark } from "@/components/site/Bloom";
 import { Page } from "@/components/site/ui";
 import s from "@/components/site/site.module.css";
 
@@ -9,7 +9,7 @@ export default function ErrorPage({ reset }: { error: Error; reset: () => void }
     <Page>
       <section className={s.mist}>
         <div className={`${s.wrap} ${s.lost}`}>
-          <Motif kind="cardamom" />
+          <Mark lit={2} />
           <h1 className={s.h1p}>تعذّر عرض الصفحة</h1>
           <p className={s.lead}>حدث خلل أثناء التحميل. أعد المحاولة، وإن تكرر فتواصل معنا.</p>
           <div className={s.btnRow}>

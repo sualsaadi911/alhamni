@@ -1,13 +1,12 @@
 "use client";
-import { useEffect, useRef, useState, ViewTransition } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowLeft, ChevronDown, ChevronLeft, Share2 } from "lucide-react";
-import { Batten, Crown, Motif, motifFor, motifOf } from "./Motif";
+import { ChevronLeft, Share2 } from "lucide-react";
+import { Dash, Light, Mark } from "./Bloom";
 import { useBrand } from "./data";
 import { GROUPS, isCurrent } from "./nav";
 import { arNum } from "./content";
-import { session } from "./session";
 import s from "./site.module.css";
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
@@ -20,7 +19,7 @@ export function Page({ children }: { children: React.ReactNode }) {
 export function TextLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <Link href={href} className={s.textLink}>
-      <span>{children}</span><ArrowLeft size={18} aria-hidden="true" />
+      <span>{children}</span><Dash />
     </Link>
   );
 }
@@ -59,35 +58,42 @@ export const Photo = ({ src, alt, className, width = 960, height = 600, eager }:
 /* ── رأس الصفحة ── */
 export interface Crumb { href: string; label: string }
 
+/** لكل قسم منظره، ويبقى هو نفسه في صفحاته. */
+const SCENES: [string, string][] = [
+  ["/about", "riyadh"], ["/journey", "dunes"], ["/structure", "riyadh"], ["/achievements", "dunes"], ["/programs", "sand"], ["/projects", "sand"], ["/news", "dunes"], ["/announcements", "dunes"], ["/volunteer", "ridge"], ["/partners", "riyadh"],
+  ["/services", "book"], ["/impact", "dunes"], ["/reports", "book"], ["/policies", "book"], ["/governance", "riyadh"], ["/board", "ridge"], ["/contact", "sand"], ["/donate", "ridge"],
+];
+
 export function PageHeader({ title, lead, tone = "mist", crumbs = [], meta, children }: {
   title: string; lead?: React.ReactNode; tone?: "mist" | "sky" | "navy";
   crumbs?: Crumb[]; meta?: React.ReactNode; children?: React.ReactNode;
 }) {
-  const kind = motifFor(usePathname() ?? "/");
-  const [draw] = useState(() => !session.navigated);
+  const path = usePathname() ?? "/";
+  const scene = SCENES.find(([p]) => path.startsWith(p))?.[1] ?? "dunes";
+  const aside = !!(lead || meta || children);
   return (
-    <header className={cx(s.ph, s[tone])}>
-      <Crown />
-      <div className={cx(s.wrap, s.phGrid)}>
-        <div className={s.phText}>
-          <nav className={s.crumbs} aria-label="مسار الصفحة">
-            <ol>
-              {[{ href: "/", label: "الرئيسية" }, ...crumbs].map(c => (
-                <li key={c.href}><Link href={c.href}>{c.label}</Link><ChevronLeft size={14} aria-hidden="true" /></li>
-              ))}
-              <li aria-current="page">{title}</li>
-            </ol>
-          </nav>
+    <header className={cx(s.ph, s[tone])} data-deep={crumbs.length > 0 || undefined}>
+      <div className={s.wrap}>
+        <nav className={s.crumbs} aria-label="مسار الصفحة">
+          <ol>
+            {[{ href: "/", label: "الرئيسية" }, ...crumbs].map(c => (
+              <li key={c.href}><Link href={c.href}>{c.label}</Link><ChevronLeft size={14} aria-hidden="true" /></li>
+            ))}
+            <li aria-current="page">{title}</li>
+          </ol>
+        </nav>
+        <div className={s.phTop} data-two={aside || undefined}>
           <h1 className={s.h1p}>{title}</h1>
-          {lead && <p className={s.phLead}>{lead}</p>}
-          {meta}
-          {children && <div className={s.phActions}>{children}</div>}
+          {aside && (
+            <div>
+              {lead && <p className={s.phLead}>{lead}</p>}
+              {meta}
+              {children && <div className={s.phActions}>{children}</div>}
+            </div>
+          )}
         </div>
-        <ViewTransition name={`motif-${kind}`} share="door" default="none">
-          <div className={s.phPanel}><Motif kind={kind} paint draw={draw} className={s.phMark} /></div>
-        </ViewTransition>
       </div>
-      <Batten className={s.phBar} />
+      {!crumbs.length && <img className={s.phScene} src={`/images/site/scene-${scene}.webp`} srcSet={`/images/site/scene-${scene}-780.webp 780w, /images/site/scene-${scene}.webp 1200w`} sizes="(min-width: 760px) 30rem, 60vw" fetchPriority="high" alt="" width={1200} height={720} />}
     </header>
   );
 }
@@ -95,11 +101,17 @@ export function PageHeader({ title, lead, tone = "mist", crumbs = [], meta, chil
 /** روابط الصفحات الشقيقة في القسم نفسه. */
 export function SubNav() {
   const pathname = usePathname() ?? "";
+  const list = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    const ul = list.current, a = ul?.querySelector<HTMLElement>("[aria-current]");
+    if (!ul || !a) return;
+    ul.scrollLeft += a.getBoundingClientRect().left + a.offsetWidth / 2 - ul.getBoundingClientRect().left - ul.clientWidth / 2;
+  }, [pathname]);
   const group = GROUPS.find(g => g.links.some(l => isCurrent(pathname, l.href)));
   if (!group) return null;
   return (
     <nav className={s.subnav} aria-label={group.label}>
-      <ul className={s.wrap}>
+      <ul ref={list} className={s.wrap}>
         {group.links.map(l => (
           <li key={l.href}><Link href={l.href} aria-current={isCurrent(pathname, l.href) ? "page" : undefined}>{l.label}</Link></li>
         ))}
@@ -109,18 +121,18 @@ export function SubNav() {
 }
 
 /* ── عناصر مشتركة ── */
+/** مدّة متقطعة: الباب موجود وما وراءه لم يُوثَّق بعد. */
 export function Empty({ title, children }: { title: string; children?: React.ReactNode }) {
-  const kind = motifFor(usePathname() ?? "/");
   return (
     <div className={s.empty}>
-      <div className={s.emptyPanel}><Motif kind={kind} /></div>
+      <div className={s.emptyMark}><Mark lit={0} /></div>
       <div><p className={s.emptyTitle}>{title}</p>{children && <div className={s.body}>{children}</div>}</div>
     </div>
   );
 }
 
 export function Loading({ label = "جارٍ التحميل" }: { label?: string }) {
-  return <div className={s.loading} role="status"><Motif kind="sun" className={s.loadingMark} /><span>{label}</span></div>;
+  return <div className={s.loading} role="status"><div className={s.loadingMark}><Mark /></div><span>{label}</span></div>;
 }
 
 export function Filters({ options, value, onChange, label, count }: {
@@ -152,7 +164,7 @@ export function Accordion({ items, name }: { items: { title: string; body: React
     <div className={s.accordion}>
       {items.map((x, i) => (
         <details key={x.title} name={name} open={i === 0}>
-          <summary><h3>{x.title}</h3><ChevronDown size={20} aria-hidden="true" /></summary>
+          <summary><h3>{x.title}</h3><Dash /></summary>
           <div className={s.accBody}>{x.body}</div>
         </details>
       ))}
@@ -171,11 +183,11 @@ export function Progress({ value }: { value: unknown }) {
   );
 }
 
-/** صورة حقيقية إن وُجدت، وإلا غلاف من زخرفة التصنيف بدل صورة وهمية. */
+/** صورة حقيقية إن وُجدت، وإلا ملصق طباعي من اسم التصنيف بدل صورة وهمية. */
 export function Cover({ src, tone = 0, text = "", className }: { src?: string; tone?: number; text?: string; className?: string }) {
   return (
     <div className={cx(s.cover, className)} data-tone={tone % 3}>
-      {src ? <Photo src={src} alt="" /> : <Motif kind={motifOf(text)} className={s.coverMark} />}
+      {src ? <Photo src={src} alt="" /> : <Light text={text} />}
     </div>
   );
 }
@@ -216,7 +228,6 @@ export interface Way { href: string; title: string; desc: string }
 
 /** الختام الموحد: دعوة واحدة وطريقان أو ثلاثة. */
 export function Closing({ title, lead, action, ways }: { title: string; lead: string; action: React.ReactNode; ways: Way[] }) {
-  const kind = motifFor(usePathname() ?? "/");
   return (
     <section className={s.join} aria-labelledby="closing">
       <div className={cx(s.wrap, s.joinGrid)}>
@@ -227,12 +238,9 @@ export function Closing({ title, lead, action, ways }: { title: string; lead: st
         </div>
         <ul className={s.joinList}>
           {ways.map(w => (
-            <li key={w.href}>
-              <Link href={w.href}><span><strong>{w.title}</strong><span>{w.desc}</span></span><ArrowLeft size={22} aria-hidden="true" /></Link>
-            </li>
+            <li key={w.href}><Link href={w.href}><span><strong>{w.title}</strong><span>{w.desc}</span></span><Dash /></Link></li>
           ))}
         </ul>
-        <div className={s.joinPanel}><Motif kind={kind} paint /></div>
       </div>
     </section>
   );

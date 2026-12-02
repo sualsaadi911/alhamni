@@ -23,7 +23,7 @@ export function notifyError(message: string) {
 }
 
 export const SAVE_FAILED = "تعذّر الحفظ — لم تُحفظ التغييرات. تحقق من الاتصال والصلاحيات.";
-export const SEND_FAILED = "تعذّر الإرسال حالياً. حاول مرة أخرى أو تواصل معنا على inspiredme019@gmail.com";
+export const SEND_FAILED = "تعذّر الإرسال حالياً. حاول مرة أخرى أو تواصل معنا على Alhamni.team@gmail.com";
 
 export async function submitForm(kind: "contact" | "donation" | "volunteer", data: Record<string, unknown>) {
   const { error } = await supabase.from("submissions").insert({ kind, data: validateForm(kind, data) });

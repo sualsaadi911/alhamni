@@ -1,4 +1,4 @@
-/** خادم Supabase وهمي للقراءة فقط على 3199، لاختبار الحالات الممتلئة دون لمس قاعدة البيانات. */
+/** خادم Supabase وهمي للقراءة فقط على +(process.env.MOCK_PORT ?? 3199)، لاختبار الحالات الممتلئة دون لمس قاعدة البيانات. */
 import http from "node:http";
 import { OFFICIAL, SERVICES } from "./fixtures.mjs";
 
@@ -18,4 +18,4 @@ http.createServer((q, r) => {
     return send(SERVICES.filter(s => !id || s.id === id));
   }
   send([]);
-}).listen(3199, () => console.log("mock on 3199"));
+}).listen(+(process.env.MOCK_PORT ?? 3199), () => console.log("mock on"));

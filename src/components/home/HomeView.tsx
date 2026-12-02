@@ -1,3 +1,4 @@
+import { Programs, Why } from "@/components/pages/Org";
 import { Page } from "@/components/site/ui";
 import Hero from "./Hero";
 import About from "./About";
@@ -12,6 +13,8 @@ export default function HomeView() {
     <Page>
       <Hero />
       <About />
+      <Programs />
+      <Why />
       <Projects />
       <Journey />
       <News />
