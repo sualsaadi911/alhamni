@@ -1,17 +1,18 @@
 /* الرئيسية: من الليل إلى الفجر ثم عودة إلى الغسق. */
-.hero { position: relative; overflow: clip; background: radial-gradient(70% 80% at 18% 88%, #344EAD 0, rgb(52 78 173 / 0.4) 40%, transparent 78%), var(--night); color: #fff; }
+.hero { position: relative; isolation: isolate; overflow: clip; background: var(--night); color: #fff; }
+.heroPhoto { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 50%; }
+/* تعتيم كحلي يضمن وضوح الكلام فوق الصورة */
+.hero::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(to bottom, rgb(9 31 91 / 0.78), rgb(9 31 91 / 0.66) 45%, rgb(9 31 91 / 0.94)); }
 .heroGrid { display: grid; max-width: 76rem; margin-inline: auto; padding: calc(var(--nav) + 1.5rem) var(--edge) 0; }
 .heroText h1 { max-width: 15ch; font-size: clamp(2.25rem, min(1.5rem + 2.17vw, 5.69svh), 3.06rem); font-weight: 500; line-height: 1.32; text-wrap: balance; }
 .heroText .heroName { margin: 0 0 0.75rem; max-width: none; font-size: 1.0625rem; color: var(--accent); }
 .heroText > h1 + p { max-width: 38ch; margin-block: 1rem 2rem; font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.3125rem); line-height: 1.9; color: rgb(255 255 255 / 0.86); }
 .ghost { display: inline-flex; align-items: center; min-height: 3.5rem; padding-inline: 1.75rem; border-radius: 1.25rem 0.25rem; font-weight: 600; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5); transition: background-color 160ms ease; }
-.bloom { width: min(100%, 30rem); margin: 2rem auto 0; }
 .doors { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.25rem; padding-block: 2rem; }
 .doors a { display: grid; padding-block: 0.75rem; border-top: 1px solid rgb(255 255 255 / 0.22); line-height: 1.7; transition: border-color 200ms ease, color 200ms ease; }
 .doors strong { font-size: 1.125rem; font-weight: 600; }
 .doors span { font-size: 0.9375rem; color: rgb(255 255 255 / 0.8); }
 .doors a[data-on] { border-color: #fff; color: var(--accent); }
-.ownPhoto { width: 100%; height: clamp(16rem, 46vw, 42rem); object-fit: cover; }
 
 .about { display: grid; background: #fff; max-width: 76rem; margin-inline: auto; }
 .about > img { width: 100%; height: 100%; max-height: 30rem; object-fit: cover; object-position: 50% 85%; border-end-end-radius: calc(var(--leaf) * 2); }
@@ -112,7 +113,8 @@
 }
 @media (min-width: 900px) {
   .heroGrid { grid-template-columns: 1fr 1.05fr; min-height: min(100svh, 56rem); grid-template-rows: 1fr auto; align-items: center; column-gap: 2rem; padding-top: var(--nav); }
-  .bloom { width: min(100%, 66svh, 40rem); margin: 0 auto; }
+  .hero::before { background: linear-gradient(to left, rgb(9 31 91 / 0.93) 0, rgb(9 31 91 / 0.78) 38%, rgb(9 31 91 / 0.2) 72%, rgb(9 31 91 / 0.1)), linear-gradient(to top, rgb(9 31 91 / 0.9), transparent 32%); }
+  .heroPhoto { object-position: 50% 60%; }
   .doors { grid-column: 1 / -1; padding-block: 0 1.25rem; }
   .about { grid-template-columns: 0.8fr 1fr; }
   .about > img { align-self: center; height: auto; aspect-ratio: 5 / 6; max-height: 74svh; min-height: 0; margin-inline-start: var(--edge); width: calc(100% - var(--edge)); border-radius: 0 calc(var(--leaf) * 1.6) 0 calc(var(--leaf) * 1.6); }
@@ -129,12 +131,6 @@
   .communityGrid { grid-template-columns: 1fr 1fr; }
   .joinTop { grid-template-columns: 1.2fr 1fr; }
 }
-@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll()) {
-    .bloom { animation: turn linear both; animation-timeline: scroll(root); animation-range: 0 100svh; }
-  }
-}
-@keyframes turn { to { transform: rotate(-24deg) scale(1.08); } }
 @media (prefers-reduced-motion: reduce) {
   .station > div { animation: none; }
   .scene > div, .more { transition: none; }
@@ -142,7 +138,7 @@
 @media (max-width: 899px) {
   .heroGrid { padding-top: calc(var(--nav) + 0.75rem); }
   .heroText > h1 + p { margin-block: 0.5rem 1.25rem; }
-  .bloom { width: min(78%, 22rem); margin-top: 1.25rem; }
+  .heroGrid { min-height: min(100svh, 46rem); align-content: end; }
   .doors { padding-block: 1.25rem; }
   .doors a { padding-block: 0.5rem; }
   .about > img { max-height: 13rem; }
@@ -153,11 +149,6 @@
   .ledger dt { font-size: 1.125rem; }
   .news article:not(:first-child) a { padding-block: 1.25rem; }
   .news article:first-child { margin-bottom: 1.5rem; }
-}
-@media (min-width: 640px) and (max-width: 899px) {
-  .heroGrid { grid-template-columns: 1fr 18rem; align-items: center; column-gap: 1.5rem; }
-  .bloom { width: 100%; margin: 0; }
-  .doors { grid-column: 1 / -1; }
 }
 @media (max-height: 480px) and (min-width: 640px) {
   .heroText h1 { font-size: 1.75rem; }

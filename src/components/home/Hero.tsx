@@ -2,18 +2,15 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Heart } from "lucide-react";
-import { Bloom, type BloomDoor } from "@/components/site/Bloom";
 import { PATHS, realImg } from "@/components/site/content";
 import { ORG, orOfficial } from "@/components/site/org";
 import { useSite } from "@/components/site/data";
 import s from "@/components/site/site.module.css";
 import h from "./home.module.css";
 
-/** مقاطع من صورة أفق الرياض نفسها (bloom-*.webp)، فالزهرة مشهد واحد متسق الألوان. */
-const PHOTOS = ["kingdom", "faisaliah", "towers", "lights", "curve"];
-const DOORS: BloomDoor[] = PATHS.map((p, i) => ({ ...p, photo: PHOTOS[i] }));
+const DOORS = PATHS;
 
-/** الليل الذي تتفتح فيه الزهرة: كل بتلة باب، والإشارة إلى الاسم تضيء بتلته. */
+/** الواجهة: صورة أفق الرياض خلفيةً والكلام فوقها. صورة تُرفع من لوحة التحكم تحل محلها. */
 export default function Hero() {
   const { settings } = useSite();
   const own = realImg(settings.heroImageUrl);
@@ -21,6 +18,12 @@ export default function Hero() {
   return (
     <>
       <section className={h.hero} aria-labelledby="home-title">
+        {own
+          ? <img className={h.heroPhoto} src={own} alt="" fetchPriority="high" decoding="async" />
+          : <picture>
+              <source media="(max-width: 899px)" srcSet="/images/site/hero-riyadh-m.webp" />
+              <img className={h.heroPhoto} src="/images/site/hero-riyadh-2400.webp" srcSet="/images/site/hero-riyadh-1400.webp 1400w, /images/site/hero-riyadh-2400.webp 2400w" sizes="100vw" width={2400} height={1100} alt="" fetchPriority="high" decoding="async" />
+            </picture>}
         <div className={h.heroGrid}>
           <div className={h.heroText}>
             <p className={h.heroName}>{orOfficial(settings.siteName, ORG.name)}</p>
@@ -31,7 +34,6 @@ export default function Hero() {
               <Link href="/achievements" className={h.ghost}>اكتشف أثرنا</Link>
             </div>
           </div>
-          <div className={h.bloom}><Bloom doors={DOORS} at={at} onAt={setAt} /></div>
           <nav className={h.doors} aria-label="أبواب المشاركة">
             {DOORS.map((d, i) => (
               <Link key={d.href} href={d.href} prefetch={false} data-on={at === i || undefined} onPointerEnter={() => setAt(i)} onPointerLeave={() => setAt(null)} onFocus={() => setAt(i)} onBlur={() => setAt(null)}>
@@ -41,7 +43,6 @@ export default function Hero() {
           </nav>
         </div>
       </section>
-      {own && <img src={own} alt={settings.siteName} width={1600} height={800} loading="lazy" className={h.ownPhoto} />}
     </>
   );
 }
