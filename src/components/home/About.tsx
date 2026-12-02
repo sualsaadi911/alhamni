@@ -10,9 +10,8 @@ export default function About() {
   const { settings } = useSite();
   const img = realImg(settings.aboutImageUrl);
   return (
-    <section className={h.about} aria-labelledby="home-about">
-      {img ? <Photo src={img} width={960} height={1280} alt={settings.siteName} />
-        : <img src="/images/home/riyadh-1400.webp" srcSet="/images/site/riyadh-900.webp 900w, /images/home/riyadh-1400.webp 1400w" sizes="(min-width: 900px) 46vw, 100vw" width={2400} height={1371} loading="lazy" decoding="async" alt="أحياء الرياض عند الفجر، صورة تعبيرية" />}
+    <section className={img ? h.about : `${h.about} ${h.aboutSolo}`} aria-labelledby="home-about">
+      {img && <Photo src={img} width={960} height={1280} alt={settings.siteName} />}
       <div>
         <p className={h.visionLabel}>رؤيتنا</p>
         <p className={h.vision}>{VISION}</p>

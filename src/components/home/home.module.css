@@ -117,6 +117,8 @@
   .heroPhoto { object-position: 50% 60%; }
   .doors { grid-column: 1 / -1; padding-block: 0 1.25rem; }
   .about { grid-template-columns: 0.8fr 1fr; }
+  .about.aboutSolo { grid-template-columns: 1fr; }
+  .aboutSolo > div { padding-inline: var(--edge); }
   .about > img { align-self: center; height: auto; aspect-ratio: 5 / 6; max-height: 74svh; min-height: 0; margin-inline-start: var(--edge); width: calc(100% - var(--edge)); border-radius: 0 calc(var(--leaf) * 1.6) 0 calc(var(--leaf) * 1.6); }
   .about > div { padding-block: var(--space); align-self: center; padding-inline-start: 4rem; }
   .stage { grid-template-columns: 1.05fr 1fr; gap: 4rem; align-items: start; }
