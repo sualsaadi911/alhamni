@@ -5,6 +5,13 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import { Eye, EyeOff, LogIn, AlertCircle } from "lucide-react";
 
+/** حسابات الدخول السريع: تُقرأ من NEXT_PUBLIC_DEMO_ACCOUNTS (بريد|كلمة مرور|اسم;...) ولا تظهر إن لم يُضبط. */
+const DEMO_ACCOUNTS = (process.env.NEXT_PUBLIC_DEMO_ACCOUNTS ?? "")
+  .split(";")
+  .map((s) => s.split("|"))
+  .filter((a) => a.length === 3 && a[0] && a[1])
+  .map(([email, password, name]) => ({ email, password, name }));
+
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -14,18 +21,28 @@ export default function LoginPage() {
   const { login } = useAuth();
   const router = useRouter();
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const signIn = async (mail: string, pass: string) => {
     setError("");
     setLoading(true);
     try {
-      const user = await login(email, password);
+      const user = await login(mail, pass);
       router.push(user.role === "member" ? "/account" : "/dashboard");
     } catch (err) {
       setError(err instanceof Error ? err.message : "تعذّر تسجيل الدخول");
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    signIn(email, password);
+  };
+
+  const quick = (a: (typeof DEMO_ACCOUNTS)[number]) => {
+    setEmail(a.email);
+    setPassword(a.password);
+    signIn(a.email, a.password);
   };
 
   return (
@@ -145,6 +162,31 @@ export default function LoginPage() {
             </button>
           </form>
 
+          {DEMO_ACCOUNTS.length > 0 && (
+            <div className="mt-8">
+              <div className="relative mb-4">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-gray-100" />
+                </div>
+                <div className="relative flex justify-center text-sm">
+                  <span className="px-3 bg-white text-gray-500">دخول سريع بحساب تجريبي</span>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {DEMO_ACCOUNTS.map((a) => (
+                  <button
+                    key={a.email}
+                    type="button"
+                    disabled={loading}
+                    onClick={() => quick(a)}
+                    className="min-h-11 text-right px-3 py-2 rounded-xl border border-gray-200 text-sm font-semibold text-gray-700 hover:border-primary-300 hover:bg-primary-50 transition-all disabled:opacity-60"
+                  >
+                    {a.name.replace(/^تجريبي · /, "")}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </motion.div>
     </div>

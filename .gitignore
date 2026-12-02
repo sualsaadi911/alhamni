@@ -8,3 +8,4 @@ public/uploads/
 
 # بيانات رسمية بانتظار التحقق (الآيبان): لا تُرفع، فالمستودع عام
 docs/official-data-pending.md
+supabase/*.local.sql
