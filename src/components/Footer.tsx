@@ -58,6 +58,7 @@ export default function Footer() {
             <li>الرقم الوطني الموحد: <bdi dir="ltr">{ORG.unified}</bdi></li>
             <li><Link href="/policies/privacy">سياسة الخصوصية</Link></li>
             <li><Link href="/governance/report">الإبلاغ عن مخالفة</Link></li>
+            <li><a href="https://commons.wikimedia.org/wiki/File:Riyadh_Skyline.jpg" target="_blank" rel="noopener noreferrer">صورة الواجهة: <bdi dir="ltr">B.alotaby, CC BY-SA 4.0</bdi></a></li>
           </ul>
         </div>
       </div>

@@ -9,7 +9,7 @@ export const PETAL_SHAPE = "M0 -15C-43 -50 -47 -98 0 -134C47 -98 43 -50 0 -15Z";
 
 export interface BloomDoor { href: string; label: string; desc: string; photo: string }
 
-/** زهرة الشعار نوافذَ على صور: كل بتلة باب. الروابط النصية المقابلة في القائمة المجاورة، فالرسم للمؤشر واللمس. */
+/** زهرة الشعار نوافذَ على معالم الرياض من صورة واحدة: كل بتلة باب. الروابط النصية المقابلة في القائمة المجاورة، فالرسم للمؤشر واللمس. */
 export function Bloom({ doors, at, onAt }: { doors: readonly BloomDoor[]; at: number | null; onAt: (i: number | null) => void }) {
   const router = useRouter();
   return (
@@ -21,7 +21,7 @@ export function Bloom({ doors, at, onAt }: { doors: readonly BloomDoor[]; at: nu
         return (
           <g key={d.href} className={s.bloomPetal} data-on={at === i || undefined} style={{ "--i": i } as React.CSSProperties}
             onPointerEnter={() => onAt(i)} onClick={() => router.push(d.href)}>
-            <g clipPath={`url(#petal-${i})`}><image href={`/images/site/petal-${d.photo}.webp`} x={x - 64} y={y - 70} width="128" height="140" preserveAspectRatio="xMidYMid slice" /></g>
+            <g clipPath={`url(#petal-${i})`}><image href={`/images/site/bloom-${d.photo}.webp`} x={x - 64} y={y - 70} width="128" height="140" preserveAspectRatio="xMidYMid slice" /></g>
             <circle cx="0" cy="-92" r="6.5" transform={`rotate(${i * 72 + 36})`} />
           </g>
         );

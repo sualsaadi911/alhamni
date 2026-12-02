@@ -9,7 +9,8 @@ import { useSite } from "@/components/site/data";
 import s from "@/components/site/site.module.css";
 import h from "./home.module.css";
 
-const PHOTOS = ["sand", "ridge", "book", "riyadh", "dunes"];
+/** مقاطع من صورة أفق الرياض نفسها (bloom-*.webp)، فالزهرة مشهد واحد متسق الألوان. */
+const PHOTOS = ["kingdom", "faisaliah", "towers", "lights", "curve"];
 const DOORS: BloomDoor[] = PATHS.map((p, i) => ({ ...p, photo: PHOTOS[i] }));
 
 /** الليل الذي تتفتح فيه الزهرة: كل بتلة باب، والإشارة إلى الاسم تضيء بتلته. */
