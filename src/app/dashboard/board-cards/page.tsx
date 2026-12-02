@@ -76,7 +76,7 @@ export default function BoardCardsPage() {
             <Users size={18} />
             <span className="text-sm font-semibold">إدارة الموارد البشرية والمحتوى</span>
           </div>
-          <h1 className="text-2xl font-black text-gray-800">بطاقات الإدارة الرقمية</h1>
+          <h1 className="text-3xl font-black text-primary-700">بطاقات الإدارة الرقمية</h1>
           <p className="text-sm text-gray-500 mt-1">إضافة وتعديل بطاقات تعريف أعضاء الهيكل التنظيمي والمجلس</p>
         </div>
       </div>

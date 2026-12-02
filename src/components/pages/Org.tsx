@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { Flag, Sparkles, Target, Users } from "lucide-react";
 import { IdentityCard } from "@/components/Official";
 import { Dash } from "@/components/site/Bloom";
 import { realImg } from "@/components/site/content";
@@ -43,12 +44,15 @@ export function Programs() {
   );
 }
 
+/** أيقونة لكل سبب بترتيب WHY: الرحلة، البيئة المحفزة، المجتمع، الرؤية الوطنية. */
+const WHY_ICONS = [Sparkles, Target, Users, Flag];
+
 export function Why() {
   return (
     <section className={cx(s.section, s.navy, g.whyWrap)} aria-labelledby="why-us">
       <div className={cx(s.wrap, g.whyGrid)}>
         <h2 id="why-us" className={s.h2}>لماذا ألهمني؟</h2>
-        <ul className={g.why}>{WHY.map(w => <li key={w}>{w}</li>)}</ul>
+        <ul className={g.why}>{WHY.map((w, i) => { const Icon = WHY_ICONS[i % WHY_ICONS.length]; return <li key={w}><span aria-hidden="true"><Icon size={22} /></span><p>{w}</p></li>; })}</ul>
       </div>
     </section>
   );

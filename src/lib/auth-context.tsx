@@ -96,6 +96,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         : "تعذّر الاتصال بخدمة الدخول، حاول لاحقاً");
     }
     const p = await loadUser(data.user.id);
+    // قد يُلغي تحميلٌ متزامن من onAuthStateChange نتيجةَ هذا التحميل، فنثبّت الملف قبل الانتقال حتى لا تعيد لوحة التحكم التوجيه لصفحة الدخول
+    if (p) { setProfile(p); setLoading(false); }
     if (!p) {
       await supabase.auth.signOut();
       throw new Error("هذا الحساب معطّل. تواصل مع مدير الموارد البشرية");

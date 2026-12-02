@@ -150,11 +150,11 @@ export default function ChatbotAdminPage() {
   };
 
   return (
-    <div className="p-6 space-y-6 max-w-6xl mx-auto" dir="rtl">
+    <div className="space-y-6" dir="rtl">
       {/* Header */}
       <motion.div variants={fadeUp} initial="hidden" animate="visible" className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
+          <h1 className="text-3xl font-black text-primary-700 flex items-center gap-2">
             <Bot size={24} className="text-blue-600" />
             إدارة المساعد الذكي "ملهم"
           </h1>

@@ -1,12 +1,24 @@
 "use client";
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { Menu } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import DashboardSidebar from "@/components/DashboardSidebar";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
+  const [navOpen, setNavOpen] = useState(false);
+  // إغلاق الدرج عند الانتقال لصفحة أخرى
+  useEffect(() => { setNavOpen(false); }, [pathname]);
+  useEffect(() => {
+    if (!navOpen) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setNavOpen(false); };
+    document.addEventListener("keydown", esc);
+    return () => document.removeEventListener("keydown", esc);
+  }, [navOpen]);
 
   useEffect(() => {
     if (loading) return;
@@ -29,8 +41,15 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="flex min-h-screen bg-gray-50" style={{ direction: "rtl" }}>
-      <DashboardSidebar />
-      <main className="flex-1 p-8 overflow-auto">{children}</main>
+      <DashboardSidebar open={navOpen} onClose={() => setNavOpen(false)} />
+      <div className="flex-1 min-w-0 flex flex-col">
+        <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between h-16 px-3 bg-white/95 backdrop-blur border-b border-primary-100">
+          <button type="button" onClick={() => setNavOpen(true)} aria-label="فتح القائمة" aria-expanded={navOpen} aria-controls="dash-nav"
+            className="grid place-items-center w-11 h-11 rounded-xl text-primary-700 hover:bg-primary-50"><Menu size={24} /></button>
+          <Link href="/dashboard" aria-label="لوحة التحكم"><img src="/logo.png" alt="ألهمني" className="h-12 w-36 object-contain" /></Link>
+        </header>
+        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 overflow-x-hidden">{children}</main>
+      </div>
     </div>
   );
 }

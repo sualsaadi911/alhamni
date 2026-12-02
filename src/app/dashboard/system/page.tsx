@@ -63,7 +63,7 @@ export default function SystemPage() {
         <div className="text-center">
           <Lock size={56} className="mx-auto mb-4 text-red-300" />
           <h2 className="text-xl font-bold text-gray-700">ليس لديك صلاحية الوصول</h2>
-          <p className="text-gray-400 mt-2 text-sm">هذا القسم مخصص للمدير التنفيذي ومدير الدعم الفني</p>
+          <p className="text-gray-400 mt-2 text-sm">هذا القسم مخصص لمدير الدعم الفني فقط</p>
         </div>
       </div>
     );

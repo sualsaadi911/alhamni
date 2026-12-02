@@ -272,11 +272,11 @@ export default function DashboardServicesPage() {
   const pendingCount = requests.filter(r => r.status === "pending").length;
 
   return (
-    <div className="max-w-5xl mx-auto">
+    <div>
       {/* Header */}
       <motion.div variants={fadeUp} initial="hidden" animate="visible" className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-2xl font-black text-gray-800">إدارة الخدمات</h1>
+          <h1 className="text-3xl font-black text-primary-700">إدارة الخدمات</h1>
           <p className="text-gray-400 text-sm mt-1">{services.length} خدمة · {requests.length} طلب</p>
         </div>
         {tab === "services" && (

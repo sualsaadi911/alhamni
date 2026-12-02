@@ -14,16 +14,27 @@
 .doors span { font-size: 0.9375rem; color: rgb(255 255 255 / 0.8); }
 .doors a[data-on] { border-color: #fff; color: var(--accent); }
 
-.about { display: grid; background: #fff; max-width: 76rem; margin-inline: auto; }
-.about > img { width: 100%; height: 100%; max-height: 30rem; object-fit: cover; object-position: 50% 85%; border-end-end-radius: calc(var(--leaf) * 2); }
-.about > div { padding: var(--space) var(--edge); }
+/* من نحن: النص يمينًا، وبطاقة كحلية للرسالة والقيم يسارًا */
+.about { display: grid; gap: 2.5rem; max-width: 76rem; margin-inline: auto; padding: var(--space) var(--edge); background: #fff; }
+.aboutText { align-self: center; min-width: 0; }
+.aboutPhoto { width: 100%; max-height: 22rem; margin-bottom: 1.75rem; object-fit: cover; border-radius: 1.5rem 0.375rem; }
+.aboutCard { position: relative; overflow: clip; padding: clamp(1.5rem, 4vw, 2.5rem); border-radius: 1.75rem 0.5rem; background: radial-gradient(90% 70% at 0 0, rgb(52 78 173 / 0.6), transparent 70%), var(--night); color: #fff; }
+.aboutCard > svg { position: absolute; inset-inline-end: -3rem; inset-block-start: -3rem; width: 13rem; height: 13rem; opacity: 0.08; --petal: #fff; color: #fff; }
+.aboutMore { margin-top: 1.5rem; }
+.cardLabel { font-weight: 600; line-height: 1.8; color: var(--sky); }
+.mission { position: relative; margin-top: 0.25rem; max-width: 34ch; font-size: clamp(1.25rem, 1rem + 0.8vw, 1.625rem); font-weight: 500; line-height: 1.7; }
+.values { display: grid; gap: 0.75rem; margin-top: 1.75rem; }
+.values li { display: grid; grid-template-columns: auto 1fr; align-content: start; align-items: center; gap: 0.25rem 0.875rem; padding: 1rem 1.125rem; border-radius: 1rem 0.25rem; background: rgb(255 255 255 / 0.07); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); transition: background-color 200ms ease; }
+.values li > span { grid-row: span 2; align-self: start; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--sky); color: var(--night); font-weight: 700; }
+.values strong { font-size: 1.0625rem; font-weight: 600; line-height: 1.6; }
+.values p { font-size: 0.9375rem; line-height: 1.75; color: rgb(255 255 255 / 0.82); }
+.values li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (hover: hover) and (pointer: fine) { .values li:hover { background: rgb(255 255 255 / 0.12); } }
+@media (min-width: 640px) { .values { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 900px) { .about { grid-template-columns: 1fr 1.15fr; gap: clamp(3rem, 6vw, 5.5rem); align-items: center; } }
 .visionLabel { font-weight: 600; line-height: 1.8; color: var(--brand); }
 .vision { margin-bottom: 1.5rem; font-size: clamp(1.625rem, min(1.1rem + 1.1vw, 4.4svh), 2.25rem); font-weight: 300; line-height: 1.58; color: var(--deep); text-wrap: pretty; }
 .aboutLead { margin-top: 0.5rem; max-width: 52ch; font-size: 1.0625rem; line-height: 1.85; color: var(--text); }
-.creed { margin-block: 1.25rem 0.5rem; }
-.creed > div { display: grid; gap: 0 2rem; padding-block: 0.625rem; border-top: 1px solid var(--line); line-height: 1.8; }
-.creed dt { font-weight: 600; color: var(--brand); }
-.creed dd { color: var(--text); }
 
 .stageSec { background: linear-gradient(160deg, var(--cream), var(--mist) 55%, var(--accent)); color: var(--deep); }
 .stage { display: grid; gap: 2rem; }
@@ -108,7 +119,6 @@
   .names .more > div { padding-bottom: 1rem; }
 }
 @media (min-width: 640px) {
-  .creed > div { grid-template-columns: 9rem 1fr; }
   .doors { grid-template-columns: repeat(5, 1fr); }
 }
 @media (min-width: 900px) {
@@ -116,11 +126,6 @@
   .hero::before { background: linear-gradient(to left, rgb(9 31 91 / 0.93) 0, rgb(9 31 91 / 0.78) 38%, rgb(9 31 91 / 0.2) 72%, rgb(9 31 91 / 0.1)), linear-gradient(to top, rgb(9 31 91 / 0.9), transparent 32%); }
   .heroPhoto { object-position: 50% 60%; }
   .doors { grid-column: 1 / -1; padding-block: 0 1.25rem; }
-  .about { grid-template-columns: 0.8fr 1fr; }
-  .about.aboutSolo { grid-template-columns: 1fr; }
-  .aboutSolo > div { padding-inline: var(--edge); }
-  .about > img { align-self: center; height: auto; aspect-ratio: 5 / 6; max-height: 74svh; min-height: 0; margin-inline-start: var(--edge); width: calc(100% - var(--edge)); border-radius: 0 calc(var(--leaf) * 1.6) 0 calc(var(--leaf) * 1.6); }
-  .about > div { padding-block: var(--space); align-self: center; padding-inline-start: 4rem; }
   .stage { grid-template-columns: 1.05fr 1fr; gap: 4rem; align-items: start; }
   .scene { position: sticky; top: 6rem; order: 1; aspect-ratio: 5 / 4; max-height: 56svh; width: 100%; }
   .journey { grid-template-columns: 1fr 1fr; }
@@ -143,7 +148,6 @@
   .heroGrid { min-height: min(100svh, 46rem); align-content: end; }
   .doors { padding-block: 1.25rem; }
   .doors a { padding-block: 0.5rem; }
-  .about > img { max-height: 13rem; }
   .journeyMark { padding-top: 2rem; }
   .journeyMark svg { width: min(38vw, 11rem); }
   .journeyText { padding-block: 1.25rem 0.5rem; }
@@ -159,3 +163,10 @@
   .heroGrid { grid-template-columns: 1fr 15rem; padding-top: var(--nav); }
 }
 .doors a { align-content: start; }
+/* الرحلة: عرض محصور حتى لا يتباعد الشعار عن النص */
+@media (min-width: 900px) {
+  .journey { grid-template-columns: 1.15fr 0.85fr; padding-inline: max(0px, (100% - 80rem) / 2); }
+  .journeyMark svg { width: min(30vw, 40svh, 19rem); }
+}
+/* الأرقام: القيمة غير الموثقة شارة هادئة بدل نص بحجم الأرقام */
+.ledger > div:not([data-set]) dd { padding: 0.25rem 0.875rem; border-radius: 999px; font-size: 0.875rem; font-weight: 600; background: rgb(255 255 255 / 0.55); color: color-mix(in srgb, var(--deep) 75%, transparent); }

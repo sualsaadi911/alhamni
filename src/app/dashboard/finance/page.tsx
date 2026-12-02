@@ -138,7 +138,7 @@ export default function FinancePage() {
             <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${card.color} flex items-center justify-center mb-4 shadow-md`}>
               <card.icon size={22} className="text-white" />
             </div>
-            <p className="text-3xl font-black text-gray-800 mb-1">{card.value.toLocaleString("ar-SA")} <span className="text-lg">ر.س</span></p>
+            <p className="text-3xl font-black text-gray-800 mb-1">{card.value.toLocaleString("en-US")} <span className="text-lg">ر.س</span></p>
             <p className="text-sm font-semibold text-gray-500 mb-1">{card.label}</p>
           </motion.div>
         ))}
@@ -166,7 +166,7 @@ export default function FinancePage() {
                     </div>
                   </div>
                   <span className={`font-black text-base md:text-lg whitespace-nowrap ${t.type === "income" ? "text-sky-600" : "text-indigo-500"}`}>
-                    {t.type === "income" ? "+" : "-"}{t.amount.toLocaleString("ar-SA")} ر.س
+                    {t.type === "income" ? "+" : "-"}{t.amount.toLocaleString("en-US")} ر.س
                   </span>
                 </motion.div>
               ))}
@@ -194,7 +194,7 @@ export default function FinancePage() {
                   <motion.div initial={{ width: 0 }} animate={{ width: `${cat.percent}%` }} transition={{ duration: 1, ease: "easeOut" }}
                     className={`h-full rounded-full ${cat.color}`} />
                 </div>
-                <p className="text-xs text-gray-400 mt-1.5 font-medium">{cat.amt.toLocaleString()} ر.س</p>
+                <p className="text-xs text-gray-400 mt-1.5 font-medium">{cat.amt.toLocaleString("en-US")} ر.س</p>
               </div>
             )) : (
               <p className="text-sm text-gray-400 text-center py-4">لا توجد مصروفات مسجلة بعد</p>

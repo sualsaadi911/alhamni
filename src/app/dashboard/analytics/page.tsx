@@ -43,9 +43,9 @@ export default function AnalyticsPage() {
   ];
 
   return (
-    <div className="p-6 space-y-6" dir="rtl">
+    <div className="space-y-6" dir="rtl">
       <div>
-        <h1 className="text-2xl font-black text-gray-900">تحليلات البيانات</h1>
+        <h1 className="text-3xl font-black text-primary-700">تحليلات البيانات</h1>
         <p className="text-sm text-gray-400 mt-1">بيانات حقيقية من النظام</p>
       </div>
 

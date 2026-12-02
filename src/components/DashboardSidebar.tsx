@@ -4,14 +4,15 @@ import { usePathname, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import {
   LayoutDashboard, CheckSquare, Users, DollarSign,
-  LogOut, ChevronLeft, Bell, Settings,
+  LogOut, ChevronLeft, Bell, Settings, X,
   Scale, Megaphone, Wrench, ShieldCheck, HeartHandshake, Bot, AlertTriangle, BarChart2, Briefcase, Inbox
 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { useTasks } from "@/lib/tasks-context";
 import { ROLE_LABELS, ROLE_COLORS, ROLE_BG, ROLE_EMOJI, hasPermission } from "@/lib/roles";
 
-export default function DashboardSidebar() {
+/** القائمة الجانبية: ثابتة على الشاشات الكبيرة، ودرج منزلق على الجوال والتابلت. */
+export default function DashboardSidebar({ open = false, onClose }: { open?: boolean; onClose?: () => void }) {
   const pathname = usePathname();
   const router   = useRouter();
   const { profile, logout } = useAuth();
@@ -139,12 +140,15 @@ export default function DashboardSidebar() {
   };
 
   return (
-    <aside className="w-64 bg-white border-l border-primary-100 min-h-screen flex flex-col shadow-sm">
+    <>
+    {open && <div className="fixed inset-0 z-40 bg-slate-900/40 lg:hidden" onClick={onClose} aria-hidden="true" />}
+    <aside id="dash-nav" className={`fixed inset-y-0 right-0 z-50 w-72 max-w-[85vw] overflow-y-auto bg-white border-l border-primary-100 flex flex-col shadow-xl transition-transform duration-300 motion-reduce:transition-none lg:static lg:z-auto lg:w-64 lg:max-w-none lg:min-h-screen lg:translate-x-0 lg:shadow-sm lg:overflow-visible ${open ? "translate-x-0" : "translate-x-full"}`}>
       {/* Logo */}
-      <div className="pt-4 pb-2 overflow-hidden">
+      <div className="pt-4 pb-2 overflow-hidden flex items-center justify-between">
         <Link href="/">
           <img src="/logo.png" alt="ألهمني" className="w-52 h-16 object-contain -mr-6" />
         </Link>
+        <button type="button" onClick={onClose} aria-label="إغلاق القائمة" className="lg:hidden ml-3 grid place-items-center w-11 h-11 rounded-xl text-gray-500 hover:bg-gray-100"><X size={22} /></button>
       </div>
 
       {/* User Profile */}
@@ -220,9 +224,6 @@ export default function DashboardSidebar() {
             }`}>
             <Bell size={19} />
             <span className="font-medium text-sm flex-1">الإشعارات</span>
-            {pathname !== "/dashboard/notifications" && (
-              <span className="bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold">٢</span>
-            )}
             {pathname === "/dashboard/notifications" && <ChevronLeft size={15} className="opacity-70" />}
           </motion.div>
         </Link>
@@ -247,5 +248,6 @@ export default function DashboardSidebar() {
         </button>
       </div>
     </aside>
+    </>
   );
 }

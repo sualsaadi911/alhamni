@@ -74,8 +74,8 @@ export default function OfficialPage() {
 
   const box = "bg-white rounded-2xl p-6 border border-gray-100 mb-6";
   return (
-    <div className="max-w-4xl mx-auto pb-24">
-      <h1 className="text-2xl font-black text-primary-700 mb-2">البيانات الرسمية</h1>
+    <div className="max-w-4xl pb-24">
+      <h1 className="text-3xl font-black text-primary-700 mb-2">البيانات الرسمية</h1>
       <p className="text-sm text-gray-500 mb-6">ما لا يُدخل هنا ويُعتمد لا يظهر للعامة. لا تُدخل إلا بيانات موثقة، ولا تكتب أسراراً هنا: البيانات المحفوظة قابلة للقراءة تقنياً حتى قبل اعتمادها.</p>
 
       {GROUPS.map(g => (
