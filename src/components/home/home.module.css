@@ -160,7 +160,7 @@
   .heroText h1 { font-size: 1.75rem; }
   .heroText .heroName { margin-bottom: 0; font-size: 0.9375rem; }
   .heroText > h1 + p { margin-block: 0.25rem 0.75rem; font-size: 1rem; line-height: 1.7; }
-  .heroGrid { grid-template-columns: 1fr 15rem; padding-top: var(--nav); }
+  .heroGrid { padding-top: var(--nav); }
 }
 .doors a { align-content: start; }
 /* الرحلة: عرض محصور حتى لا يتباعد الشعار عن النص */
@@ -170,3 +170,4 @@
 }
 /* الأرقام: القيمة غير الموثقة شارة هادئة بدل نص بحجم الأرقام */
 .ledger > div:not([data-set]) dd { padding: 0.25rem 0.875rem; border-radius: 999px; font-size: 0.875rem; font-weight: 600; background: rgb(255 255 255 / 0.55); color: color-mix(in srgb, var(--deep) 75%, transparent); }
+.doors { grid-column: 1 / -1; }

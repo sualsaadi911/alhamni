@@ -58,18 +58,10 @@ export const Photo = ({ src, alt, className, width = 960, height = 600, eager }:
 /* ── رأس الصفحة ── */
 export interface Crumb { href: string; label: string }
 
-/** لكل قسم منظره، ويبقى هو نفسه في صفحاته. */
-const SCENES: [string, string][] = [
-  ["/about", "riyadh"], ["/journey", "dunes"], ["/structure", "riyadh"], ["/achievements", "dunes"], ["/programs", "sand"], ["/projects", "sand"], ["/news", "dunes"], ["/announcements", "dunes"], ["/volunteer", "ridge"], ["/partners", "riyadh"],
-  ["/services", "book"], ["/impact", "dunes"], ["/reports", "book"], ["/policies", "book"], ["/governance", "riyadh"], ["/board", "ridge"], ["/contact", "sand"], ["/donate", "ridge"],
-];
-
 export function PageHeader({ title, lead, tone = "mist", crumbs = [], meta, children }: {
   title: string; lead?: React.ReactNode; tone?: "mist" | "sky" | "navy";
   crumbs?: Crumb[]; meta?: React.ReactNode; children?: React.ReactNode;
 }) {
-  const path = usePathname() ?? "/";
-  const scene = SCENES.find(([p]) => path.startsWith(p))?.[1] ?? "dunes";
   const aside = !!(lead || meta || children);
   return (
     <header className={cx(s.ph, s[tone])} data-deep={crumbs.length > 0 || undefined}>
@@ -93,7 +85,12 @@ export function PageHeader({ title, lead, tone = "mist", crumbs = [], meta, chil
           )}
         </div>
       </div>
-      {!crumbs.length && <img className={s.phScene} src={`/images/site/scene-${scene}.webp`} srcSet={`/images/site/scene-${scene}-780.webp 780w, /images/site/scene-${scene}.webp 1200w`} sizes="(min-width: 760px) 30rem, 60vw" fetchPriority="high" alt="" width={1200} height={720} />}
+      {!crumbs.length && (
+        <picture>
+          <source media="(max-width: 759px)" srcSet="/images/site/hero-riyadh-m.webp" />
+          <img className={s.phBg} src="/images/site/hero-riyadh-1400.webp" srcSet="/images/site/hero-riyadh-1400.webp 1400w, /images/site/hero-riyadh-2400.webp 2400w" sizes="100vw" fetchPriority="high" alt="" width={2400} height={1100} />
+        </picture>
+      )}
     </header>
   );
 }
