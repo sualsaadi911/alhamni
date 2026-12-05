@@ -5,7 +5,7 @@ import { IdentityCard } from "@/components/Official";
 import { Dash } from "@/components/site/Bloom";
 import { realImg } from "@/components/site/content";
 import { useSite } from "@/components/site/data";
-import { ACHIEVEMENTS, DEPARTMENTS, DIRECTORS, FIGURE, GOALS, MISSION, ORG, PROGRAMS, TIMELINE, VALUES, VISION, WHY, type Person, type Program } from "@/components/site/org";
+import { ACHIEVEMENTS, COURSES, DEPARTMENTS, INSTITUTIONAL, SPACES, DIRECTORS, FIGURE, GOALS, MISSION, ORG, PROGRAMS, TIMELINE, VALUES, VISION, WHY, type Person, type Program } from "@/components/site/org";
 import { Closing, Facts, Page, PageHeader, Photo, Section, SectionHead, SubNav, cx } from "@/components/site/ui";
 import s from "@/components/site/site.module.css";
 import g from "@/components/site/org.module.css";
@@ -38,7 +38,7 @@ function ProgramDoors() {
 export function Programs() {
   return (
     <Section label="programs" tone="mist">
-      <SectionHead id="programs" title="برامجنا" lead="تتكون منظومة الأثر في الجمعية من ثلاثة برامج رئيسية." href="/programs" link="كل البرامج" />
+      <SectionHead id="programs" title="برامجنا" lead="ثلاثة برامج رئيسية، ومساحات ألهمني الحوارية، ودورات ومبادرات مساندة." href="/programs" link="كل البرامج" />
       <ProgramDoors />
     </Section>
   );
@@ -46,6 +46,26 @@ export function Programs() {
 
 /** أيقونة لكل سبب بترتيب WHY: الرحلة، البيئة المحفزة، المجتمع، الرؤية الوطنية. */
 const WHY_ICONS = [Sparkles, Target, Users, Flag];
+
+/** مساحات ألهمني والدورات المساندة، مقسومة داخلية وخارجية. */
+function MoreActivities() {
+  return (
+    <>
+      <a className={g.spaces} href={SPACES.href} target="_blank" rel="noopener noreferrer">
+        <span><strong>{SPACES.name}</strong><span>{SPACES.desc}</span></span><Dash />
+        <span className={s.srOnly}>(يفتح في نافذة جديدة)</span>
+      </a>
+      <div className={g.courses}>
+        {(["خارجية", "داخلية"] as const).map(scope => (
+          <section key={scope} aria-labelledby={`courses-${scope}`}>
+            <h3 id={`courses-${scope}`}>{scope === "خارجية" ? "برامج ومبادرات للجمهور" : "دورات داخلية لفريق الجمعية"}</h3>
+            <ul>{COURSES.filter(c => c.scope === scope).map(c => <li key={c.name}>{c.name}</li>)}</ul>
+          </section>
+        ))}
+      </div>
+    </>
+  );
+}
 
 export function Why() {
   return (
@@ -84,7 +104,8 @@ export function AboutView() {
           <p>{ORG.about[1]}</p>
           <Facts items={[
             { label: "التوجه العام", value: ORG.direction },
-            { label: "رقم الترخيص", value: <bdi dir="ltr">{ORG.license}</bdi> },
+            { label: "رقم التسجيل", value: <bdi dir="ltr">{ORG.license}</bdi> },
+            { label: "تاريخ التأسيس الرسمي", value: ORG.founded },
             { label: "الرقم الوطني الموحد", value: <bdi dir="ltr">{ORG.unified}</bdi> },
           ]} />
         </div>
@@ -114,7 +135,7 @@ export function AboutView() {
       <Closing title="أنت جزء من هذه الرسالة" lead="انضم إلينا كمتطوع أو تابعنا على منصات التواصل."
         action={<Link href="/volunteer" className={s.btn}>تطوع معنا</Link>}
         ways={[
-          { href: "/programs", title: "برامجنا", desc: "دَأْب وبصيرة ومجتمع رام الشبابي" },
+          { href: "/programs", title: "برامجنا", desc: "دَأْب وبصيرة ورام ومساحات ألهمني" },
           { href: "/board", title: "مجلس الإدارة", desc: "أعضاء المجلس ومناصبهم" },
           { href: "/contact", title: "تواصل معنا", desc: "نسعد بأسئلتك ومقترحاتك" },
         ]} />
@@ -144,9 +165,13 @@ export function JourneyView() {
 export function ProgramsView() {
   return (
     <Page>
-      <PageHeader title="برامجنا" lead="تتكون منظومة الأثر في الجمعية من ثلاثة برامج رئيسية." />
+      <PageHeader title="برامجنا" lead="ثلاثة برامج رئيسية، ومساحات ألهمني الحوارية، ودورات ومبادرات مساندة." />
       <SubNav />
       <Section label="list"><h2 id="list" className={s.srOnly}>البرامج</h2><ProgramDoors /></Section>
+      <Section label="more" tone="mist">
+        <SectionHead id="more" title="مبادرات ودورات أخرى" lead="إلى جانب دَأْب وبصيرة ورام." />
+        <MoreActivities />
+      </Section>
       <Closing title="أنت جزء من هذه الرسالة" lead={ORG.slogan} action={<Link href="/contact" className={s.btn}>تواصل معنا</Link>}
         ways={[{ href: "/projects", title: "المشاريع", desc: "ما ننفّذه وما نخطط له" }, { href: "/achievements", title: "أثرنا وإنجازاتنا", desc: "ما تحقق حتى اليوم" }]} />
     </Page>
@@ -187,6 +212,10 @@ export function AchievementsView() {
       <Section label="done">
         <SectionHead id="done" title="الإنجازات" href="/journey" link="رحلتنا بالأعوام" />
         <ul className={g.achievements}>{ACHIEVEMENTS.map(a => <li key={a}>{a}</li>)}</ul>
+      </Section>
+      <Section label="institutional" tone="mist">
+        <SectionHead id="institutional" title="الإنجازات المؤسسية" lead={`أكثر من ${ORG.beneficiaries.toLocaleString("ar-SA")} مستفيد من برامج الجمعية.`} />
+        <ul className={g.achievements}>{INSTITUTIONAL.map(a => <li key={a}>{a}</li>)}</ul>
       </Section>
       <Closing title="إثبات الأثر" lead="محتوى موثق من فعاليات الجمعية وإصداراتها ومستفيديها."
         action={<Link href="/impact" className={s.btn}>اطّلع على الموثّق</Link>}

@@ -16,7 +16,12 @@ const PRINCIPLES = [
 ];
 
 const DOCS = [
-  { title: "النظام الأساسي للجمعية", desc: "الوثيقة التأسيسية التي تحدد هدف الجمعية وطريقة عملها.", key: "bylaws" },
+  { title: "اللائحة الأساسية", desc: "الوثيقة التأسيسية التي تحدد هدف الجمعية وطريقة عملها.", key: "bylaws", held: true },
+  { title: "اللائحة المالية", desc: "تنظيم الشؤون المالية للجمعية وصلاحيات الصرف.", key: "financialRules", held: true },
+  { title: "دليل حوكمة مجلس الإدارة", desc: "مهام مجلس الإدارة وصلاحياته وآلية عمله.", key: "boardGuide", held: true },
+  { title: "دليل حوكمة الجمعية العمومية", desc: "اختصاصات الجمعية العمومية وآلية انعقادها.", key: "assemblyGuide", held: true },
+  { title: "سجل قرارات الحوكمة", desc: "توثيق قرارات الحوكمة الصادرة عن الجمعية.", key: "decisionsLog", held: true },
+  { title: "سجل متابعة متطلبات الحوكمة", desc: "متابعة استيفاء متطلبات الحوكمة المعتمدة.", key: "complianceLog", held: true },
   { title: "سياسة الحوكمة", desc: "مبادئ الشفافية والمساءلة التي تلتزم بها الجمعية.", key: "governancePolicy" },
   { title: "سياسة مكافحة الفساد", desc: "إجراءات صارمة لضمان النزاهة في جميع أعمال الجمعية.", key: "antiCorruption" },
   { title: "لائحة العمل الداخلية", desc: "تنظيم أعمال الفريق القيادي والإجراءات الداخلية للجمعية.", key: "internalRules" },
@@ -160,7 +165,7 @@ export default function Governance() {
               {DOCS.map(d => (
                 <li key={d.key}>
                   <div><h3 className={s.h3}>{d.title}</h3><p className={s.body}>{d.desc}</p></div>
-                  <DocLink docKey={d.key} name={d.title} />
+                  <DocLink docKey={d.key} name={d.title} held={"held" in d && d.held} />
                 </li>
               ))}
             </ul>

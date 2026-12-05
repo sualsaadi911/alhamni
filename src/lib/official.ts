@@ -79,7 +79,12 @@ export type ListKey = keyof typeof LISTS;
 export const DOCUMENTS = [
   { key: "license", label: "شهادة التسجيل / الترخيص" },
   { key: "bylaws", label: "اللائحة الأساسية" },
-  { key: "minutes", label: "محضر التأسيس" },
+  { key: "minutes", label: "وثيقة التأسيس" },
+  { key: "financialRules", label: "اللائحة المالية" },
+  { key: "boardGuide", label: "دليل حوكمة مجلس الإدارة" },
+  { key: "assemblyGuide", label: "دليل حوكمة الجمعية العمومية" },
+  { key: "decisionsLog", label: "سجل قرارات الحوكمة" },
+  { key: "complianceLog", label: "سجل متابعة متطلبات الحوكمة" },
   { key: "governancePolicy", label: "سياسة الحوكمة" },
   { key: "antiCorruption", label: "سياسة مكافحة الفساد" },
   { key: "internalRules", label: "لائحة العمل الداخلية" },

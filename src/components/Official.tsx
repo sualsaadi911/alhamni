@@ -11,7 +11,7 @@ import s from "@/components/site/site.module.css";
 /** الترخيص الرسمي قيمة أساسية، وما تعتمده لوحة التحكم يتقدم عليها. */
 export const useOfficial = () => {
   const o = published(useSite().settings.official);
-  return { ...o, license: o.license ?? ORG.license };
+  return { ...o, license: o.license ?? ORG.license, stats: { ...o.stats, beneficiaries: o.stats.beneficiaries ?? ORG.beneficiaries } };
 };
 
 export const Pending = ({ text = "يُنشر بعد اعتماده" }: { text?: string }) => <span className={s.pending}>{text}</span>;
@@ -31,11 +31,12 @@ function useFileSize(url?: string) {
   return size;
 }
 
-export function DocLink({ docKey, href, label = "تحميل", name }: { docKey?: string; href?: string; label?: string; name?: string }) {
+/** held: الوثيقة معتمدة لدى الجمعية ولم يُرفع ملفها بعد. */
+export function DocLink({ docKey, href, label = "تحميل", name, held }: { docKey?: string; href?: string; label?: string; name?: string; held?: boolean }) {
   const o = useOfficial();
   const url = href ?? (docKey ? o.doc(docKey) : undefined);
   const size = useFileSize(url);
-  if (!url) return <Pending />;
+  if (!url) return <Pending text={held ? "متوفرة لدى الجمعية" : undefined} />;
   return (
     <a href={url} target="_blank" rel="noopener noreferrer" className={s.docLink}>
       <Download size={18} aria-hidden="true" />
@@ -58,12 +59,13 @@ export function IdentityCard() {
       <h2 className={s.h3}>البيانات الرسمية</h2>
       <Facts items={[
         { label: "الاسم الرسمي", value: ORG.name },
-        { label: "رقم الترخيص", value: <bdi dir="ltr">{o.license}</bdi> },
+        { label: "رقم التسجيل", value: <bdi dir="ltr">{o.license}</bdi> },
+        { label: "تاريخ التأسيس", value: ORG.founded },
         { label: "الرقم الوطني الموحد", value: <bdi dir="ltr">{ORG.unified}</bdi> },
         { label: "جهة الترخيص", value: o.licenseIssuer || <Pending /> },
-        { label: "شهادة التسجيل", value: <DocLink docKey="license" name="شهادة التسجيل" /> },
-        { label: "اللائحة الأساسية", value: <DocLink docKey="bylaws" name="اللائحة الأساسية" /> },
-        { label: "محضر التأسيس", value: <DocLink docKey="minutes" name="محضر التأسيس" /> },
+        { label: "شهادة التسجيل والترخيص", value: <DocLink docKey="license" name="شهادة التسجيل" held /> },
+        { label: "اللائحة الأساسية", value: <DocLink docKey="bylaws" name="اللائحة الأساسية" held /> },
+        { label: "وثيقة التأسيس", value: <DocLink docKey="minutes" name="وثيقة التأسيس" held /> },
         { label: "المدينة", value: o.city || <Pending /> },
         { label: "العنوان الوطني", value: o.nationalAddress || <Pending /> },
         { label: "التحقق عبر المركز الوطني لتنمية القطاع غير الربحي", value: o.ncnpUrl ? <External href={o.ncnpUrl}>تحقق الآن</External> : <Pending /> },
