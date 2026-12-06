@@ -214,7 +214,7 @@ export function AchievementsView() {
         <ul className={g.achievements}>{ACHIEVEMENTS.map(a => <li key={a}>{a}</li>)}</ul>
       </Section>
       <Section label="institutional" tone="mist">
-        <SectionHead id="institutional" title="الإنجازات المؤسسية" lead={`أكثر من ${ORG.beneficiaries.toLocaleString("ar-SA")} مستفيد من برامج الجمعية.`} />
+        <SectionHead id="institutional" title="الإنجازات المؤسسية" lead={`أكثر من ${ORG.beneficiaries.toLocaleString("ar-SA")} مستفيدًا من برامج الجمعية.`} />
         <ul className={g.achievements}>{INSTITUTIONAL.map(a => <li key={a}>{a}</li>)}</ul>
       </Section>
       <Closing title="إثبات الأثر" lead="محتوى موثق من فعاليات الجمعية وإصداراتها ومستفيديها."
