@@ -5,7 +5,7 @@ import { IdentityCard } from "@/components/Official";
 import { Dash } from "@/components/site/Bloom";
 import { arNum, realImg } from "@/components/site/content";
 import { useSite } from "@/components/site/data";
-import { ACHIEVEMENTS, COURSES, DEPARTMENTS, INSTITUTIONAL, OPPORTUNITIES, SPACES, VOLUNTEERING, DIRECTORS, FIGURE, GOALS, MISSION, ORG, PROGRAMS, TIMELINE, VALUES, VISION, WHY, type Person, type Program } from "@/components/site/org";
+import { ACHIEVEMENTS, COURSES, DEPARTMENTS, INSTITUTIONAL, OPPORTUNITIES, SPACES, VOLUNTEERING, DIRECTORS, FIGURE, GOALS, MISSION, ORG, PROGRAMS, TIMELINE, VALUES, VISION, WHY, type Person, type Program, type Unit } from "@/components/site/org";
 import { Closing, Facts, Page, PageHeader, Photo, Section, SectionHead, SubNav, cx } from "@/components/site/ui";
 import s from "@/components/site/site.module.css";
 import g from "@/components/site/org.module.css";
@@ -255,14 +255,23 @@ function Member({ name, title, big }: Person & { big?: boolean }) {
 }
 
 export function BoardView() {
+  const [chair, vice, ...rest] = DIRECTORS;
   return (
     <Page>
       <PageHeader tone="navy" title="مجلس الإدارة" lead={`أعضاء مجلس إدارة ${ORG.name}.`} />
       <SubNav />
       <Section label="directors">
-        <SectionHead id="directors" title="أعضاء المجلس" href="/structure" link="الهيكل التنظيمي واللجان" />
-        <ul className={s.roles}>{DIRECTORS.slice(0, 2).map(m => <Member key={m.name} {...m} big />)}</ul>
-        <ul className={g.members}>{DIRECTORS.slice(2).map(m => <Member key={m.name} {...m} />)}</ul>
+        <SectionHead id="directors" title="تشكيل المجلس" href="/structure" link="الهيكل التنظيمي واللجان" />
+        <div className={g.tree}>
+          <div className={g.node} data-lead><ul className={g.people}><Member {...chair} /></ul></div>
+          <span className={g.stem} aria-hidden="true" />
+          <div className={g.node}><ul className={g.people}><Member {...vice} /></ul></div>
+          <span className={g.stem} aria-hidden="true" />
+          <section className={cx(g.node, g.nodeWide)} aria-labelledby="board-members">
+            <h3 id="board-members" className={g.nodeTitle}>أعضاء المجلس <span>{arNum(rest.length)} أعضاء</span></h3>
+            <ul className={g.grid}>{rest.map(m => <Member key={m.name} {...m} />)}</ul>
+          </section>
+        </div>
       </Section>
       <Closing title="انضم إلى الفريق" lead="الباب مفتوح لمن يريد أن يشارك بوقته وخبرته في تنمية القدرات البشرية."
         action={<Link href="/volunteer" className={s.btn}>تطوع معنا</Link>}
@@ -271,23 +280,62 @@ export function BoardView() {
   );
 }
 
+const size = (n: number) => n === 1 ? "عضو واحد" : n === 2 ? "عضوان" : `${arNum(n)} ${n <= 10 ? "أعضاء" : "عضوًا"}`;
+
+/** عقدة كيان: الاسم ونوعه وحجمه، والوصف، ثم القائد والنائب إن أُسندا. */
+function UnitNode({ unit, tone }: { unit: Unit; tone?: "deep" }) {
+  return (
+    <section className={g.node} data-tone={tone} aria-label={unit.name}>
+      <h3 className={g.nodeTitle}>{unit.name} <span>{unit.kind}{unit.size > 0 && <> · {size(unit.size)}</>}</span></h3>
+      <p className={g.unitDesc}>{unit.desc}</p>
+      {unit.people.length
+        ? <ul className={g.people}>{unit.people.map(p => <Member key={p.name} {...p} />)}</ul>
+        : <p className={s.pending}>{unit.size ? "لم تُسند القيادة بعد" : "تُضاف القيادة والأعضاء لاحقًا"}</p>}
+    </section>
+  );
+}
+
+/** فروع الهيكل تحت الإدارة التنفيذية بحسب نوع الكيان، دون افتراض تبعية لم ترد. */
+const BRANCHES: { title: string; kinds: Unit["kind"][] }[] = [
+  { title: "الإدارات والأقسام", kinds: ["إدارة", "قسم"] },
+  { title: "الوحدات", kinds: ["وحدة"] },
+  { title: "اللجان", kinds: ["لجنة"] },
+];
+const ATTACHED = ["أمانة الإدارة التنفيذية", "نخبة القادة"];
+
 export function StructureView() {
+  const [exec, ...units] = DEPARTMENTS;
+  const attached = units.filter(u => ATTACHED.includes(u.name));
+  const rest = units.filter(u => !ATTACHED.includes(u.name));
   return (
     <Page>
       <PageHeader title="الهيكل التنظيمي واللجان" lead="الإدارات والأقسام والوحدات واللجان، وقياداتها بحسب الهيكل المعتمد." />
       <SubNav />
       <Section label="tree">
         <h2 id="tree" className={s.srOnly}>الهيكل التنظيمي</h2>
-        <ul className={g.top}>{DIRECTORS.slice(0, 2).map(m => <Member key={m.name} {...m} />)}</ul>
-        <div className={s.depts}>
-          {DEPARTMENTS.map(d => (
-            <section key={d.name} className={s.dept}>
-              <h3>{d.name}</h3>
-              <p className={g.unitMeta}>{d.kind}{d.size > 0 && <> · {d.size === 1 ? "عضو واحد" : d.size === 2 ? "عضوان" : `${arNum(d.size)} ${d.size <= 10 ? "أعضاء" : "عضوًا"}`}</>}</p>
-              <p className={g.unitDesc}>{d.desc}</p>
-              {d.people.length ? <ul>{d.people.map(p => <Member key={p.name} {...p} />)}</ul> : <p className={s.pending}>{d.size ? "لم تُسند القيادة بعد" : "تُضاف القيادة والأعضاء لاحقًا"}</p>}
-            </section>
-          ))}
+        <div className={g.tree}>
+          <Link href="/board" className={cx(g.node, g.nodeLink)} data-tone="deep">
+            <span className={g.nodeTitle}>مجلس الإدارة <span>{arNum(DIRECTORS.length)} أعضاء</span></span>
+            <span className={g.unitDesc}>{DIRECTORS[0].name.replace(/^(أ|د|م)\.\s*/, "")}، {DIRECTORS[0].title}</span>
+            <Dash />
+          </Link>
+          <span className={g.stem} aria-hidden="true" />
+          <div className={g.execRow}>
+            <UnitNode unit={exec} />
+            {attached.length > 0 && <div className={g.attached}>{attached.map(u => <UnitNode key={u.name} unit={u} />)}</div>}
+          </div>
+          <span className={g.stem} aria-hidden="true" />
+          <div className={g.branches}>
+            {BRANCHES.map(b => {
+              const list = rest.filter(u => b.kinds.includes(u.kind));
+              return list.length > 0 && (
+                <div key={b.title} className={g.branch}>
+                  <h3 className={g.branchHead}>{b.title} <span>{arNum(list.length)}</span></h3>
+                  <ul className={g.spine}>{list.map(u => <li key={u.name}><UnitNode unit={u} /></li>)}</ul>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </Section>
       <Closing title="انضم إلى الفريق" lead="شارك بوقتك وخبرتك في برامجنا."
