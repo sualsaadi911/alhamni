@@ -3,9 +3,9 @@ import Link from "next/link";
 import { Flag, Sparkles, Target, Users } from "lucide-react";
 import { IdentityCard } from "@/components/Official";
 import { Dash } from "@/components/site/Bloom";
-import { realImg } from "@/components/site/content";
+import { arNum, realImg } from "@/components/site/content";
 import { useSite } from "@/components/site/data";
-import { ACHIEVEMENTS, COURSES, DEPARTMENTS, INSTITUTIONAL, SPACES, DIRECTORS, FIGURE, GOALS, MISSION, ORG, PROGRAMS, TIMELINE, VALUES, VISION, WHY, type Person, type Program } from "@/components/site/org";
+import { ACHIEVEMENTS, COURSES, DEPARTMENTS, INSTITUTIONAL, OPPORTUNITIES, SPACES, VOLUNTEERING, DIRECTORS, FIGURE, GOALS, MISSION, ORG, PROGRAMS, TIMELINE, VALUES, VISION, WHY, type Person, type Program } from "@/components/site/org";
 import { Closing, Facts, Page, PageHeader, Photo, Section, SectionHead, SubNav, cx } from "@/components/site/ui";
 import s from "@/components/site/site.module.css";
 import g from "@/components/site/org.module.css";
@@ -217,6 +217,20 @@ export function AchievementsView() {
         <SectionHead id="institutional" title="الإنجازات المؤسسية" lead={`أكثر من ${ORG.beneficiaries.toLocaleString("ar-SA")} مستفيدًا من برامج الجمعية.`} />
         <ul className={g.achievements}>{INSTITUTIONAL.map(a => <li key={a}>{a}</li>)}</ul>
       </Section>
+      <Section label="volunteering">
+        <SectionHead id="volunteering" title="العمل التطوعي"
+          lead={`${arNum(VOLUNTEERING.hours)} ساعة تطوعية معتمدة في المنصة الوطنية للعمل التطوعي حتى ${VOLUNTEERING.asOf}، بعائد اقتصادي تقديري ${arNum(VOLUNTEERING.value)} ر.س (قيمة غير نقدية).`} />
+        <ul className={g.opps}>
+          {OPPORTUNITIES.map(o => (
+            <li key={o.name}>
+              <p className={s.small}>{o.kind} · {o.period} · <span data-s={o.status}>{o.status}</span></p>
+              <h3>{o.name}</h3>
+              <p className={s.body}>{o.desc}</p>
+              <dl><div><dt>متطوعًا</dt><dd>{arNum(o.volunteers)}</dd></div><div><dt>ساعة</dt><dd>{arNum(o.hours)}</dd></div></dl>
+            </li>
+          ))}
+        </ul>
+      </Section>
       <Closing title="إثبات الأثر" lead="محتوى موثق من فعاليات الجمعية وإصداراتها ومستفيديها."
         action={<Link href="/impact" className={s.btn}>اطّلع على الموثّق</Link>}
         ways={[{ href: "/programs", title: "برامجنا", desc: "منظومة برامج ألهمني" }, { href: "/reports", title: "التقارير السنوية", desc: "تقارير الأداء بالأعوام" }]} />
@@ -226,8 +240,11 @@ export function AchievementsView() {
 
 /* ── مجلس الإدارة والهيكل ── */
 /** صورة العضو ونبذته من لوحة التحكم إن وُجدتا، والاسم والمنصب من النص الرسمي. */
+/** «أ. رهف هزازي» و«رهف هزازي» شخص واحد: يُطابق الاسم دون اللقب. */
+const bare = (n: string) => n.trim().replace(/^(أ|د|م)\.\s*/, "");
+
 function Member({ name, title, big }: Person & { big?: boolean }) {
-  const known = useSite().board.find(m => m.name.trim() === name && m.status === "نشط");
+  const known = useSite().board.find(m => bare(m.name) === bare(name) && m.status === "نشط");
   const src = realImg(known?.img);
   return (
     <li className={big ? s.leader : s.person}>
@@ -255,12 +272,9 @@ export function BoardView() {
 }
 
 export function StructureView() {
-  const listed = new Set([...DIRECTORS, ...DEPARTMENTS.flatMap(d => d.people)].map(p => p.name));
-  // من تضيفه لوحة التحكم ولم يرد في القائمة الرسمية يبقى ظاهرًا بصفته المسجلة
-  const others = useSite().board.filter(m => m.status === "نشط" && !listed.has(m.name.trim()));
   return (
     <Page>
-      <PageHeader title="الهيكل التنظيمي واللجان" lead="الأقسام واللجان، والأسماء بحسب مسؤولياتها." />
+      <PageHeader title="الهيكل التنظيمي واللجان" lead="الإدارات والأقسام والوحدات واللجان، وقياداتها بحسب الهيكل المعتمد." />
       <SubNav />
       <Section label="tree">
         <h2 id="tree" className={s.srOnly}>الهيكل التنظيمي</h2>
@@ -269,17 +283,13 @@ export function StructureView() {
           {DEPARTMENTS.map(d => (
             <section key={d.name} className={s.dept}>
               <h3>{d.name}</h3>
-              {d.people.length ? <ul>{d.people.map(p => <Member key={p.name} {...p} />)}</ul> : <p className={s.pending}>لم تُدرج أسماء بعد</p>}
+              <p className={g.unitMeta}>{d.kind}{d.size > 0 && <> · {d.size === 1 ? "عضو واحد" : d.size === 2 ? "عضوان" : `${arNum(d.size)} ${d.size <= 10 ? "أعضاء" : "عضوًا"}`}</>}</p>
+              <p className={g.unitDesc}>{d.desc}</p>
+              {d.people.length ? <ul>{d.people.map(p => <Member key={p.name} {...p} />)}</ul> : <p className={s.pending}>{d.size ? "لم تُسند القيادة بعد" : "تُضاف القيادة والأعضاء لاحقًا"}</p>}
             </section>
           ))}
         </div>
       </Section>
-      {others.length > 0 && (
-        <Section tone="mist" label="others">
-          <SectionHead id="others" title="أعضاء الفريق" />
-          <ul className={g.members}>{others.map(m => <Member key={m.id} name={m.name.trim()} title={m.title} />)}</ul>
-        </Section>
-      )}
       <Closing title="انضم إلى الفريق" lead="شارك بوقتك وخبرتك في برامجنا."
         action={<Link href="/volunteer" className={s.btn}>تطوع معنا</Link>}
         ways={[{ href: "/board", title: "مجلس الإدارة", desc: "أعضاء المجلس ومناصبهم" }, { href: "/contact", title: "تواصل معنا", desc: "نسعد بأسئلتك ومقترحاتك" }]} />

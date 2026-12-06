@@ -4,14 +4,15 @@ import { Check, Copy, Download, ExternalLink } from "lucide-react";
 import { FAQS, published } from "@/lib/official";
 import { useSite } from "@/components/site/data";
 import { Accordion, Facts } from "@/components/site/ui";
-import { ORG } from "@/components/site/org";
+import { ORG, VOLUNTEERING } from "@/components/site/org";
 import { arNum } from "@/components/site/content";
 import s from "@/components/site/site.module.css";
 
 /** الترخيص الرسمي قيمة أساسية، وما تعتمده لوحة التحكم يتقدم عليها. */
 export const useOfficial = () => {
   const o = published(useSite().settings.official);
-  return { ...o, license: o.license ?? ORG.license, stats: { ...o.stats, beneficiaries: o.stats.beneficiaries ?? ORG.beneficiaries } };
+  return { ...o, license: o.license ?? ORG.license, stats: { ...o.stats, beneficiaries: o.stats.beneficiaries ?? ORG.beneficiaries },
+    nvgHours: o.nvgHours ?? VOLUNTEERING.hours, nvgAsOf: o.nvgHours ? o.nvgAsOf : VOLUNTEERING.asOf };
 };
 
 export const Pending = ({ text = "يُنشر بعد اعتماده" }: { text?: string }) => <span className={s.pending}>{text}</span>;
