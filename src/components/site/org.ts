@@ -89,8 +89,20 @@ export const PROGRAMS: Program[] = [
   },
 ];
 
-/** مساحات ألهمني: البرنامج الرابع، بلا صفحة مستقلة حتى تصل محاوره. */
-export const SPACES = { name: "مساحات ألهمني", desc: "لقاءات حوارية ومعرفية عبر منصة X.", href: "https://x.com/Alhimni_org" } as const;
+/** مساحات ألهمني: البرنامج الرابع، وصفحته /programs/spaces. حساب X لا يُربط حتى تؤكده الجمعية. */
+export const SPACES = { name: "مساحات ألهمني", desc: "لقاءات حوارية ومعرفية عبر منصة X.", href: "/programs/spaces" } as const;
+
+/** المساحات الحوارية كما في إعلاناتها الرسمية: الصور في public/images/spaces، الأحدث أولًا. */
+export interface SpaceSession { slug: string; title: string; speaker: string; date?: string; time?: string; certificate?: boolean }
+export const SPACE_SESSIONS: SpaceSession[] = [
+  { slug: "body-mind", title: "جسد يفهم وعقل يعي", speaker: "أ. منى العتيبي", date: "١ ديسمبر ٢٠٢٦", time: "٨:٠٠ – ٩:٠٠ مساءً", certificate: true },
+  { slug: "life-catalog", title: "كتالوج الحياة", speaker: "د. محمد عبدالله الحسن", date: "٢٥ نوفمبر ٢٠٢٦", time: "٧:٣٠ – ٨:٣٠ مساءً", certificate: true },
+  { slug: "time-management", title: "إدارة الوقت", speaker: "أ. إبراهيم غلاييني", date: "٢٤ نوفمبر ٢٠٢٦", time: "٨:٠٠ – ٩:٠٠ مساءً", certificate: true },
+  { slug: "quality", title: "الجودة تعزيز الأداء وصناعة الأثر", speaker: "أ. عبدالله الطيب", date: "١٨ نوفمبر ٢٠٢٦", time: "٨:٠٠ – ٩:٠٠ مساءً", certificate: true },
+  { slug: "leadership", title: "القيادة والتأثير", speaker: "أ. خالد الأسمري", date: "١٧ نوفمبر ٢٠٢٦", time: "٨:٠٠ – ٩:٠٠ مساءً", certificate: true },
+  { slug: "field-to-human", title: "من الميدان إلى الإنسان", speaker: "د. أحمد صلاح", date: "٣ نوفمبر ٢٠٢٦", time: "٨:٠٠ – ٩:٠٠ مساءً" },
+  { slug: "inspiring-panel", title: "المنضدة الإلهامية", speaker: "أ. عبدالعزيز بونيان، أ. ريان المالكي، أ. رهف هزازي، أ. ولاء الراجحي" },
+];
 
 /** الدورات والمبادرات المساندة كما أرسلتها الجمعية: داخلية لفريقها، وخارجية للجمهور. */
 export const COURSES: { name: string; scope: "داخلية" | "خارجية" }[] = [
@@ -101,6 +113,7 @@ export const COURSES: { name: string; scope: "داخلية" | "خارجية" }[]
   { name: "بودكاست ألهمني", scope: "خارجية" },
   { name: "دورة التسويق", scope: "داخلية" },
   { name: "دورة تقنية المعلومات (IT)", scope: "داخلية" },
+  { name: "مساحات X", scope: "خارجية" },
   { name: "دورة الموارد البشرية", scope: "داخلية" },
   { name: "دورة التصاميم", scope: "داخلية" },
   { name: "براءة اختراع", scope: "خارجية" },

@@ -2,10 +2,10 @@
 import Link from "next/link";
 import { Flag, Sparkles, Target, Users } from "lucide-react";
 import { IdentityCard } from "@/components/Official";
-import { Dash } from "@/components/site/Bloom";
+import { Dash, PETAL_SHAPE } from "@/components/site/Bloom";
 import { arNum, realImg } from "@/components/site/content";
 import { useSite } from "@/components/site/data";
-import { ACHIEVEMENTS, COURSES, DEPARTMENTS, INSTITUTIONAL, OPPORTUNITIES, SPACES, VOLUNTEERING, DIRECTORS, FIGURE, GOALS, MISSION, ORG, PROGRAMS, TIMELINE, VALUES, VISION, WHY, type Person, type Program, type Unit } from "@/components/site/org";
+import { ACHIEVEMENTS, COURSES, DEPARTMENTS, INSTITUTIONAL, OPPORTUNITIES, SPACES, SPACE_SESSIONS, VOLUNTEERING, DIRECTORS, FIGURE, GOALS, MISSION, ORG, PROGRAMS, TIMELINE, VALUES, VISION, WHY, type Person, type Program, type Unit } from "@/components/site/org";
 import { Closing, Facts, Page, PageHeader, Photo, Section, SectionHead, SubNav, cx } from "@/components/site/ui";
 import s from "@/components/site/site.module.css";
 import g from "@/components/site/org.module.css";
@@ -47,19 +47,37 @@ export function Programs() {
 /** أيقونة لكل سبب بترتيب WHY: الرحلة، البيئة المحفزة، المجتمع، الرؤية الوطنية. */
 const WHY_ICONS = [Sparkles, Target, Users, Flag];
 
+/** غلاف أبيض بزخرفة من بتلة الشعار: وردة في زاوية تتبدل من بطاقة لأخرى، وإطار مزدوج رفيع. */
+function CourseArt({ i }: { i: number }) {
+  const [x, y] = [[300, 0], [0, 200], [300, 200], [0, 0]][i % 4];
+  const rose = (k: number) => <path key={k} d={PETAL_SHAPE} transform={`rotate(${k * 72})`} />;
+  return (
+    <svg className={g.courseArt} viewBox="0 0 300 200" aria-hidden="true" focusable="false">
+      <rect x="9" y="9" width="282" height="182" rx="3" />
+      <g className={g.courseRose} transform={`translate(${x} ${y}) scale(0.78) rotate(${i * 23})`}>{[0, 1, 2, 3, 4].map(rose)}</g>
+      <g className={g.courseRose} transform={`translate(${300 - x} ${200 - y}) scale(0.34) rotate(${i * 41})`}>{[0, 1, 2, 3, 4].map(rose)}</g>
+      <g className={g.courseFlourish} transform="translate(150 152)">
+        <line x1="-46" x2="-14" /><line x1="14" x2="46" />
+        <path d={PETAL_SHAPE} transform="scale(0.075) rotate(90) translate(0 75)" />
+        <path d={PETAL_SHAPE} transform="scale(0.075) rotate(-90) translate(0 75)" />
+        <circle r="2.6" />
+      </g>
+    </svg>
+  );
+}
+
 /** مساحات ألهمني والدورات المساندة، مقسومة داخلية وخارجية. */
 function MoreActivities() {
   return (
     <>
-      <a className={g.spaces} href={SPACES.href} target="_blank" rel="noopener noreferrer">
+      <Link className={g.spaces} href={SPACES.href}>
         <span><strong>{SPACES.name}</strong><span>{SPACES.desc}</span></span><Dash />
-        <span className={s.srOnly}>(يفتح في نافذة جديدة)</span>
-      </a>
+      </Link>
       <div className={g.courses}>
         {(["خارجية", "داخلية"] as const).map(scope => (
           <section key={scope} aria-labelledby={`courses-${scope}`}>
             <h3 id={`courses-${scope}`}>{scope === "خارجية" ? "برامج ومبادرات للجمهور" : "دورات داخلية لفريق الجمعية"}</h3>
-            <ul>{COURSES.filter(c => c.scope === scope).map(c => <li key={c.name}>{c.name}</li>)}</ul>
+            <ul>{COURSES.filter(c => c.scope === scope).map((c, i) => <li key={c.name}><CourseArt i={i} /><span>{c.name}</span></li>)}</ul>
           </section>
         ))}
       </div>
@@ -341,6 +359,45 @@ export function StructureView() {
       <Closing title="انضم إلى الفريق" lead="شارك بوقتك وخبرتك في برامجنا."
         action={<Link href="/volunteer" className={s.btn}>تطوع معنا</Link>}
         ways={[{ href: "/board", title: "مجلس الإدارة", desc: "أعضاء المجلس ومناصبهم" }, { href: "/contact", title: "تواصل معنا", desc: "نسعد بأسئلتك ومقترحاتك" }]} />
+    </Page>
+  );
+}
+
+export function SpacesView() {
+  return (
+    <Page>
+      <PageHeader title={SPACES.name} tone="navy" lead={SPACES.desc} crumbs={[{ href: "/programs", label: "كل البرامج" }]}>
+        <Link href="/announcements" className={s.btnLight}>مواعيد المساحات القادمة</Link>
+      </PageHeader>
+      <SubNav />
+      <Section label="gallery">
+        <SectionHead id="gallery" title="من مساحاتنا" lead="المساحات الحوارية التي أقامتها الجمعية على منصة X." />
+        <ul className={g.gallery}>
+          {SPACE_SESSIONS.map(m => {
+            const src = `/images/spaces/${m.slug}.webp`;
+            return (
+              <li key={m.slug}>
+                <a href={src} target="_blank" rel="noopener noreferrer" className={g.poster}>
+                  <img src={src} alt={`إعلان مساحة «${m.title}» مع ${m.speaker}`} width={1100} height={1366} loading="lazy" decoding="async" />
+                  <span className={s.srOnly}>(عرض الإعلان كاملًا في نافذة جديدة)</span>
+                </a>
+                <h3>{m.title}</h3>
+                <p className={g.speaker}>{m.speaker}</p>
+                {(m.date || m.certificate) && (
+                  <p className={g.when}>
+                    {m.date && <span>{m.date}</span>}
+                    {m.time && <span>{m.time}</span>}
+                    {m.certificate && <span className={g.cert}>شهادة حضور</span>}
+                  </p>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </Section>
+      <Closing title="برامج أخرى" lead="مساحات ألهمني جزء من منظومة برامج الجمعية."
+        action={<Link href="/programs" className={s.btn}>كل البرامج</Link>}
+        ways={PROGRAMS.map(x => ({ href: x.href, title: x.title, desc: x.desc }))} />
     </Page>
   );
 }

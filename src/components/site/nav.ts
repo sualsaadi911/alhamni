@@ -1,4 +1,4 @@
-import { PROGRAMS } from "./org";
+import { PROGRAMS, SPACES } from "./org";
 
 /** خريطة الموقع العام: مصدر واحد للقائمة والتذييل وروابط القسم وخريطة محركات البحث. */
 export interface NavLink { href: string; label: string; desc?: string }
@@ -19,6 +19,7 @@ const PROGRAM_GROUP: NavGroup = {
   links: [
     { href: "/programs", label: "كل البرامج", desc: "منظومة برامج ألهمني" },
     ...PROGRAMS.map(p => ({ href: p.href, label: p.title })),
+    { href: SPACES.href, label: SPACES.name },
   ],
 };
 
