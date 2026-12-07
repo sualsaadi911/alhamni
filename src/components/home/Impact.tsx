@@ -100,7 +100,7 @@ export function Journey() {
       <div className={h.journeyMark}><Mark light /></div>
       <div className={h.journeyText}>
         <h2 id="home-journey" className={s.h2}>رحلة ألهمني</h2>
-        <p className={s.lead}>من رحلة تطوعية عام ٢٠٢٠ إلى جمعية مرخصة عام ٢٠٢٥.</p>
+        <p className={s.lead}>من رحلة تطوعية عام 2020 إلى جمعية مرخصة عام 2025.</p>
         <div id="year-panel" role="tabpanel" aria-labelledby={`year-${at}`} tabIndex={0} className={h.station}>
           <div key={at}>
             <p className={h.stationYear} aria-hidden="true">{t.year}</p>

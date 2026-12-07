@@ -18,11 +18,11 @@ export const realImg = (src?: string) => {
   return STOCK.includes(img) ? undefined : img;
 };
 
-const arabic = new Intl.NumberFormat("ar-SA-u-nu-arab");
+const arabic = new Intl.NumberFormat("en-US");
 export const arNum = (n: number) => arabic.format(n);
 
 /** السنوات بلا فاصلة آلاف. */
-export const arYear = (n: number) => new Intl.NumberFormat("ar-SA-u-nu-arab", { useGrouping: false }).format(n);
+export const arYear = (n: number) => String(n);
 
 export const SOCIAL = [
   { href: "https://instagram.com/alhumani_", label: "إنستغرام", handle: "@alhumani_" },

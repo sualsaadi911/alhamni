@@ -30,14 +30,14 @@ export default function Contact() {
             {SOCIAL.map(x => <li key={x.href}><a href={x.href} target="_blank" rel="noopener noreferrer"><span>{x.label}</span><strong dir="ltr">{x.handle}</strong></a></li>)}
             <li><div><span>حساب التواصل</span><strong dir="ltr">{ORG.handle}</strong></div></li>
             <li><Link href="/services"><span>خدمة إضافية</span><strong>{ORG.designService}</strong></Link></li>
-            <li><div><span>أوقات العمل</span><strong>الأحد – الخميس، ٨ص – ٤م</strong></div></li>
+            <li><div><span>أوقات العمل</span><strong>الأحد – الخميس، 8ص – 4م</strong></div></li>
             <li><div><span>العنوان الوطني والمدينة</span><strong>{[o.city, o.nationalAddress].filter(Boolean).join("، ") || "يُنشر بعد اعتماده"}</strong></div></li>
           </ul>
         </section>
         <div className={s.formPanel}>
           {form.status === "done" ? (
             <Done title="أُرسلت رسالتك">
-              <p>سيتواصل معك فريقنا خلال ٢٤ ساعة عمل.</p>
+              <p>سيتواصل معك فريقنا خلال 24 ساعة عمل.</p>
               <button type="button" className={s.btnLine} onClick={form.reset}>رسالة أخرى</button>
             </Done>
           ) : (

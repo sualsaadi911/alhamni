@@ -54,7 +54,7 @@ const EXT = ["pdf", "docx", "xlsx", "png", "jpg", "jpeg", "webp"];
 export async function uploadDocument(kind: "finance" | "legal", file: File): Promise<string | null> {
   const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
   if (!EXT.includes(ext)) { notifyError("نوع الملف غير مدعوم"); return null; }
-  if (file.size > 20 * 1024 * 1024) { notifyError("الحد الأقصى للملف ٢٠ ميجابايت"); return null; }
+  if (file.size > 20 * 1024 * 1024) { notifyError("الحد الأقصى للملف 20 ميجابايت"); return null; }
   const path = `${kind}/${crypto.randomUUID()}.${ext}`;
   const { error } = await supabase.storage.from("documents").upload(path, file);
   if (error) { notifyError("تعذّر رفع الملف"); return null; }

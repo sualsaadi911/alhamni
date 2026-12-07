@@ -15,10 +15,10 @@ const STEPS = [
   { title: "نتواصل معك", desc: "لإتمام التبرع عبر وسيلة معتمدة." },
 ];
 
-const toNumber = (v: string) => Number(toLatinDigits(v).replace(/[,٬\s]/g, ""));
+const toNumber = (v: string) => Number(toLatinDigits(v).replace(/[,,\s]/g, ""));
 const amountRule = (v: string) => {
   const n = toNumber(v);
-  return Number.isFinite(n) && n >= 1 && n <= 1_000_000 ? undefined : "اكتب مبلغًا من ١ إلى ١٬٠٠٠٬٠٠٠ ريال";
+  return Number.isFinite(n) && n >= 1 && n <= 1_000_000 ? undefined : "اكتب مبلغًا من 1 إلى 1,000,000 ريال";
 };
 
 export default function Donate() {
@@ -68,7 +68,7 @@ export default function Donate() {
                   <strong>مبلغ آخر</strong>
                 </label>
               </fieldset>
-              {preset === null && <Field name="custom" label="المبلغ بالريال" inputMode="decimal" placeholder="مثال: ٣٠٠" error={form.errors.custom} />}
+              {preset === null && <Field name="custom" label="المبلغ بالريال" inputMode="decimal" placeholder="مثال: 300" error={form.errors.custom} />}
               <Field name="name" label="الاسم الكامل" error={form.errors.name} />
               <div className={s.row}>
                 <Field name="phone" type="tel" label="رقم الجوال" placeholder="05XXXXXXXX" error={form.errors.phone} />

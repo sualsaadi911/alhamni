@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Dash } from "@/components/site/Bloom";
 import { realImg } from "@/components/site/content";
 import { useSite } from "@/components/site/data";
-import { Cover, Photo, SectionHead, cx, useSeen } from "@/components/site/ui";
+import { Photo, SectionHead, cx, useSeen } from "@/components/site/ui";
 import { useServices } from "@/lib/services-context";
 import s from "@/components/site/site.module.css";
 import h from "./home.module.css";
@@ -21,10 +21,7 @@ export function Projects() {
     <section className={cx(s.section, h.stageSec)} aria-labelledby="home-projects">
       <div className={s.wrap}>
         <SectionHead id="home-projects" title="مشاريع تصنع الفارق" lead="مبادراتنا الاستراتيجية" href="/projects" link="عرض كل المشاريع" />
-        <div ref={ref} className={h.stage}>
-          <div className={h.scene} aria-hidden="true">
-            {active.map((p, i) => <div key={p.id} data-on={i === at || undefined}><Cover src={realImg(p.img)} tone={i} text={p.category + p.id} className={h.sceneCover} /></div>)}
-          </div>
+        <div ref={ref} className={cx(h.stage, h.stageSolo)}>
           <ul className={h.names}>
             {active.map((p, i) => (
               <li key={p.id} data-on={i === at || undefined} onPointerEnter={e => { if (e.pointerType === "mouse") setPick(i); }}>

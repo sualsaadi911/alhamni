@@ -12,7 +12,7 @@ type Rule = (v: string) => string | undefined;
 type Values = Record<string, string>;
 
 /** القواعد نفسها في lib/validation، موزعة على الحقول لتظهر كل رسالة تحت حقلها. */
-const name: Rule = v => validName(v) ? undefined : "اكتب الاسم بحروف فقط، ٣ أحرف على الأقل";
+const name: Rule = v => validName(v) ? undefined : "اكتب الاسم بحروف فقط، 3 أحرف على الأقل";
 const email: Rule = v => validEmail(v) ? undefined : "اكتب بريدًا صحيحًا، مثل name@example.com";
 const phone: Rule = v => validPhone(cleanPhone(v)) ? undefined : "اكتب رقم جوال صحيحًا، مثل 05XXXXXXXX";
 const optional = (rule: Rule): Rule => v => v ? rule(v) : undefined;

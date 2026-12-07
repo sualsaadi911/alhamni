@@ -8,7 +8,7 @@ const ABOUT: NavGroup = {
   id: "about", label: "من نحن",
   links: [
     { href: "/about", label: "عن الجمعية", desc: "الرؤية والرسالة والقيم والأهداف" },
-    { href: "/journey", label: "رحلتنا", desc: "من ٢٠٢٠ إلى ٢٠٢٥" },
+    { href: "/journey", label: "رحلتنا", desc: "من 2020 إلى 2025" },
     { href: "/board", label: "مجلس الإدارة", desc: "أعضاء المجلس ومناصبهم" },
     { href: "/structure", label: "الهيكل التنظيمي", desc: "الأقسام واللجان الداخلية" },
   ],

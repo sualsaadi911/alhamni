@@ -28,7 +28,7 @@ export default function About() {
         <ul className={h.values} aria-label="قيمنا">
           {VALUES.map((v, i) => (
             <li key={v.title}>
-              <span aria-hidden="true">{(i + 1).toLocaleString("ar-SA")}</span>
+              <span aria-hidden="true">{(i + 1).toLocaleString("en-US")}</span>
               <strong>{v.title}</strong>
               <p>{v.desc}</p>
             </li>

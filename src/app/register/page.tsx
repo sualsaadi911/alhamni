@@ -31,11 +31,11 @@ export default function RegisterPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    if (password.length < 8) { setError("كلمة المرور يجب أن تكون ٨ أحرف على الأقل"); return; }
+    if (password.length < 8) { setError("كلمة المرور يجب أن تكون 8 أحرف على الأقل"); return; }
     if (password !== confirm) { setError("كلمتا المرور غير متطابقتين"); return; }
     try {
       guard.check();
-      if (!validName(name.trim())) throw new FormError("اكتب الاسم بحروف فقط (٣ أحرف على الأقل)");
+      if (!validName(name.trim())) throw new FormError("اكتب الاسم بحروف فقط (3 أحرف على الأقل)");
       if (!validEmail(email.trim())) throw new FormError("البريد الإلكتروني غير صحيح");
       if (!/\p{L}/u.test(password) || !/\d/.test(password)) throw new FormError("كلمة المرور يجب أن تحتوي حرفاً ورقماً");
     } catch (err) { setError(formMessage(err)); return; }
@@ -141,7 +141,7 @@ export default function RegisterPage() {
             <div className="relative">
               <input type={showPass ? "text" : "password"} value={password}
                 onChange={(e) => setPassword(e.target.value)} required
-                placeholder="٦ أحرف على الأقل"
+                placeholder="8 أحرف على الأقل"
                 className="input pr-12 pl-12" />
               <Lock size={17} className="absolute right-4 top-1/2 -translate-y-1/2 opacity-40" style={{ color: "#3B5BA0" }} />
               <button type="button" onClick={() => setShowPass(!showPass)}

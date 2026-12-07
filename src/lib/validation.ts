@@ -15,7 +15,7 @@ export function validateForm(kind: Kind, raw: Record<string, unknown>) {
   const d: Record<string, string | number> = {};
   for (const [k, v] of Object.entries(raw)) d[k] = typeof v === "number" ? v : String(v ?? "").trim();
   const s = (k: string) => String(d[k] ?? "");
-  if (!validName(s("name"))) throw new FormError("اكتب الاسم بحروف فقط (٣ أحرف على الأقل)");
+  if (!validName(s("name"))) throw new FormError("اكتب الاسم بحروف فقط (3 أحرف على الأقل)");
   d.phone = cleanPhone(s("phone"));
   if (kind !== "contact" || d.phone) {
     if (!validPhone(s("phone"))) throw new FormError("رقم الجوال غير صحيح. مثال: 05XXXXXXXX");
@@ -24,8 +24,8 @@ export function validateForm(kind: Kind, raw: Record<string, unknown>) {
     if (!validEmail(s("email"))) throw new FormError("البريد الإلكتروني غير صحيح");
   }
   if (kind === "contact") {
-    if (s("subject").length < 3 || s("subject").length > 150) throw new FormError("الموضوع من ٣ إلى ١٥٠ حرفاً");
-    if (s("message").length < 10 || s("message").length > 3000) throw new FormError("الرسالة من ١٠ إلى ٣٠٠٠ حرف");
+    if (s("subject").length < 3 || s("subject").length > 150) throw new FormError("الموضوع من 3 إلى 150 حرفاً");
+    if (s("message").length < 10 || s("message").length > 3000) throw new FormError("الرسالة من 10 إلى 3000 حرف");
   }
   if (kind === "volunteer") {
     if (!s("program")) throw new FormError("اختر مجال التطوع");
@@ -33,7 +33,7 @@ export function validateForm(kind: Kind, raw: Record<string, unknown>) {
   }
   if (kind === "donation") {
     const a = Number(d.amount);
-    if (!Number.isFinite(a) || a < 1 || a > 1_000_000) throw new FormError("المبلغ من ١ إلى ١٬٠٠٠٬٠٠٠ ريال");
+    if (!Number.isFinite(a) || a < 1 || a > 1_000_000) throw new FormError("المبلغ من 1 إلى 1,000,000 ريال");
     d.amount = a;
   }
   if ((s("message").match(/https?:\/\/|www\./gi) ?? []).length > 2) throw new FormError("الرسالة تحتوي روابط كثيرة");

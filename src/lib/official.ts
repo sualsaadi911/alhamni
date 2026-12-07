@@ -92,10 +92,10 @@ export const DOCUMENTS = [
   { key: "riskPolicy", label: "سياسة إدارة المخاطر" },
   { key: "conflictPolicy", label: "سياسة تضارب المصالح" },
   { key: "privacyPolicy", label: "سياسة الخصوصية وحماية البيانات" },
-  { key: "report2022", label: "التقرير السنوي ٢٠٢٢" },
-  { key: "report2023", label: "التقرير السنوي ٢٠٢٣" },
-  { key: "report2024", label: "التقرير السنوي ٢٠٢٤" },
-  { key: "report2025", label: "التقرير السنوي ٢٠٢٥" },
+  { key: "report2022", label: "التقرير السنوي 2022" },
+  { key: "report2023", label: "التقرير السنوي 2023" },
+  { key: "report2024", label: "التقرير السنوي 2024" },
+  { key: "report2025", label: "التقرير السنوي 2025" },
 ] as const;
 
 export const GROUPS: { id: string; label: string; fields: OfficialField[]; approve?: string }[] = [
@@ -156,7 +156,7 @@ export function validIban(raw?: string) {
 }
 
 const num = (v?: string) => {
-  const s = toLatinDigits(v ?? "").replace(/[,٬\s]/g, "");
+  const s = toLatinDigits(v ?? "").replace(/[,,\s]/g, "");
   return /^\d+(\.\d+)?$/.test(s) && Number(s) > 0 ? Number(s) : undefined;
 };
 

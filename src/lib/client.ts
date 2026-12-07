@@ -38,7 +38,7 @@ export const formMessage = (e: unknown) => (e instanceof FormError ? e.message :
 export async function uploadPublicPdf(file: File): Promise<string | null> {
   const head = new TextDecoder().decode(await file.slice(0, 5).arrayBuffer());
   if (head !== "%PDF-") { notifyError("الملف ليس PDF صالحاً"); return null; }
-  if (file.size > 20 * 1024 * 1024) { notifyError("الحد الأقصى ٢٠ ميجابايت"); return null; }
+  if (file.size > 20 * 1024 * 1024) { notifyError("الحد الأقصى 20 ميجابايت"); return null; }
   const path = `docs/${crypto.randomUUID()}.pdf`;
   const bucket = supabase.storage.from("images");
   const { error } = await bucket.upload(path, file, { contentType: "application/pdf" });

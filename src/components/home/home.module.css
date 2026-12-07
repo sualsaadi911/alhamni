@@ -195,3 +195,6 @@
   .marqueeTrack ul[aria-hidden] { display: none; }
   .spaceCard img { transition: none; }
 }
+
+/* المشاريع بلا مشهد: قائمة الأسماء وحدها بعرض كامل */
+@media (min-width: 900px) { .stage.stageSolo { grid-template-columns: 1fr; } }

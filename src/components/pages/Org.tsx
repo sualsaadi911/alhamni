@@ -161,7 +161,7 @@ export function AboutView() {
       </Section>
       <Why />
       <Section label="journey">
-        <SectionHead id="journey" title="رحلة ألهمني" lead="من رحلة تطوعية عام ٢٠٢٠ إلى جمعية مرخصة عام ٢٠٢٥." href="/journey" link="اقرأ رحلتنا كاملة" />
+        <SectionHead id="journey" title="رحلة ألهمني" lead="من رحلة تطوعية عام 2020 إلى جمعية مرخصة عام 2025." href="/journey" link="اقرأ رحلتنا كاملة" />
         <ol className={g.teaser}>{TIMELINE.map(t => <li key={t.year}><strong>{t.year}</strong><span>{t.title}</span></li>)}</ol>
       </Section>
       <Section tone="mist"><IdentityCard /></Section>
@@ -179,7 +179,7 @@ export function AboutView() {
 export function JourneyView() {
   return (
     <Page>
-      <PageHeader title="رحلتنا" tone="navy" lead="رحلة جمعية ألهمني من ٢٠٢٠ إلى ٢٠٢٥." />
+      <PageHeader title="رحلتنا" tone="navy" lead="رحلة جمعية ألهمني من 2020 إلى 2025." />
       <SubNav />
       <Section label="stations">
         <h2 id="stations" className={s.srOnly}>رحلة ألهمني</h2>
@@ -287,7 +287,7 @@ export function AchievementsView() {
         <ul className={g.achievements}>{ACHIEVEMENTS.map(a => <li key={a}>{a}</li>)}</ul>
       </Section>
       <Section label="institutional" tone="mist">
-        <SectionHead id="institutional" title="الإنجازات المؤسسية" lead={`أكثر من ${ORG.beneficiaries.toLocaleString("ar-SA")} مستفيدًا من برامج الجمعية.`} />
+        <SectionHead id="institutional" title="الإنجازات المؤسسية" lead={`أكثر من ${ORG.beneficiaries.toLocaleString("en-US")} مستفيدًا من برامج الجمعية.`} />
         <ul className={g.achievements}>{INSTITUTIONAL.map(a => <li key={a}>{a}</li>)}</ul>
       </Section>
       <Section label="volunteering">

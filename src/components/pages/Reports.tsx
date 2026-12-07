@@ -5,10 +5,10 @@ import { Page, PageHeader, Section, SectionHead, SubNav, TextLink } from "@/comp
 import s from "@/components/site/site.module.css";
 
 const REPORTS = [
-  { key: "report2025", year: "٢٠٢٥", desc: "يُضاف عند توفره." },
-  { key: "report2024", year: "٢٠٢٤", desc: "ملخص شامل لأنشطة المبادرة وإنجازاتها المالية والبرامجية." },
-  { key: "report2023", year: "٢٠٢٣", desc: "استعراض تفصيلي لمشاريع وبرامج المبادرة." },
-  { key: "report2022", year: "٢٠٢٢", desc: "نتائج ومؤشرات الأداء للعام الثالث من تأسيس المبادرة." },
+  { key: "report2025", year: "2025", desc: "يُضاف عند توفره." },
+  { key: "report2024", year: "2024", desc: "ملخص شامل لأنشطة المبادرة وإنجازاتها المالية والبرامجية." },
+  { key: "report2023", year: "2023", desc: "استعراض تفصيلي لمشاريع وبرامج المبادرة." },
+  { key: "report2022", year: "2022", desc: "نتائج ومؤشرات الأداء للعام الثالث من تأسيس المبادرة." },
 ];
 
 export default function Reports() {
