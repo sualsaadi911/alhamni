@@ -5,7 +5,7 @@ import { Heart } from "lucide-react";
 import { useOfficial } from "@/components/Official";
 import { arNum, realImg } from "@/components/site/content";
 import { useSite } from "@/components/site/data";
-import { Closing, Cover, Empty, Filters, Page, PageHeader, Progress, Section, SectionHead, SubNav, plural } from "@/components/site/ui";
+import { Closing, Cover, Empty, Filters, Page, PageHeader, Section, SectionHead, SubNav, plural } from "@/components/site/ui";
 import s from "@/components/site/site.module.css";
 
 const FUTURE = [
@@ -44,7 +44,6 @@ export default function Projects() {
                   <p className={s.meta}><span>{p.category}</span><span>{p.location}</span><span>{p.year}</span><span>{p.beneficiaries}</span></p>
                   <h3 className={s.cardTitle}><Link href={`/projects/${p.id}`}>{p.title}</Link></h3>
                   <p className={s.body}>{p.desc}</p>
-                  <Progress value={p.progress} />
                   <div className={s.projectActs}>
                     <Link href={`/projects/${p.id}`} className={s.btn}>تفاصيل المشروع</Link>
                     <Link href="/donate" className={s.btnLine}><Heart size={17} aria-hidden="true" /> دعم المشروع</Link>

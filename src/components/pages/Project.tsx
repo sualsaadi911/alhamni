@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Heart } from "lucide-react";
 import { realImg } from "@/components/site/content";
 import { useSite } from "@/components/site/data";
-import { Cover, Empty, Facts, Loading, Page, PageHeader, Photo, Progress, Section, SectionHead, ShareButton } from "@/components/site/ui";
+import { Cover, Empty, Facts, Loading, Page, PageHeader, Photo, Section, SectionHead, ShareButton } from "@/components/site/ui";
 import s from "@/components/site/site.module.css";
 
 const STATUS = { active: "جارٍ", completed: "مكتمل", upcoming: "قادم" };
@@ -61,7 +61,6 @@ export default function Project({ id }: { id: string }) {
                 !!p.endDate && { label: "تاريخ الانتهاء", value: p.endDate },
                 !!p.budget && { label: "الميزانية", value: p.budget },
               ]} />
-              <Progress value={p.progress} />
               <p className={s.small}>سجّل رغبتك في دعم المشروع عبر صفحة التبرع، ولا يُخصم أي مبلغ من هذه الصفحة.</p>
               <Link href="/donate" className={s.btn}><Heart size={18} fill="currentColor" aria-hidden="true" /> دعم المشروع</Link>
             </div>

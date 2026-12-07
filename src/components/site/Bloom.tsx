@@ -1,7 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { Emblem } from "./Emblem";
 import s from "./site.module.css";
 
 /** بتلة الشعار مملوءة: وحدة القص في الموقع كله. */
@@ -45,4 +44,8 @@ export function Light({ text }: { text: string }) {
   );
 }
 
-export const Mark = ({ lit = 5 }: { lit?: number }) => <Emblem lit={lit} fill={[0, 1, 2, 3, 4].slice(0, lit)} />;
+/** زهرة الشعار الرسمي كما هي من ملف الهوية، لا رسمًا بديلًا. light للخلفيات الداكنة. */
+export const Mark = ({ light }: { light?: boolean; lit?: number }) => (
+  // eslint-disable-next-line @next/next/no-img-element
+  <img className={s.mark} src={`/images/site/emblem-${light ? "light" : "blue"}.png`} alt="" width={258} height={245} decoding="async" />
+);

@@ -22,7 +22,7 @@ export default function About() {
         <p className={h.aboutMore}><TextLink href="/about">اقرأ قصتنا كاملة</TextLink></p>
       </div>
       <div className={h.aboutCard}>
-        <Mark />
+        <Mark light />
         <p className={h.cardLabel}>رسالتنا</p>
         <p className={h.mission}>{MISSION}</p>
         <ul className={h.values} aria-label="قيمنا">

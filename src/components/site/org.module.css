@@ -35,7 +35,7 @@
 .stations h3 { font-size: clamp(1.375rem, 1.2rem + 0.7vw, 1.875rem); font-weight: 600; line-height: 1.6; color: var(--deep); }
 
 .axesWrap { display: grid; gap: 2rem 4rem; align-items: center; }
-.axesWrap > img { max-width: 14rem; }
+.axesWrap > .programArt { max-width: 14rem; }
 .axes { display: grid; gap: 0 2.5rem; color: var(--deep); }
 .axes li { padding-block: 1.25rem; border-top: 1px solid var(--line); }
 .axes h3 { font-size: 1.375rem; font-weight: 600; line-height: 1.7; }
@@ -72,7 +72,7 @@
 @media (min-width: 980px) {
   .programs { grid-template-columns: repeat(3, 1fr); gap: 2rem; }
   .programs a { grid-template-columns: 1fr auto; align-content: start; align-items: start; padding-top: 1.25rem; }
-  .programs a > img { grid-column: 1 / -1; width: min(100%, 42svh, 22rem); }
+  .programs a > .programArt { grid-column: 1 / -1; width: min(100%, 42svh, 22rem); }
   .programs a > svg:last-child { margin-top: 2.75rem; }
   .members { grid-template-columns: repeat(3, 1fr); }
   .teaser { grid-template-columns: repeat(6, 1fr); }
@@ -193,3 +193,24 @@
 .speaker { margin-top: 0.125rem; line-height: 1.8; color: var(--brand); }
 .when { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; margin-top: 0.5rem; padding-top: 0.625rem; border-top: 1px solid var(--line); font-size: 0.9375rem; line-height: 1.8; color: var(--text); }
 .cert { padding-inline: 0.5rem; border-radius: 0.25rem; background: var(--mist); color: var(--deep); font-weight: 600; }
+
+/* خطة البرنامج التفصيلية (دَأْب) */
+.planGoal { display: grid; gap: 2.5rem 5rem; align-items: start; }
+.planGoalText { margin-block: 1rem; max-width: 34ch; font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem); font-weight: 600; line-height: 1.75; color: var(--deep); text-wrap: pretty; }
+.skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr)); gap: 1rem; }
+.skills > li { position: relative; padding: 1.5rem 1.5rem 1.75rem; border: 1px solid var(--line); border-radius: 0.375rem; background: #fff; }
+.skillNum { display: block; margin-bottom: 0.75rem; font-size: 2rem; font-weight: 700; line-height: 1; color: var(--brand); opacity: 0.35; }
+.skills h3 { margin-bottom: 0.875rem; font-size: 1.125rem; font-weight: 700; line-height: 1.7; color: var(--deep); text-wrap: balance; }
+.skills ul li { position: relative; padding-block: 0.3125rem; padding-inline-start: 1rem; line-height: 1.8; color: var(--text); }
+.skills ul li::before { content: ""; position: absolute; inset-inline-start: 0; top: 0.95em; width: 0.375rem; height: 0.375rem; border-radius: 50%; background: var(--brand); opacity: 0.5; }
+.planLists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 2rem 2.5rem; }
+.planLists h3 { margin-bottom: 0.5rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--deep); font-size: 1.25rem; font-weight: 700; line-height: 1.6; color: var(--deep); }
+.planLists li { padding-block: 0.625rem; border-bottom: 1px solid var(--line); line-height: 1.8; color: var(--text); }
+@media (min-width: 900px) { .planGoal { grid-template-columns: 1.3fr 1fr; } }
+@media (min-width: 1100px) { .skills { grid-template-columns: repeat(5, 1fr); } .skills > li { padding-inline: 1.25rem; } }
+
+/* غلاف البرنامج الموحّد */
+.programArt { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1; overflow: hidden; border: 1px solid var(--line); border-radius: 0.375rem; background: #fff; }
+.programArt svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.programArt rect { fill: none; stroke: var(--line); stroke-width: 1; }
+.programArt span { position: relative; margin-bottom: 8%; font-size: clamp(1.5rem, 1rem + 2.4vw, 2.75rem); font-weight: 700; line-height: 1.4; color: var(--brand); }

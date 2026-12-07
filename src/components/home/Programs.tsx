@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Dash } from "@/components/site/Bloom";
 import { realImg } from "@/components/site/content";
 import { useSite } from "@/components/site/data";
-import { Cover, Photo, Progress, SectionHead, cx, useSeen } from "@/components/site/ui";
+import { Cover, Photo, SectionHead, cx, useSeen } from "@/components/site/ui";
 import { useServices } from "@/lib/services-context";
 import s from "@/components/site/site.module.css";
 import h from "./home.module.css";
@@ -32,7 +32,6 @@ export function Projects() {
                 <div className={h.more}><div>
                   <p className={s.meta}><span>{p.category}</span><span>{p.location}</span><span>{p.year}</span></p>
                   <p className={s.body}>{p.desc}</p>
-                  <Progress value={p.progress} />
                 </div></div>
               </li>
             ))}

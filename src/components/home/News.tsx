@@ -20,7 +20,7 @@ export default function News() {
               <Link href={`/news/${n.id}`} data-lead={i === 0 || undefined}>
                 {i === 0 && <Cover src={realImg(n.images?.[0] || n.img)} tone={1} text={n.category} className={h.newsCover} />}
                 <div>
-                  <p className={s.meta}><span>{n.category}</span><span>{n.date}</span></p>
+                  <p className={h.newsMeta}>{n.category && <span>{n.category}</span>}<span>{n.date}</span></p>
                   <h3>{n.title}</h3>
                   <p className={cx(s.body, s.clamp)}>{n.summary}</p>
                 </div>

@@ -68,7 +68,7 @@ export function Stats() {
             {stats.map(x => (
               <div key={x.noun} data-set={!!x.val || undefined}>
                 <dt>{x.val ? x.label : x.noun}</dt>
-                <dd>{x.val ? <Count key={x.val} value={x.val} /> : "قيد التوثيق"}</dd>
+                <dd>{x.val ? <bdi dir="ltr"><Count key={x.val} value={x.val} /><span className={h.plus}>+</span></bdi> : "قيد التوثيق"}</dd>
               </div>
             ))}
             <div data-set={!!o.license || undefined} data-text="">
@@ -97,10 +97,10 @@ export function Journey() {
   };
   return (
     <section className={cx(s.navy, h.journey)} aria-labelledby="home-journey">
-      <div className={h.journeyMark}><Mark lit={at} /></div>
+      <div className={h.journeyMark}><Mark light /></div>
       <div className={h.journeyText}>
         <h2 id="home-journey" className={s.h2}>رحلة ألهمني</h2>
-        <p className={s.lead}>من رحلة تطوعية عام ٢٠٢٠ إلى جمعية مرخصة عام ٢٠٢٥. اختر عامًا.</p>
+        <p className={s.lead}>من رحلة تطوعية عام ٢٠٢٠ إلى جمعية مرخصة عام ٢٠٢٥.</p>
         <div id="year-panel" role="tabpanel" aria-labelledby={`year-${at}`} tabIndex={0} className={h.station}>
           <div key={at}>
             <p className={h.stationYear} aria-hidden="true">{t.year}</p>

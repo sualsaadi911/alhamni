@@ -7,6 +7,7 @@ import { Projects, Services } from "./Programs";
 import Community from "./Voices";
 import News from "./News";
 import Join from "./Join";
+import Spaces from "./Spaces";
 
 export default function HomeView() {
   return (
@@ -14,6 +15,7 @@ export default function HomeView() {
       <Hero />
       <About />
       <Programs />
+      <Spaces />
       <Why />
       <Projects />
       <Journey />

@@ -406,7 +406,7 @@ textarea.input { resize: vertical; min-height: 8rem; }
 .joinList a > span > span { line-height: 1.8; }
 .joinList .dash { transform-origin: left; }
 .lost { display: grid; align-content: center; justify-items: start; gap: 1rem; min-height: 92svh; padding-block: calc(var(--nav) + 1rem) 3rem; }
-.lost > svg { width: clamp(9rem, 20vw, 15rem); color: var(--brand); }
+.lost > .mark { width: clamp(9rem, 20vw, 15rem); }
 .lost .h1p { color: var(--deep); }
 
 /* الشعار الرسمي */
@@ -670,3 +670,6 @@ textarea.input { resize: vertical; min-height: 8rem; }
 @media (max-width: 759px) { .ph:has(.phBg)::before { background: linear-gradient(to bottom, rgb(9 31 91 / 0.82), rgb(9 31 91 / 0.9)); } }
 /* النص فوق الصورة بعرض مقروء بدل نصف الرأس القديم */
 .ph:has(.phBg) .phTop { max-width: 46rem; }
+
+/* زهرة الشعار الرسمي */
+.mark { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }

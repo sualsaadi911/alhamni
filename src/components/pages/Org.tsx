@@ -12,9 +12,24 @@ import g from "@/components/site/org.module.css";
 
 /* ── عناصر مشتركة بين الرئيسية وصفحات التعريف ── */
 /** منظر تعبيري مربع لكل برنامج. */
-const Scene = ({ photo }: { photo: string }) => (
-  <img className={g.scene} src={`/images/site/scene-${photo}-780.webp`} alt="" width={780} height={780} loading="lazy" decoding="async" />
-);
+/** غلاف موحّد للبرامج: إطار أبيض وزخرفة بتلة الشعار نفسها، ولا يختلف إلا الاسم. */
+function ProgramArt({ name }: { name: string }) {
+  const rose = (k: number) => <path key={k} d={PETAL_SHAPE} transform={`rotate(${k * 72})`} />;
+  return (
+    <div className={g.programArt} aria-hidden="true">
+      <svg viewBox="0 0 300 300" focusable="false">
+        <rect x="10" y="10" width="280" height="280" rx="4" />
+        <g className={g.courseRose} transform="translate(300 0) scale(0.95) rotate(18)">{[0, 1, 2, 3, 4].map(rose)}</g>
+        <g className={g.courseRose} transform="translate(0 300) scale(0.5) rotate(-12)">{[0, 1, 2, 3, 4].map(rose)}</g>
+        <g className={g.courseFlourish} transform="translate(150 196)">
+          <line x1="-52" x2="-14" /><line x1="14" x2="52" />
+          <circle r="3" />
+        </g>
+      </svg>
+      <span>{name}</span>
+    </div>
+  );
+}
 
 function ProgramDoors() {
   return (
@@ -22,7 +37,7 @@ function ProgramDoors() {
       {PROGRAMS.map(p => (
         <li key={p.slug}>
           <Link href={p.href}>
-            <Scene photo={p.photo} />
+            <ProgramArt name={p.name} />
             <div>
               <h3><span>{p.kind} </span>{p.name}</h3>
               <p>{p.desc}</p>
@@ -198,21 +213,61 @@ export function ProgramsView() {
 
 export function ProgramView({ slug }: { slug: Program["slug"] }) {
   const p = PROGRAMS.find(x => x.slug === slug)!;
+  const plan = p.plan;
   return (
     <Page>
-      <PageHeader title={p.title} tone={slug === "daab" ? "navy" : slug === "baseerah" ? "sky" : "mist"} lead={p.desc} crumbs={[{ href: "/programs", label: "كل البرامج" }]}>
+      <PageHeader title={p.title} tone={slug === "daab" ? "navy" : slug === "baseerah" ? "sky" : "mist"} lead={plan?.idea ?? p.desc} crumbs={[{ href: "/programs", label: "كل البرامج" }]}>
         <Link href="/contact" className={slug === "raam" ? s.btn : s.btnLight}>تواصل معنا</Link>
       </PageHeader>
       <SubNav />
-      <Section label="axes" tone={slug === "raam" ? "mist" : "white"}>
+      {plan && (
+        <Section label="plan-goal">
+          <div className={g.planGoal}>
+            <div>
+              <h2 id="plan-goal" className={s.h2}>الهدف العام</h2>
+              <p className={g.planGoalText}>{plan.goal}</p>
+              <p className={s.lead}>{plan.alignment}</p>
+            </div>
+            <Facts items={plan.facts} />
+          </div>
+        </Section>
+      )}
+      <Section label="axes" tone={slug === "raam" || plan ? "mist" : "white"}>
         <SectionHead id="axes" title={p.axesTitle} />
         <div className={g.axesWrap} data-p={slug}>
-          {slug === "daab" && <Scene photo={p.photo} />}
+          {slug === "daab" && <ProgramArt name={p.name} />}
           <ul className={g.axes} data-p={slug}>
             {p.axes.map(a => a.desc ? <li key={a.title}><h3>{a.title}</h3><p>{a.desc}</p></li> : <li key={a.title}>{a.title}</li>)}
           </ul>
         </div>
       </Section>
+      {plan && (
+        <>
+          <Section label="skills">
+            <SectionHead id="skills" title="المهارات المستهدفة" lead="خمسة محاور متكاملة من المهارات الحياتية تسهم في بناء شخصية متوازنة." />
+            <ol className={g.skills}>
+              {plan.skills.map((k, i) => (
+                <li key={k.title}>
+                  <span className={g.skillNum} aria-hidden="true">{arNum(i + 1)}</span>
+                  <h3><span className={s.srOnly}>المحور {arNum(i + 1)}: </span>{k.title}</h3>
+                  <ul>{k.items.map(x => <li key={x}>{x}</li>)}</ul>
+                </li>
+              ))}
+            </ol>
+          </Section>
+          <Section label="plan-more" tone="mist">
+            <h2 id="plan-more" className={s.srOnly}>تفاصيل البرنامج</h2>
+            <div className={g.planLists}>
+              {plan.lists.map(l => (
+                <section key={l.title} aria-label={l.title}>
+                  <h3>{l.title}</h3>
+                  <ul>{l.items.map(x => <li key={x}>{x}</li>)}</ul>
+                </section>
+              ))}
+            </div>
+          </Section>
+        </>
+      )}
       <Closing title="برامج أخرى" lead="ثلاثة برامج تكوّن منظومة الأثر في الجمعية."
         action={<Link href="/programs" className={s.btn}>كل البرامج</Link>}
         ways={PROGRAMS.filter(x => x !== p).map(x => ({ href: x.href, title: x.title, desc: x.desc }))} />
@@ -378,11 +433,10 @@ export function SpacesView() {
             return (
               <li key={m.slug}>
                 <a href={src} target="_blank" rel="noopener noreferrer" className={g.poster}>
-                  <img src={src} alt={`إعلان مساحة «${m.title}» مع ${m.speaker}`} width={1100} height={1366} loading="lazy" decoding="async" />
+                  <img src={src} alt={`إعلان مساحة «${m.title}»`} width={1100} height={1366} loading="lazy" decoding="async" />
                   <span className={s.srOnly}>(عرض الإعلان كاملًا في نافذة جديدة)</span>
                 </a>
                 <h3>{m.title}</h3>
-                <p className={g.speaker}>{m.speaker}</p>
                 {(m.date || m.certificate) && (
                   <p className={g.when}>
                     {m.date && <span>{m.date}</span>}
