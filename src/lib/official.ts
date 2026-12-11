@@ -146,6 +146,9 @@ export const safeUrl = (u?: string) => {
   try { return u && new URL(u).protocol === "https:" ? u : undefined; } catch { return undefined; }
 };
 
+/** مسار داخل الموقع نفسه: يبدأ بـ / وليس // أو /\ (اللذان يقودان لنطاق آخر) */
+export const isLocalPath = (u?: string) => !!u && /^\/(?![/\\])/.test(u);
+
 export function validIban(raw?: string) {
   const s = toLatinDigits(raw ?? "").replace(/\s/g, "").toUpperCase();
   if (!/^SA\d{2}[0-9A-Z]{20}$/.test(s)) return undefined;
@@ -203,3 +206,6 @@ export const FAQS = [
   { q: "كيف أحصل على إيصال بالتبرع؟", a: "آلية إصدار الإيصالات ومدتها ستُنشر بعد اعتمادها من الجمعية. للاستفسار عن تبرع محدد تواصل معنا." },
   { q: "هل يمكن تخصيص التبرع لبرنامج معين؟", a: "سياسة تخصيص التبرعات ستُنشر بعد اعتمادها. يمكنك ذكر رغبتك عند التواصل معنا، ولا يُعد التخصيص مؤكداً إلا بتأكيد من الجمعية." },
 ];
+
+/** رابط وثيقة يكتبه الموظفون: مسار داخلي أو https فقط */
+export const linkHref = (u?: string) => (isLocalPath(u) ? u : safeUrl(u));

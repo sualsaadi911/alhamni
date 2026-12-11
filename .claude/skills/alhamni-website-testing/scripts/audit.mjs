@@ -36,7 +36,6 @@ async function context(opts = {}) {
   c.writes = [];
   await c.route(u => u.hostname.includes("supabase") || u.port === "3199" || u.pathname.startsWith("/api/"), r => {
     const q = r.request(), m = q.method(), url = q.url();
-    if (url.includes("/api/chat")) return r.fulfill({ json: { message: "رد تجريبي، زر صفحة التطوع 👉 /volunteer" } });
     if (m === "OPTIONS") return r.fulfill({ status: 200, headers: CORS });
     if (m !== "GET" && m !== "HEAD") { c.writes.push({ url, body: q.postDataJSON?.() }); return r.fulfill({ status: write, headers: CORS, json: write >= 400 ? { message: "x", code: write === 429 ? "PT429" : "500" } : [] }); }
     if (full && url.includes("/cms_data")) return r.fulfill({ headers: CORS, json: url.includes("eq.settings") ? { value: { official: OFFICIAL } } : null });
@@ -210,15 +209,8 @@ section("القوائم ولوحة المفاتيح");
   await p.close();
 
   p = await open(c, "/about", true);
-  // المساعد أُزيل من الموقع العام في التصميم الجديد؛ يُختبر فقط إن وُجد
-  const ask = p.getByRole("button", { name: "اسأل ملهم" });
-  if (await ask.count()) {
-    await ask.click();
-    await p.locator("[role=dialog] textarea").fill("كيف أتطوع؟"); await p.keyboard.press("Enter");
-    await p.locator("[role=log] a[href='/volunteer']").waitFor({ timeout: 4000 }).catch(() => bad("chat-reply"));
-    await p.keyboard.press("Escape");
-    if (await p.locator("[role=dialog][aria-label='المساعد ملهم']").isVisible()) bad("chat-esc");
-  }
+  // المساعد «ملهم» أُلغي نهائيًا: لا يجب أن يظهر له زر
+  if (await p.getByRole("button", { name: "اسأل ملهم" }).count()) bad("chat-removed");
   await p.close();
   await c.close();
 }

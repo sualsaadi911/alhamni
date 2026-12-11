@@ -102,7 +102,6 @@ export const ROLE_PERMISSIONS_LIST: Record<UserRole, string[]> = {
   tech_support: [
     "إدارة النظام التقني والبنية التحتية",
     "الدعم الفني للمستخدمين",
-    "محادثات ملهم الذكي",
   ],
   member: [],
 };

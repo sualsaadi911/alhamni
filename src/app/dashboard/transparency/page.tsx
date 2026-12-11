@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useGovernance, ComplianceStatus } from "@/lib/governance-context";
 import { useAuth } from "@/lib/auth-context";
+import { linkHref } from "@/lib/official";
 import { hasPermission } from "@/lib/roles";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
@@ -240,7 +241,7 @@ export default function TransparencyDashboard() {
                         <td className="px-4 py-4">
                           <div className="flex flex-col gap-1 max-w-[200px]">
                             {q.proofUrl ? (
-                              <a href={q.proofUrl} target="_blank" className="text-primary-600 hover:underline flex items-center gap-1 text-xs truncate">
+                              <a href={linkHref(q.proofUrl)} target="_blank" rel="noopener noreferrer" className="text-primary-600 hover:underline flex items-center gap-1 text-xs truncate">
                                 <ArrowUpRight size={12} />
                                 {q.proofName}
                               </a>

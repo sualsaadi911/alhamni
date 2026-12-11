@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useContext, useEffect, useState, useCallback, useRef, ReactNode } from "react";
 import { UserRole, PermissionKey } from "./roles";
-import { auditLog, AuditAction } from "./audit-log";
+import { auditLog } from "./audit-log";
 import { supabase } from "./supabase";
 import { notifyError, postJson } from "./client";
 
@@ -127,39 +127,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { needsConfirmation: !data.session };
   }, []);
 
-  const log = useCallback((action: AuditAction, targetId: string, details?: string) => {
-    if (profile) auditLog.add({ actorUid: profile.uid, actorName: profile.name, actorRole: profile.role, action, targetId, details });
-  }, [profile]);
-
   const createUser = useCallback(async (data: {
     name: string; email: string; password: string; role: UserRole; customPermissions?: PermissionKey[];
   }) => {
-    const { uid } = await postJson("/api/users", data);
-    log("user_created", uid, `الدور: ${data.role} | البريد: ${data.email}`);
+    // سجل العمليات لإدارة المستخدمين يُكتب في السيرفر (src/app/api/users/route.ts)
+    await postJson("/api/users", data);
     await refresh();
     postJson("/api/users/welcome", data).catch(() =>
       notifyError("تم إنشاء الحساب، لكن تعذّر إرسال بريد الترحيب. سلّم البيانات يدوياً"));
-  }, [log, refresh]);
+  }, [refresh]);
 
   const updateUser = useCallback(async (uid: string, data: Partial<Omit<UserProfile, "uid">>) => {
     await postJson("/api/users", { ...data, uid }, "PATCH");
-    log("user_updated", uid, JSON.stringify(data));
     await refresh();
-  }, [log, refresh]);
+  }, [refresh]);
 
   const deleteUser = useCallback(async (uid: string) => {
     await postJson("/api/users", { uid }, "DELETE");
-    log("user_deleted", uid);
     await refresh();
-  }, [log, refresh]);
+  }, [refresh]);
 
   const toggleStatus = useCallback(async (uid: string) => {
     const target = allUsers.find(u => u.uid === uid);
     if (!target) return;
     const status = target.status === "active" ? "inactive" : "active";
     await updateUser(uid, { status });
-    log(status === "active" ? "user_activated" : "user_deactivated", uid);
-  }, [allUsers, updateUser, log]);
+  }, [allUsers, updateUser]);
 
   return (
     <AuthContext.Provider value={{

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { denied, escapeHtml, requireStaff, sendMail } from "@/lib/server";
+import { SITE_URL } from "@/lib/site-url";
 
 function buildWelcomeEmail(name: string, email: string, password: string, role: string, siteUrl: string) {
   return `
@@ -114,15 +115,20 @@ function buildWelcomeEmail(name: string, email: string, password: string, role: 
 }
 
 export async function POST(req: NextRequest) {
-  if (!(await requireStaff(req, "canManageUsers"))) return denied();
+  const auth = await requireStaff(req, "canManageUsers");
+  if (!auth) return denied();
   try {
     const { name, email, password, role } = await req.json();
 
-    if (!name || !email || !password) {
+    if (typeof name !== "string" || typeof email !== "string" || typeof password !== "string" || !name || !email || !password) {
       return NextResponse.json({ error: "بيانات ناقصة" }, { status: 400 });
     }
+    // الترحيب لحساب موجود فقط، حتى لا يصبح المسار مُرسِلاً لأي بريد خارجي
+    const { data: target } = await auth.db.from("profiles").select("id").eq("email", email.trim().toLowerCase()).maybeSingle();
+    if (!target) return NextResponse.json({ error: "لا يوجد حساب بهذا البريد" }, { status: 404 });
 
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? `https://${req.headers.get("host")}`;
+    // من البيئة فقط، لا من ترويسة Host التي يتحكم بها الطلب
+    const siteUrl = SITE_URL;
 
     await sendMail(email, `🎉 مرحباً بك في ألهمني يا ${name}`,
       buildWelcomeEmail(escapeHtml(name), escapeHtml(email), escapeHtml(password), escapeHtml(role), siteUrl));

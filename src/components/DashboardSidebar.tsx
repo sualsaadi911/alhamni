@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import {
   LayoutDashboard, CheckSquare, Users, DollarSign,
   LogOut, ChevronLeft, Bell, Settings, X,
-  Scale, Megaphone, Wrench, ShieldCheck, HeartHandshake, Bot, AlertTriangle, BarChart2, Briefcase, Inbox
+  Scale, Megaphone, Wrench, ShieldCheck, HeartHandshake, AlertTriangle, BarChart2, Briefcase, Inbox
 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { useTasks } from "@/lib/tasks-context";
@@ -125,12 +125,6 @@ export default function DashboardSidebar({ open = false, onClose }: { open?: boo
       icon:  ShieldCheck,
       label: "سجل العمليات",
       show:  hasPermission(profile, "canViewAuditLog"),
-    },
-    {
-      href:  "/dashboard/chatbot",
-      icon:  Bot,
-      label: "محادثات ملهم",
-      show:  hasPermission(profile, "canManageSystem"),
     },
   ].filter(i => i.show);
 

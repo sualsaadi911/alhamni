@@ -31,19 +31,6 @@ export interface BoardMember {
   status: "نشط" | "غير نشط";
 }
 
-export interface BotRule {
-  id: string;
-  keyword: string;
-  response: string;
-}
-
-export interface BotSettings {
-  model: string;
-  systemPrompt: string;
-  botName: string;
-  welcomeMessage: string;
-}
-
 export interface SiteSettings {
   siteName: string;
   siteTagline: string;
@@ -123,28 +110,6 @@ const DEFAULT_BOARD: BoardMember[] = [
   { id: "b10", name: "أ. ملاك العبيدان", title: "عضو", department: "عضو مجلس", status: "نشط" },
 ];
 
-const DEFAULT_BOT_RULES: BotRule[] = [
-  { id: "br1", keyword: "رؤية", response: "رؤيتنا هي بناء مجتمع ملهم قادر على التغيير. ونسعى لتمكين الأفراد من تحقيق إمكاناتهم من خلال التعليم، التطوع، والمبادرات المجتمعية. 🌟" },
-  { id: "br2", keyword: "تطوع", response: "نرحب بالمتطوعين في مجالات متنوعة (تعليم، صحة، بيئة، تقنية، إعلام).\nيمكنك التسجيل والاطلاع على الفرص المتاحة عبر زيارة صفحة التطوع:\n👉 /volunteer" },
-  { id: "br3", keyword: "فرص", response: "نرحب بالمتطوعين في مجالات متنوعة (تعليم، صحة، بيئة، تقنية، إعلام).\nيمكنك التسجيل والاطلاع على الفرص المتاحة عبر زيارة صفحة التطوع:\n👉 /volunteer" },
-  { id: "br4", keyword: "برامج", response: "نقدم عدة برامج ومبادرات نوعيّة، منها:\n- تطوير الشباب والقيادة 🚀\n- التأهيل المهني 💼\n- مشاريع خدمة المجتمع 🤝\n\nبإمكانك استكشافها عبر صفحة المشاريع:\n👉 /projects" },
-  { id: "br5", keyword: "تبرع", response: "دعمكم يصنع الأمل! 💖\nيتم توجيه التبرعات لدعم برامجنا ومشاريعنا المجتمعية. للمساهمة ومعرفة التفاصيل، يرجى زيارة صفحة التبرع:\n👉 /donate" },
-  { id: "br6", keyword: "تواصل", response: "نسعد دائماً بالاستماع إليك ومساعدتك! 📞\nيمكنك التواصل معنا مباشرة عبر صفحة التواصل:\n👉 /contact" },
-  { id: "br7", keyword: "مرحبا", response: "أهلاً بك! 🎉 أنا ملهم، كيف يمكنني إلهامك ومساعدتك اليوم؟" },
-  { id: "br8", keyword: "ألهمني", response: "جمعية ألهمني هي منظمة غير ربحية تسعى إلى إلهام المجتمع وتمكينه من خلال برامج ومبادرات متنوعة." },
-  { id: "br9", keyword: "حوكمة", response: "نلتزم بأعلى معايير الشفافية والحوكمة. يمكنك الاطلاع على تقارير الإفصاح المالي ومحاضر الجمعية العمومية بزيارة قسم الحوكمة:\n👉 /governance" },
-  { id: "br10", keyword: "وظائف", response: "يسعدنا اهتمامك بالانضمام لفريقنا! نعلن عن الشواغر الوظيفية عبر منصاتنا الرسمية واحياناً ضمن الأخبار. يمكنك الانضمام الآن كمتطوع لتكن الأقرب متى ما توفرت شاغرة." },
-  { id: "br11", keyword: "أوقات العمل", response: "ساعات العمل الرسمية لإدارة الجمعية هي من يوم الأحد وحتى الخميس (8 صباحاً إلى 4 مساءً). للتفاصيل حول المراكز والفروع راجع صفحة التواصل." },
-  { id: "br12", keyword: "شكوى", response: "يهمنا جداً سماعك وسد أي خلل! يمكنك رفع الشكاوى أو المقترحات عبر تعبئة النموذج في صفحة طلبات الدعم أو التواصل معنا مباشرة." }
-];
-
-const DEFAULT_BOT_SETTINGS: BotSettings = {
-  model: "gemini-1.5-flash-latest",
-  systemPrompt: `أنت "مُلهم"، المساعد الذكي الرسمي لجمعية "ألهمني". تحدث باللغة العربية الفصحى البسيطة أو اللهجة السعودية الخفيفة. كن ودوداً ومختصراً. إذا لم تعرف الإجابة، أحل المستخدم لصفحات الموقع.`,
-  botName: "مُلهم",
-  welcomeMessage: "وعليكم السلام ورحمة الله! أنا مُلهم، مساعدك الذكي في مبادرة ألهمني. كيف أقدر أفيدك اليوم؟ 😊",
-};
-
 // ── Supabase helpers ───────────────────────────────────────────────────────────
 
 // مفاتيح فشل تحميلها: لا نحفظ فوقها حتى لا تُستبدل البيانات الحقيقية بالافتراضية
@@ -197,12 +162,6 @@ interface CmsContextType {
   addBoardMember: (m: Omit<BoardMember, "id">) => void;
   updateBoardMember: (id: string, data: Partial<BoardMember>) => void;
   deleteBoardMember: (id: string) => void;
-  botRules: BotRule[];
-  addBotRule: (r: Omit<BotRule, "id">) => void;
-  updateBotRule: (id: string, data: Partial<BotRule>) => void;
-  deleteBotRule: (id: string) => void;
-  botSettings: BotSettings;
-  updateBotSettings: (data: Partial<BotSettings>) => void;
   loaded: boolean;
 }
 
@@ -217,28 +176,22 @@ export function CmsProvider({ children }: { children: ReactNode }) {
   const [projects, setProjects] = useState<Project[]>(defaultProjects);
   const [announcements, setAnnouncements] = useState<Announcement[]>(DEFAULT_ANNOUNCEMENTS);
   const [board, setBoard] = useState<BoardMember[]>(DEFAULT_BOARD);
-  const [botRules, setBotRules] = useState<BotRule[]>(DEFAULT_BOT_RULES);
-  const [botSettings, setBotSettings] = useState<BotSettings>(DEFAULT_BOT_SETTINGS);
 
   // Load all data from Supabase on mount
   useEffect(() => {
     async function loadAll() {
-      const [s, n, p, a, b, br, bs] = await Promise.all([
+      const [s, n, p, a, b] = await Promise.all([
         loadFromDB('settings', DEFAULT_SETTINGS),
         loadFromDB('news', defaultNews),
         loadFromDB('projects', defaultProjects),
         loadFromDB('announcements', DEFAULT_ANNOUNCEMENTS),
         loadFromDB('board', DEFAULT_BOARD),
-        loadFromDB('botRules', DEFAULT_BOT_RULES),
-        loadFromDB('botSettings', DEFAULT_BOT_SETTINGS),
       ]);
       setSettings({ ...DEFAULT_SETTINGS, ...s, official: mergeOfficial(s.official) });
       setNews(n);
       setProjects(p);
       setAnnouncements(a);
       setBoard(b);
-      setBotRules(br);
-      setBotSettings(bs);
       setLoaded(true);
     }
     loadAll();
@@ -345,26 +298,6 @@ export function CmsProvider({ children }: { children: ReactNode }) {
     setBoard(prev => { const next = prev.filter(m => m.id !== id); debounceSave('board', next); return next; });
   }, []);
 
-  // ── Bot Rules ────────────────────────────────────────────────────────────────
-  const addBotRule = useCallback((r: Omit<BotRule, "id">) => {
-    const newItem: BotRule = { ...r, id: `br-${Date.now()}` };
-    setBotRules(prev => { const next = [...prev, newItem]; debounceSave('botRules', next); return next; });
-    logAction("content_published", r.keyword);
-  }, [logAction]);
-
-  const updateBotRule = useCallback((id: string, data: Partial<BotRule>) => {
-    setBotRules(prev => { const next = prev.map(r => r.id === id ? { ...r, ...data } : r); debounceSave('botRules', next); return next; });
-    logAction("content_updated", data.keyword || id);
-  }, [logAction]);
-
-  const deleteBotRule = useCallback((id: string) => {
-    setBotRules(prev => { const next = prev.filter(r => r.id !== id); debounceSave('botRules', next); return next; });
-  }, []);
-
-  const updateBotSettings = useCallback((data: Partial<BotSettings>) => {
-    setBotSettings(prev => { const next = { ...prev, ...data }; debounceSave('botSettings', next); return next; });
-  }, []);
-
   return (
     <CmsContext.Provider value={{
       settings, updateSettings, saveOfficial,
@@ -372,8 +305,6 @@ export function CmsProvider({ children }: { children: ReactNode }) {
       projects, addProject, updateProject, deleteProject,
       announcements, addAnnouncement, updateAnnouncement, deleteAnnouncement,
       board, addBoardMember, updateBoardMember, deleteBoardMember,
-      botRules, addBotRule, updateBotRule, deleteBotRule,
-      botSettings, updateBotSettings,
       loaded,
     }}>
       {children}

@@ -9,3 +9,6 @@ public/uploads/
 # بيانات رسمية بانتظار التحقق (الآيبان): لا تُرفع، فالمستودع عام
 docs/official-data-pending.md
 supabase/*.local.sql
+
+# تقارير التدقيق الأمني: محلية فقط، فالمستودع عام وفيها ثغرات قد تكون مفتوحة
+security-audit/*.md

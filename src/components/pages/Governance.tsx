@@ -7,6 +7,7 @@ import { Dash } from "@/components/site/Bloom";
 import { arNum } from "@/components/site/content";
 import { Empty, Page, PageHeader, Section, SectionHead, SubNav, cx } from "@/components/site/ui";
 import { useGovernance, type ComplianceStatus } from "@/lib/governance-context";
+import { isLocalPath, linkHref } from "@/lib/official";
 import s from "@/components/site/site.module.css";
 
 const PRINCIPLES = [
@@ -141,8 +142,8 @@ export default function Governance() {
                   <li key={q.id}>
                     <div><p><strong>{q.questionText}</strong></p><p className={s.small}>{q.mechanism}</p></div>
                     <span className={s.status} data-s={q.status}><st.Icon size={18} aria-hidden="true" /> {st.label}</span>
-                    {!q.proofUrl ? <Pending text="بانتظار النشر" />
-                      : q.proofUrl.startsWith("/") ? <Link href={q.proofUrl} className={s.docLink}><span>{q.proofName}</span></Link>
+                    {!linkHref(q.proofUrl) ? <Pending text="بانتظار النشر" />
+                      : isLocalPath(q.proofUrl) ? <Link href={q.proofUrl} className={s.docLink}><span>{q.proofName}</span></Link>
                         : <External href={q.proofUrl}>{q.proofName}</External>}
                   </li>
                 );
@@ -182,7 +183,7 @@ export default function Governance() {
                     <li key={i}>
                       <p className={s.rowKey}>{f.year}</p>
                       <div><h3 className={s.h3}>القوائم المالية المدققة {f.year}</h3><p className={s.body}>المدقق الخارجي: {f.auditor}</p></div>
-                      <DocLink href={f.file} name={`القوائم المالية ${f.year}`} />
+                      <DocLink href={linkHref(f.file)} name={`القوائم المالية ${f.year}`} />
                     </li>
                   ))}
                 </ul>
@@ -202,7 +203,7 @@ export default function Governance() {
                   {certs.map((c, i) => (
                     <li key={i}>
                       <div><h3 className={s.h3}>{c.title}</h3><p className={s.meta}>{[c.issuer, c.number, c.date].filter(Boolean).map(x => <span key={x}>{x}</span>)}</p></div>
-                      <DocLink href={c.file} name={c.title} />
+                      <DocLink href={linkHref(c.file)} name={c.title} />
                     </li>
                   ))}
                 </ul>

@@ -24,9 +24,6 @@ create table if not exists public.services (
 create table if not exists public.service_requests (
   id uuid primary key default gen_random_uuid(), service_id text, service_title text, name text, email text,
   phone text, details text, status text default 'pending', note text, created_at timestamptz default now());
-create table if not exists public.chatbot_conversations (
-  id uuid primary key default gen_random_uuid(), session_id text, user_message text, assistant_message text,
-  "timestamp" timestamptz default now());
 -- نماذج الموقع العامة: تواصل / تبرع / تطوع
 create table if not exists public.submissions (
   id uuid primary key default gen_random_uuid(),
@@ -102,7 +99,6 @@ language sql stable set search_path = '' as $$
     when k in ('news','projects','announcements') then public.has_perm('canManageMedia')
     when k = 'settings' then public.has_perm('canManageMedia') or public.has_perm('canManageSystem')
     when k = 'board' then public.has_perm('canManageBoardCards') or public.has_perm('canManageMedia')
-    when k in ('botRules','botSettings') then public.has_perm('canManageSystem')
     when k = 'governance' then public.has_perm('canManageTransparency')
     else false end
 $$;
@@ -186,7 +182,7 @@ create trigger guard_task before update on public.tasks for each row execute fun
 do $$
 declare t text; p record;
 begin
-  foreach t in array array['profiles','cms_data','services','service_requests','chatbot_conversations','submissions','reports','tasks','records','audit_log','rate_limits','rate_salt'] loop
+  foreach t in array array['profiles','cms_data','services','service_requests','submissions','reports','tasks','records','audit_log','rate_limits','rate_salt'] loop
     execute format('alter table public.%I enable row level security', t);
     for p in select policyname from pg_policies where schemaname = 'public' and tablename = t loop
       execute format('drop policy %I on public.%I', p.policyname, t);
@@ -207,9 +203,6 @@ create policy services_write on public.services for all
 create policy requests_insert on public.service_requests for insert with check (status = 'pending' and note is null);
 create policy requests_manage on public.service_requests for all
   using (public.has_perm('canManageServices')) with check (public.has_perm('canManageServices'));
--- محادثات البوت يكتبها السيرفر فقط (service_role)
-create policy chat_read on public.chatbot_conversations for select using (public.has_perm('canManageSystem'));
-create policy chat_delete on public.chatbot_conversations for delete using (public.has_perm('canManageSystem'));
 create policy sub_insert on public.submissions for insert with check (status = 'new');
 create policy sub_read on public.submissions for select using (public.can_read_submission(kind)
   or (kind = 'volunteer' and public.has_perm('canViewAnalytics')));
@@ -249,8 +242,7 @@ create policy alhamni_images_insert on storage.objects for insert to authenticat
   with check (bucket_id = 'images' and public.is_staff());
 -- تنبيه: لو عندك سياسات قديمة على storage.objects تسمح بالرفع للجميع، احذفها من Storage > Policies.
 
--- المفتاح لم يعد يُخزّن في جدول عام
-update public.cms_data set value = value - 'apiKey' where key = 'botSettings';
+-- المساعد «ملهم» أُلغي: إزالة إعداداته وسجل محادثاته في supabase/003_security_hardening.sql
 commit;
 
 -- أول حساب إداري: أنشئه من Authentication > Users، ثم شغّل (بعد تغيير البريد):
