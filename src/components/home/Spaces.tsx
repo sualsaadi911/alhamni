@@ -10,7 +10,7 @@ function Card({ m, copy }: { m: SpaceSession; copy?: boolean }) {
   return (
     <li className={h.spaceCard}>
       <Link href={SPACES.href} tabIndex={copy ? -1 : undefined}>
-        <img src={`/images/spaces/${m.slug}.webp`} alt="" width={1100} height={1366} loading="lazy" decoding="async" />
+        <img src={`/images/spaces/${m.slug}-480.webp`} srcSet={`/images/spaces/${m.slug}-480.webp 480w, /images/spaces/${m.slug}-720.webp 720w`} sizes="15rem" alt="" width={1100} height={1366} loading="lazy" decoding="async" />
         <strong>{m.title}</strong>
         {m.date && <small>{m.date}</small>}
         {m.time && <small>{m.time}</small>}

@@ -433,7 +433,7 @@ export function SpacesView() {
             return (
               <li key={m.slug}>
                 <a href={src} target="_blank" rel="noopener noreferrer" className={g.poster}>
-                  <img src={src} alt={`إعلان مساحة «${m.title}»`} width={1100} height={1366} loading="lazy" decoding="async" />
+                  <img src={`/images/spaces/${m.slug}-720.webp`} srcSet={`/images/spaces/${m.slug}-480.webp 480w, /images/spaces/${m.slug}-720.webp 720w, ${src} 1100w`} sizes="(max-width: 40rem) 100vw, 24rem" alt={`إعلان مساحة «${m.title}»`} width={1100} height={1366} loading="lazy" decoding="async" />
                   <span className={s.srOnly}>(عرض الإعلان كاملًا في نافذة جديدة)</span>
                 </a>
                 <h3>{m.title}</h3>
