@@ -8,8 +8,9 @@ interface Props { params: Promise<{ id: string }> }
 export const generateStaticParams = async () => (await activeServiceIds()).map(id => ({ id }));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { title, description } = await findService(decodeURIComponent((await params).id));
-  return { title: title ?? "خدماتنا", description };
+  const id = decodeURIComponent((await params).id);
+  const { title, description } = await findService(id);
+  return { alternates: { canonical: `/services/${encodeURIComponent(id)}` }, title: title ?? "خدماتنا", description };
 }
 
 export default async function Page({ params }: Props) {

@@ -11,9 +11,10 @@ export const generateStaticParams = async () =>
   ((await loadPublic("news"))?.news ?? newsArticles).map(n => ({ id: n.id }));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { item } = await findNews(decodeURIComponent((await params).id));
+  const id = decodeURIComponent((await params).id);
+  const { item } = await findNews(id);
   return item
-    ? { title: item.title, description: item.summary, openGraph: { type: "article", title: item.title, description: item.summary } }
+    ? { alternates: { canonical: `/news/${encodeURIComponent(id)}` }, title: item.title, description: item.summary, openGraph: { type: "article", title: item.title, description: item.summary } }
     : { title: "الأخبار" };
 }
 

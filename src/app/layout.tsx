@@ -15,6 +15,7 @@ import ErrorToast from "@/components/ErrorToast";
 import { loadPublic } from "@/lib/public-cms";
 import { ORG } from "@/components/site/org";
 import { SITE_URL } from "@/lib/site-url";
+import { SOCIAL } from "@/components/site/content";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -22,6 +23,20 @@ export const metadata: Metadata = {
   description: ORG.brief,
   icons: { icon: "/logo.png" },
   openGraph: { type: "website", locale: "ar_SA", siteName: "جمعية ألهمني", images: ["/logo-wide-blue.png"] },
+};
+
+/** بيانات الجمعية لمحركات البحث (بطاقة المنظمة في نتائج قوقل). */
+const ORG_LD = {
+  "@context": "https://schema.org",
+  "@type": "NGO",
+  name: ORG.name,
+  alternateName: ["جمعية ألهمني", "ألهمني", "Alhimni"],
+  url: SITE_URL,
+  logo: `${SITE_URL}/logo.png`,
+  description: ORG.brief,
+  foundingDate: "2025-11-04",
+  areaServed: "SA",
+  sameAs: SOCIAL.map(s => s.href),
 };
 
 export const viewport: Viewport = { themeColor: "#091F5B" };
@@ -34,6 +49,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link rel="preload" href="/fonts/noto-kufi-arabic-arabic.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ORG_LD).replace(/</g, "\\u003c") }} />
         <AuthProvider>
           <CmsProvider>
             <TasksProvider>

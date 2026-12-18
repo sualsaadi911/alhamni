@@ -10,7 +10,7 @@ const find = async (params: Props["params"]) => { const { slug } = await params;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await find(params);
-  return p ? { title: p.title, description: p.desc } : { title: "برامجنا" };
+  return p ? { alternates: { canonical: p.href }, title: p.title, description: p.desc } : { title: "برامجنا" };
 }
 
 export default async function Page({ params }: Props) {

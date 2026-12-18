@@ -4,6 +4,7 @@ import { SnapshotProvider } from "@/components/site/data";
 import { loadPublic } from "@/lib/public-cms";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/projects" },
   title: "المشاريع",
   description: "مشاريع جمعية ألهمني الحالية والمستقبلية.",
 };

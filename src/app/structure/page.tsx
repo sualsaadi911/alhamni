@@ -4,6 +4,7 @@ import { SnapshotProvider } from "@/components/site/data";
 import { loadPublic } from "@/lib/public-cms";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/structure" },
   title: "الهيكل التنظيمي واللجان",
   description: "أقسام جمعية ألهمني ولجانها والأسماء بحسب المسؤوليات.",
 };
