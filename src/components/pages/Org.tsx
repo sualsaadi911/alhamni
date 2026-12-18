@@ -355,61 +355,75 @@ export function BoardView() {
 
 const size = (n: number) => n === 1 ? "عضو واحد" : n === 2 ? "عضوان" : `${arNum(n)} ${n <= 10 ? "أعضاء" : "عضوًا"}`;
 
-/** عقدة كيان: الاسم ونوعه وحجمه، والوصف، ثم القائد والنائب إن أُسندا. */
-function UnitNode({ unit, tone }: { unit: Unit; tone?: "deep" }) {
+/** القائد والنائب بصيغة مدمجة: المنصب ثم الاسم، بلا صورة رمزية. */
+function Leads({ people }: { people: Person[] }) {
   return (
-    <section className={g.node} data-tone={tone} aria-label={unit.name}>
-      <h3 className={g.nodeTitle}>{unit.name} <span>{unit.kind}{unit.size > 0 && <> · {size(unit.size)}</>}</span></h3>
-      <p className={g.unitDesc}>{unit.desc}</p>
-      {unit.people.length
-        ? <ul className={g.people}>{unit.people.map(p => <Member key={p.name} {...p} />)}</ul>
-        : <p className={s.pending}>{unit.size ? "لم تُسند القيادة بعد" : "تُضاف القيادة والأعضاء لاحقًا"}</p>}
-    </section>
+    <dl className={g.leads}>
+      {people.map(p => <div key={p.name + p.title}><dt>{p.title}</dt><dd>{p.name}</dd></div>)}
+    </dl>
   );
 }
 
-/** فروع الهيكل تحت الإدارة التنفيذية بحسب نوع الكيان، دون افتراض تبعية لم ترد. */
-const BRANCHES: { title: string; kinds: Unit["kind"][] }[] = [
-  { title: "الإدارات والأقسام", kinds: ["إدارة", "قسم"] },
-  { title: "الوحدات", kinds: ["وحدة"] },
-  { title: "اللجان", kinds: ["لجنة"] },
-];
+/** بطاقة كيان موحدة الارتفاع: النوع والحجم، الاسم، الوصف، ثم القيادة في الأسفل. */
+function UnitCard({ unit, compact }: { unit: Unit; compact?: boolean }) {
+  return (
+    <article className={g.unitCard} data-kind={unit.kind} data-compact={compact || undefined}>
+      <p className={g.unitMeta}><span className={g.unitTag}>{unit.kind}</span>{unit.size > 0 && <span>{size(unit.size)}</span>}</p>
+      <h3 className={g.unitName}>{unit.name}</h3>
+      <p className={g.unitDesc}>{unit.desc}</p>
+      <div className={g.unitFoot}>
+        {unit.people.length
+          ? <Leads people={unit.people} />
+          : <p className={s.pending}>{unit.size ? "لم تُسند القيادة بعد" : "تُضاف القيادة والأعضاء لاحقًا"}</p>}
+      </div>
+    </article>
+  );
+}
+
+/** ترتيب الكيانات بحسب نوعها، دون افتراض تبعية لم ترد في الهيكل المعتمد. */
+const ORDER: Unit["kind"][] = ["إدارة", "قسم", "وحدة", "لجنة"];
+const KIND_LABEL: Record<string, [string, string]> = { "إدارة": ["إدارة", "إدارات"], "قسم": ["قسم", "أقسام"], "وحدة": ["وحدة", "وحدات"], "لجنة": ["لجنة", "لجان"] };
 const ATTACHED = ["أمانة الإدارة التنفيذية", "نخبة القادة"];
 
 export function StructureView() {
   const [exec, ...units] = DEPARTMENTS;
   const attached = units.filter(u => ATTACHED.includes(u.name));
-  const rest = units.filter(u => !ATTACHED.includes(u.name));
+  const rest = units.filter(u => !ATTACHED.includes(u.name)).sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind));
+  const counts = ORDER.map(k => [k, rest.filter(u => u.kind === k).length] as const).filter(([, n]) => n > 0);
   return (
     <Page>
       <PageHeader title="الهيكل التنظيمي واللجان" lead="الإدارات والأقسام والوحدات واللجان، وقياداتها بحسب الهيكل المعتمد." />
       <SubNav />
-      <Section label="tree">
-        <h2 id="tree" className={s.srOnly}>الهيكل التنظيمي</h2>
-        <div className={g.tree}>
-          <Link href="/board" className={cx(g.node, g.nodeLink)} data-tone="deep">
-            <span className={g.nodeTitle}>مجلس الإدارة <span>{arNum(DIRECTORS.length)} أعضاء</span></span>
-            <span className={g.unitDesc}>{DIRECTORS[0].name.replace(/^(أ|د|م)\.\s*/, "")}، {DIRECTORS[0].title}</span>
+      <Section label="leadership">
+        <SectionHead id="leadership" title="القيادة" lead="مجلس الإدارة يرسم التوجه، والإدارة التنفيذية تقود العمل اليومي." />
+        <div className={g.orgTop}>
+          <Link href="/board" className={g.boardLink}>
+            <span className={g.unitTag}>مجلس الإدارة</span>
+            <strong>{DIRECTORS[0].name.replace(/^(أ|د|م)\.\s*/, "")}</strong>
+            <span>{DIRECTORS[0].title} · {arNum(DIRECTORS.length)} أعضاء</span>
             <Dash />
           </Link>
           <span className={g.stem} aria-hidden="true" />
-          <div className={g.execRow}>
-            <UnitNode unit={exec} />
-            {attached.length > 0 && <div className={g.attached}>{attached.map(u => <UnitNode key={u.name} unit={u} />)}</div>}
-          </div>
-          <span className={g.stem} aria-hidden="true" />
-          <div className={g.branches}>
-            {BRANCHES.map(b => {
-              const list = rest.filter(u => b.kinds.includes(u.kind));
-              return list.length > 0 && (
-                <div key={b.title} className={g.branch}>
-                  <h3 className={g.branchHead}>{b.title} <span>{arNum(list.length)}</span></h3>
-                  <ul className={g.spine}>{list.map(u => <li key={u.name}><UnitNode unit={u} /></li>)}</ul>
-                </div>
-              );
-            })}
-          </div>
+          <section className={g.execCard} aria-labelledby="exec">
+            <div className={g.execHead}>
+              <p className={g.unitMeta}><span className={g.unitTag}>{exec.kind}</span><span>{size(exec.size)}</span></p>
+              <h3 id="exec" className={g.unitName}>{exec.name}</h3>
+              <p className={g.unitDesc}>{exec.desc}</p>
+            </div>
+            <Leads people={exec.people} />
+          </section>
+          {attached.length > 0 && (
+            <>
+              <span className={g.stem} aria-hidden="true" />
+              <div className={g.attachedRow}>{attached.map(u => <UnitCard key={u.name} unit={u} compact />)}</div>
+            </>
+          )}
         </div>
+      </Section>
+      <Section label="units" tone="mist">
+        <SectionHead id="units" title="الأقسام والوحدات واللجان"
+          lead={counts.map(([k, n]) => `${arNum(n)} ${n === 1 ? KIND_LABEL[k][0] : KIND_LABEL[k][1]}`).join(" · ")} />
+        <ul className={g.unitGrid}>{rest.map(u => <li key={u.name}><UnitCard unit={u} /></li>)}</ul>
       </Section>
       <Closing title="انضم إلى الفريق" lead="شارك بوقتك وخبرتك في برامجنا."
         action={<Link href="/volunteer" className={s.btn}>تطوع معنا</Link>}
