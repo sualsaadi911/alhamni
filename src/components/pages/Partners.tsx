@@ -1,10 +1,15 @@
 "use client";
-import { Mail } from "lucide-react";
+import Link from "next/link";
+import { Handshake, Mail } from "lucide-react";
+import { Dash } from "@/components/site/Bloom";
+import { Steps } from "@/components/site/blocks";
+import { PROGRAMS } from "@/components/site/org";
 import { useOfficial } from "@/components/Official";
 import { realImg } from "@/components/site/content";
-import { Closing, Empty, Page, PageHeader, Photo, Section, SectionHead, SubNav } from "@/components/site/ui";
+import { Closing, Page, PageHeader, Photo, Section, SectionHead, SubNav, cx } from "@/components/site/ui";
 import { FALLBACK_EMAIL, safeUrl } from "@/lib/official";
 import s from "@/components/site/site.module.css";
+import h from "@/components/site/hub.module.css";
 
 export default function Partners() {
   const o = useOfficial();
@@ -28,10 +33,41 @@ export default function Partners() {
             })}
           </ul>
         ) : (
-          <Empty title="تُنشر أسماء الشركاء وشعاراتهم بعد اعتمادها">
-            <p>لا نعرض اسم جهة أو شعارها قبل موافقتها الموثقة. وإن كانت جهتك تشاركنا الغاية، فالباب مفتوح.</p>
-          </Empty>
+          <div className={h.honest}>
+            <span className={h.icon} aria-hidden="true"><Handshake size={26} /></span>
+            <div>
+              <h3>تُنشر أسماء الشركاء وشعاراتهم بعد اعتمادها</h3>
+              <p>لا نعرض اسم جهة أو شعارها قبل موافقتها الموثقة. وإن كانت جهتك تشاركنا الغاية، فالباب مفتوح.</p>
+              <div className={h.honestActs}><a href={mail} className={s.btn}><Mail size={18} aria-hidden="true" /> مراسلة فريق الشراكات</a></div>
+            </div>
+          </div>
         )}
+      </Section>
+
+      <Section tone="mist" label="how">
+        <SectionHead id="how" title="كيف تبدأ الشراكة" />
+        <Steps onMist label="خطوات الشراكة" items={[
+          { title: "راسل فريق الشراكات", desc: "عرّفنا بجهتك وما تودّ أن تشاركنا فيه." },
+          { title: "نتعرّف على أهدافكم", desc: "نبحث معًا أين يلتقي عملكم بغاية الجمعية." },
+          { title: "نتفق على شكل الشراكة", desc: "ونوثّقها باتفاق يعتمده الطرفان." },
+          { title: "نعلنها بعد الاعتماد", desc: "يظهر اسم جهتك وشعارها هنا بموافقتكم." },
+        ]} />
+      </Section>
+
+      <Section label="programs">
+        <SectionHead id="programs" title="برامج يمكن أن تكون جزءًا منها" lead="ثلاثة برامج رئيسية لتنمية قدرات الشباب." href="/programs" link="كل البرامج" />
+        <ul className={h.doors}>
+          {PROGRAMS.map(p => (
+            <li key={p.slug}>
+              <Link href={p.href} className={cx(h.card)}>
+                <span className={h.chip}>{p.kind}</span>
+                <h3>{p.name}</h3>
+                <p className={h.desc}>{p.desc}</p>
+                <span className={h.more}>تعرّف على البرنامج <Dash /></span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </Section>
 
       <Closing title="كن شريكًا معنا" lead="انضم إلى قائمة شركائنا وكن جزءًا من التغيير المجتمعي الإيجابي."

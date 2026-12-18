@@ -1,12 +1,13 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { Heart } from "lucide-react";
+import { CalendarDays, Heart, MapPin, Users } from "lucide-react";
 import { useOfficial } from "@/components/Official";
 import { arNum, realImg } from "@/components/site/content";
 import { useSite } from "@/components/site/data";
-import { Closing, Cover, Empty, Filters, Page, PageHeader, Section, SectionHead, SubNav, plural } from "@/components/site/ui";
+import { Closing, Cover, Empty, Filters, Page, PageHeader, Section, SectionHead, SubNav, cx, plural } from "@/components/site/ui";
 import s from "@/components/site/site.module.css";
+import h from "@/components/site/hub.module.css";
 
 const FUTURE = [
   { title: "مركز إلهامي للتطوير المهني", desc: "مركز متخصص يوفر دورات احترافية وفرص توظيف للشباب في مختلف المجالات.", year: "2025" },
@@ -36,16 +37,23 @@ export default function Projects() {
         <SectionHead id="current" title="المشاريع الحالية" />
         <Filters label="تصفية المشاريع حسب المجال" options={categories} value={active} onChange={setFilter} count={plural(shown.length, COUNT)} />
         {shown.length ? (
-          <ul className={s.projects}>
+          <ul className={h.projects}>
             {shown.map((p, i) => (
-              <li key={p.id} className={s.project}>
+              <li key={p.id} className={cx(h.card, h.project)}>
                 <Cover src={realImg(p.img)} tone={i} text={p.category} />
-                <div className={s.projectBody}>
-                  <p className={s.meta}><span>{p.category}</span><span>{p.location}</span><span>{p.year}</span><span>{p.beneficiaries}</span></p>
-                  <h3 className={s.cardTitle}><Link href={`/projects/${p.id}`}>{p.title}</Link></h3>
-                  <p className={s.body}>{p.desc}</p>
-                  <div className={s.projectActs}>
-                    <Link href={`/projects/${p.id}`} className={s.btn}>تفاصيل المشروع</Link>
+                <div className={h.projectBody}>
+                  <p><span className={h.chip}>{p.category}</span></p>
+                  <h3 className={h.title}><Link href={`/projects/${p.id}`}>{p.title}</Link></h3>
+                  <p className={h.desc}>{p.desc}</p>
+                  {(p.location || p.year || p.beneficiaries) && (
+                    <ul className={h.facts}>
+                      {p.location && <li><MapPin size={17} aria-hidden="true" /><span className={s.srOnly}>المكان: </span>{p.location}</li>}
+                      {p.year && <li><CalendarDays size={17} aria-hidden="true" /><span className={s.srOnly}>السنة: </span>{p.year}</li>}
+                      {p.beneficiaries && <li><Users size={17} aria-hidden="true" /><span className={s.srOnly}>المستفيدون: </span>{p.beneficiaries}</li>}
+                    </ul>
+                  )}
+                  <div className={h.acts}>
+                    <Link href={`/projects/${p.id}`} className={s.btn} tabIndex={-1} aria-hidden="true">تفاصيل المشروع</Link>
                     <Link href="/donate" className={s.btnLine}><Heart size={17} aria-hidden="true" /> دعم المشروع</Link>
                   </div>
                 </div>
@@ -57,14 +65,14 @@ export default function Projects() {
 
       <Section tone="mist" label="future">
         <SectionHead id="future" title="المشاريع المستقبلية" lead="خططنا وطموحاتنا القادمة، مع العام المستهدف لكل مشروع." />
-        <ul className={s.rows} data-cols="2">
-          {FUTURE.map(f => (
-            <li key={f.title}>
-              <p className={s.rowKey}>{f.year}</p>
-              <div><h3 className={s.h3}>{f.title}</h3><p className={s.body}>{f.desc}</p></div>
+        <ol className={h.road}>
+          {[...new Set(FUTURE.map(f => f.year))].map(y => (
+            <li key={y}>
+              <p className={h.roadYear}>{y}</p>
+              <ul>{FUTURE.filter(f => f.year === y).map(f => <li key={f.title} className={h.card}><h3 className={h.title}>{f.title}</h3><p className={h.desc}>{f.desc}</p></li>)}</ul>
             </li>
           ))}
-        </ul>
+        </ol>
       </Section>
 
       <Closing title="ادعم مشاريعنا" lead="تبرعك يُحدث فرقًا مباشرًا في حياة المستفيدين."

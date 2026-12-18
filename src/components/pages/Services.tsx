@@ -1,12 +1,14 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { Palette, Search, Send } from "lucide-react";
+import { ORG } from "@/components/site/org";
 import { Dash } from "@/components/site/Bloom";
 import { realImg } from "@/components/site/content";
-import { Empty, Filters, Loading, Page, PageHeader, Photo, Section, SubNav, TextLink, plural } from "@/components/site/ui";
+import { Empty, Filters, Loading, Page, PageHeader, Photo, Section, SubNav, plural } from "@/components/site/ui";
 import { useServices } from "@/lib/services-context";
 import s from "@/components/site/site.module.css";
+import h from "@/components/site/hub.module.css";
 
 const ALL = "الكل";
 const COUNT = { zero: "لا توجد نتائج", one: "خدمة واحدة", two: "خدمتان", few: "خدمات", many: "خدمة" };
@@ -30,10 +32,22 @@ export default function Services() {
       <SubNav />
       <Section tone="mist">
         {loading ? <Loading label="جارٍ تحميل الخدمات" /> : !active.length ? (
-          <Empty title="لا توجد خدمات منشورة حاليًا">
-            <p>تظهر الخدمات هنا فور إتاحتها. وحتى ذلك الحين، اكتب لنا ما تحتاجه وسنخبرك بما يمكن تقديمه.</p>
-            <TextLink href="/contact">تواصل معنا</TextLink>
-          </Empty>
+          <div className={h.govStack}>
+            <div className={h.honest}>
+              <span className={h.icon} aria-hidden="true"><Send size={24} /></span>
+              <div>
+                <h2 className={s.srOnly}>الخدمات</h2>
+                <h3>لا توجد خدمات منشورة حاليًا</h3>
+                <p>تظهر الخدمات هنا فور إتاحتها. وحتى ذلك الحين، اكتب لنا ما تحتاجه وسنخبرك بما يمكن تقديمه.</p>
+                <div className={h.honestActs}><Link href="/contact" className={s.btn}>اكتب لنا ما تحتاجه</Link></div>
+              </div>
+            </div>
+            <Link href="/contact" className={`${h.card} ${h.wideCard}`}>
+              <span className={h.icon} aria-hidden="true"><Palette size={24} /></span>
+              <span><span className={h.chip}>خدمة إضافية</span><strong className={h.title}>{ORG.designService}</strong></span>
+              <Dash />
+            </Link>
+          </div>
         ) : (
           <>
             <div className={s.search}>

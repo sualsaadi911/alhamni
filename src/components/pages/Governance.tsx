@@ -1,19 +1,20 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { CircleCheck, CircleDashed, CircleX, TriangleAlert } from "lucide-react";
+import { ArrowLeft, BarChart3, CircleCheck, CircleDashed, CircleX, Eye, FileText, FolderOpen, Landmark, Scale, ShieldCheck, TriangleAlert, Users } from "lucide-react";
 import { BankCard, DocLink, External, IdentityCard, Pending, SpendingChart, useOfficial } from "@/components/Official";
-import { Dash } from "@/components/site/Bloom";
 import { arNum } from "@/components/site/content";
-import { Empty, Page, PageHeader, Section, SectionHead, SubNav, cx } from "@/components/site/ui";
+import { Stats } from "@/components/site/blocks";
+import { Empty, Page, PageHeader, Section, SectionHead, SubNav } from "@/components/site/ui";
 import { useGovernance, type ComplianceStatus } from "@/lib/governance-context";
 import { isLocalPath, linkHref } from "@/lib/official";
 import s from "@/components/site/site.module.css";
+import h from "@/components/site/hub.module.css";
 
 const PRINCIPLES = [
-  { title: "الشفافية", desc: "نُفصح عن قراراتنا وميزانياتنا للأعضاء والجمهور بشكل دوري ومنتظم." },
-  { title: "المساءلة", desc: "كل مسؤول يُقدم تقاريره للهيئة المختصة بانتظام، ونتحمل مسؤولية قراراتنا." },
-  { title: "النزاهة", desc: "لا تسامح مع أي شكل من أشكال الفساد أو تضارب المصالح في عمل الجمعية." },
+  { title: "الشفافية", desc: "نُفصح عن قراراتنا وميزانياتنا للأعضاء والجمهور بشكل دوري ومنتظم.", Icon: Eye },
+  { title: "المساءلة", desc: "كل مسؤول يُقدم تقاريره للهيئة المختصة بانتظام، ونتحمل مسؤولية قراراتنا.", Icon: Scale },
+  { title: "النزاهة", desc: "لا تسامح مع أي شكل من أشكال الفساد أو تضارب المصالح في عمل الجمعية.", Icon: ShieldCheck },
 ];
 
 const DOCS = [
@@ -50,6 +51,17 @@ const STATUS: Record<ComplianceStatus, { label: string; Icon: typeof CircleCheck
   partial: { label: "جزئي", Icon: CircleDashed },
   no: { label: "غير متحقق", Icon: CircleX },
 };
+
+const cxDoc = `${h.card} ${h.doc}`;
+
+/** بطاقة انتقال: أيقونة وعنوان ووصف وسهم. */
+const Goto = ({ Icon, title, desc }: { Icon: typeof Eye; title: string; desc: string }) => (
+  <>
+    <span className={h.icon}><Icon size={22} strokeWidth={1.75} aria-hidden="true" /></span>
+    <div><strong>{title}</strong><span>{desc}</span></div>
+    <ArrowLeft size={20} aria-hidden="true" className={h.gotoArrow} />
+  </>
+);
 
 const fromHash = () => TABS.find(t => t.id === location.hash.slice(1))?.id;
 
@@ -111,22 +123,26 @@ export default function Governance() {
       <div id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`} className={s.tabPanel}>
         {tab === "overview" && (
           <Section>
-            <div className={s.stack}>
+            <div className={h.govStack}>
               <SectionHead id="g-principles" title="ركائز الحوكمة المؤسسية" />
-              <ul className={s.principles}>
-                {PRINCIPLES.map(p => <li key={p.title}><h3 className={s.h3}>{p.title}</h3><p className={s.body}>{p.desc}</p></li>)}
-              </ul>
-              <dl className={cx(s.figures, s.figuresText)}>
-                {[{ label: "مستوى الامتثال العام", value: compliance }, ...FACTS].map(f => (
-                  <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>
+              <ul className={h.pillars}>
+                {PRINCIPLES.map(({ title, desc, Icon }) => (
+                  <li key={title} className={h.card}>
+                    <span className={h.icon}><Icon size={22} strokeWidth={1.75} aria-hidden="true" /></span>
+                    <h3 className={h.title}>{title}</h3>
+                    <p className={h.desc}>{desc}</p>
+                  </li>
                 ))}
-              </dl>
-              <div className={s.goto}>
-                <a href="#documents" onClick={e => { e.preventDefault(); go("documents"); }}><span><strong>مكتبة اللوائح والوثائق</strong><span>دليل السياسات التشغيلية والتأسيسية</span></span><Dash /></a>
-                <a href="#financial" onClick={e => { e.preventDefault(); go("financial"); }}><span><strong>التدقيق المالي</strong><span>القوائم المالية الربعية والسنوية</span></span><Dash /></a>
-                <Link href="/board"><span><strong>مجلس الإدارة</strong><span>أعضاء المجلس ومناصبهم</span></span><Dash /></Link>
-                <Link href="/reports"><span><strong>تقارير الأداء</strong><span>تقارير الأثر وحوكمة المشاريع</span></span><Dash /></Link>
+              </ul>
+              <div className={h.govFacts}>
+                <Stats items={[{ label: "مستوى الامتثال العام", value: compliance }, ...FACTS]} />
               </div>
+              <nav aria-label="روابط الحوكمة" className={h.gotoGrid}>
+                <a href="#documents" className={h.card} onClick={e => { e.preventDefault(); go("documents"); }}><Goto Icon={FolderOpen} title="مكتبة اللوائح والوثائق" desc="دليل السياسات التشغيلية والتأسيسية" /></a>
+                <a href="#financial" className={h.card} onClick={e => { e.preventDefault(); go("financial"); }}><Goto Icon={Landmark} title="التدقيق المالي" desc="القوائم المالية الربعية والسنوية" /></a>
+                <Link href="/board" className={h.card}><Goto Icon={Users} title="مجلس الإدارة" desc="أعضاء المجلس ومناصبهم" /></Link>
+                <Link href="/reports" className={h.card}><Goto Icon={BarChart3} title="تقارير الأداء" desc="تقارير الأثر وحوكمة المشاريع" /></Link>
+              </nav>
             </div>
           </Section>
         )}
@@ -162,11 +178,15 @@ export default function Governance() {
         {tab === "documents" && (
           <Section>
             <SectionHead id="g-docs" title="الوثائق والسياسات الرسمية" href="/policies" link="ملخصات السياسات" />
-            <ul className={s.rows} data-cols="doc">
+            <ul className={h.docs}>
               {DOCS.map(d => (
-                <li key={d.key}>
-                  <div><h3 className={s.h3}>{d.title}</h3><p className={s.body}>{d.desc}</p></div>
-                  <DocLink docKey={d.key} name={d.title} held={"held" in d && d.held} />
+                <li key={d.key} className={cxDoc}>
+                  <span className={h.icon}><FileText size={22} strokeWidth={1.75} aria-hidden="true" /></span>
+                  <div>
+                    <h3>{d.title}</h3>
+                    <p className={h.desc}>{d.desc}</p>
+                    <DocLink docKey={d.key} name={d.title} held={"held" in d && d.held} />
+                  </div>
                 </li>
               ))}
             </ul>

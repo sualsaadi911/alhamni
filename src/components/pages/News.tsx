@@ -3,8 +3,11 @@ import { useState } from "react";
 import Link from "next/link";
 import { realImg } from "@/components/site/content";
 import { useSite } from "@/components/site/data";
+import { Dash } from "@/components/site/Bloom";
+import { DateBlock } from "@/components/site/blocks";
 import { Cover, Empty, Filters, Page, PageHeader, Section, SectionHead, SubNav, plural } from "@/components/site/ui";
 import s from "@/components/site/site.module.css";
+import h from "@/components/site/hub.module.css";
 
 const ALL = "الكل";
 const COUNT = { zero: "لا توجد أخبار", one: "خبر واحد", two: "خبران", few: "أخبار", many: "خبرًا" };
@@ -27,15 +30,17 @@ export default function News() {
       {!lead && <Section><Empty title="لا توجد أخبار منشورة حاليًا"><p>تُنشر المستجدات هنا أولًا بأول.</p></Empty></Section>}
 
       {lead && (
-        <Section>
-          <Link href={`/news/${lead.id}`} className={s.leadNews}>
+        <Section label="lead-news">
+          <h2 id="lead-news" className={s.srOnly}>الخبر الأبرز</h2>
+          <article className={`${h.lead} ${h.leadWrap}`}>
             <Cover src={cover(lead)} tone={1} text={lead.category} />
-            <div>
-              <p className={s.meta}><span>{lead.category}</span><span>{lead.date}</span><span>{lead.readTime}</span></p>
-              <h2 className={s.h2}>{lead.title}</h2>
-              <p className={s.body}>{lead.summary}</p>
+            <div className={h.leadText}>
+              <p className={h.meta}><span className={h.chip}>{lead.category}</span><span>{lead.date}</span>{lead.readTime && <span>{lead.readTime}</span>}</p>
+              <h3><Link href={`/news/${lead.id}`}>{lead.title}</Link></h3>
+              <p className={h.desc}>{lead.summary}</p>
+              <span className={h.more}>اقرأ الخبر <Dash /></span>
             </div>
-          </Link>
+          </article>
         </Section>
       )}
 
@@ -43,22 +48,18 @@ export default function News() {
         <Section tone="mist" label="more">
           <SectionHead id="more" title="كل المستجدات" />
           <Filters label="تصفية الأخبار حسب التصنيف" options={categories} value={active} onChange={setFilter} count={plural(shown.length, COUNT)} />
-          <ul className={s.newsList}>
-            {shown.map((n, i) => {
-              const img = cover(n);
-              return (
-                <li key={n.id}>
-                  <Link href={`/news/${n.id}`}>
-                    <Cover src={img} tone={i} text={n.category} />
-                    <div>
-                      <p className={s.meta}><span>{n.category}</span><span>{n.date}</span><span>{n.readTime}</span></p>
-                      <h3>{n.title}</h3>
-                      <p className={`${s.body} ${s.clamp}`}>{n.summary}</p>
-                    </div>
-                  </Link>
-                </li>
-              );
-            })}
+          <ul className={h.newsRows}>
+            {shown.map((n, i) => (
+              <li key={n.id} className={h.newsRow}>
+                <DateBlock date={n.date} />
+                <div>
+                  <p className={h.meta}><span className={h.chip}>{n.category}</span>{n.readTime && <span>{n.readTime}</span>}</p>
+                  <h3><Link href={`/news/${n.id}`}>{n.title}</Link></h3>
+                  <p className={h.desc}>{n.summary}</p>
+                </div>
+                <Cover src={cover(n)} tone={i} text={n.category} className={h.thumb} />
+              </li>
+            ))}
           </ul>
         </Section>
       )}

@@ -3,9 +3,13 @@ import { useRef, useState } from "react";
 import { External, Pending, useOfficial } from "@/components/Official";
 import { arNum } from "@/components/site/content";
 import { Done, Failure, Field, Select, Submit, TextArea, rules, useSiteForm } from "@/components/site/form";
-import { Page, PageHeader, Section, SectionHead, SubNav } from "@/components/site/ui";
+import { Check, CircleCheck, Clock } from "lucide-react";
+import { Dash } from "@/components/site/Bloom";
+import { Steps } from "@/components/site/blocks";
+import { Page, PageHeader, Section, SectionHead, SubNav, cx } from "@/components/site/ui";
 import { useVolunteerApplications } from "@/lib/volunteer-applications-context";
 import s from "@/components/site/site.module.css";
+import h from "@/components/site/hub.module.css";
 
 const BENEFITS = [
   "اكتساب خبرات عملية قيمة في مجالات متنوعة",
@@ -52,35 +56,48 @@ export default function Volunteer() {
 
       <Section label="roles">
         <SectionHead id="roles" title="فرص التطوع" lead="اختر الدور الذي يناسب مهاراتك، وسيُحدد تلقائيًا في نموذج التسجيل." />
-        <ul className={s.roles}>
-          {ROLES.map(r => (
-            <li key={r.title} className={s.role}>
-              <p className={s.meta}><span>{r.label}</span><span>{r.hours}</span></p>
-              <h3 className={s.h3}>{r.title}</h3>
-              <p className={s.body}>{r.desc}</p>
-              <button type="button" className={s.btnQuiet} onClick={() => choose(r.title)}>اختيار الدور<span className={s.srOnly}>: {r.title}</span></button>
-            </li>
-          ))}
+        <ul className={h.roles}>
+          {ROLES.map(r => {
+            const on = role === r.title;
+            return (
+              <li key={r.title} className={cx(h.card, h.role)} data-on={on || undefined}>
+                <p className={h.roleMeta}><span className={h.chip}>{r.label}</span><span><Clock size={16} aria-hidden="true" /> {r.hours}</span></p>
+                <h3 className={h.title}>{r.title}</h3>
+                <p className={h.desc}>{r.desc}</p>
+                <button type="button" className={h.roleBtn} aria-pressed={on} onClick={() => choose(r.title)}>
+                  {on ? <><Check size={18} aria-hidden="true" /> الدور المختار</> : <>اختر هذا الدور <Dash /></>}
+                  <span className={s.srOnly}>: {r.title}</span>
+                </button>
+              </li>
+            );
+          })}
         </ul>
       </Section>
 
-      <Section tone="mist" label="why" className={s.split}>
-        <h2 id="why" className={s.h2}>لماذا تتطوع معنا؟</h2>
-        <ul className={`${s.ticks} ${s.columns}`}>{BENEFITS.map(b => <li key={b}>{b}</li>)}</ul>
-      </Section>
+      <section className={cx(s.section, s.navy)} aria-labelledby="why">
+        <div className={s.wrap}>
+          <h2 id="why" className={s.h2}>لماذا تتطوع معنا؟</h2>
+          <ul className={h.benefits}>{BENEFITS.map(b => <li key={b}><CircleCheck size={22} aria-hidden="true" /><span>{b}</span></li>)}</ul>
+        </div>
+      </section>
 
-      <Section id="join" label="join-title" className={s.split}>
-        <div className={s.stack}>
+      <Section id="join" label="join-title" className={h.join}>
+        <div className={h.joinSide}>
           <div>
             <h2 id="join-title" className={s.h2}>انضم لفريقنا</h2>
             <p className={s.lead}>املأ النموذج وسنتواصل معك خلال 3 أيام عمل.</p>
           </div>
-          <div id="nvg" className={s.panel}>
-            <h3 className={s.h3}>المنصة الوطنية للعمل التطوعي</h3>
-            <p className={s.body}>الساعات الموثقة رسميًا: {official.nvgHours
-              ? <strong>{arNum(official.nvgHours)} ساعة{official.nvgAsOf && <> حتى <bdi dir="ltr">{official.nvgAsOf}</bdi></>}</strong>
-              : "تُعرض بعد التوثيق في المنصة."}</p>
-            {official.nvgUrl ? <External href={official.nvgUrl}>صفحة الجمعية في المنصة</External> : <Pending text="رابط الجمعية في المنصة قيد الإضافة" />}
+          <Steps vertical label="خطوات الانضمام" items={[
+            { title: "املأ النموذج", desc: "اختر المجال الذي يناسبك وعرّفنا بنفسك." },
+            { title: "نتواصل معك", desc: "خلال 3 أيام عمل من استلام طلبك." },
+            { title: "تبدأ مع الفريق", desc: "بحسب المجال الذي اخترته وحاجة الفريق." },
+          ]} />
+          <div id="nvg" className={h.nvg}>
+            <dl><dt>الساعات التطوعية الموثقة في المنصة الوطنية للعمل التطوعي</dt>
+            <dd>{official.nvgHours
+              ? <>{arNum(official.nvgHours)}<span>ساعة{official.nvgAsOf && <> حتى <bdi dir="ltr">{official.nvgAsOf}</bdi></>}</span></>
+              : <span>تُعرض بعد التوثيق في المنصة.</span>}</dd></dl>
+            <div>{official.nvgUrl ? <External href={official.nvgUrl}>صفحة الجمعية في المنصة</External> : <Pending text="رابط الجمعية في المنصة قيد الإضافة" />}</div>
           </div>
         </div>
 

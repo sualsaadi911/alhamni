@@ -1,7 +1,7 @@
 "use client";
-import type { CSSProperties } from "react";
 import Link from "next/link";
-import { Flag, Sparkles, Target, Users } from "lucide-react";
+import { BadgeCheck, CalendarDays, CircleCheck, Flag, Sparkles, Target, Users } from "lucide-react";
+import { Stats } from "@/components/site/blocks";
 import { IdentityCard } from "@/components/Official";
 import { Dash, PETAL_SHAPE } from "@/components/site/Bloom";
 import { arNum, realImg } from "@/components/site/content";
@@ -10,6 +10,7 @@ import { ACHIEVEMENTS, COURSES, DEPARTMENTS, INSTITUTIONAL, OPPORTUNITIES, SPACE
 import { Closing, Facts, Page, PageHeader, Photo, Section, SectionHead, SubNav, cx } from "@/components/site/ui";
 import s from "@/components/site/site.module.css";
 import g from "@/components/site/org.module.css";
+import h from "@/components/site/hub.module.css";
 
 /* ── عناصر مشتركة بين الرئيسية وصفحات التعريف ── */
 /** منظر تعبيري مربع لكل برنامج. */
@@ -178,14 +179,33 @@ export function AboutView() {
 }
 
 export function JourneyView() {
+  const last = TIMELINE.length - 1;
   return (
     <Page>
       <PageHeader title="رحلتنا" tone="navy" lead="رحلة جمعية ألهمني من 2020 إلى 2025." />
       <SubNav />
       <Section label="stations">
         <h2 id="stations" className={s.srOnly}>رحلة ألهمني</h2>
-        <ol className={g.stations}>
-          {TIMELINE.map(t => <li key={t.year}><p>{t.year}</p><div><h3>{t.title}</h3><p className={s.lead}>{t.desc}</p></div></li>)}
+        <nav className={g.rail} aria-label="سنوات الرحلة">
+          <ol>{TIMELINE.map(t => <li key={t.year}><a href={`#y${t.year}`}><span aria-hidden="true" /><bdi>{t.year}</bdi></a></li>)}</ol>
+        </nav>
+        <ol className={g.path}>
+          {TIMELINE.map((t, i) => (
+            <li key={t.year} id={`y${t.year}`} className={g.stop} data-last={i === last || undefined}>
+              <p className={g.stopYear}><bdi>{t.year}</bdi></p>
+              <span className={g.stopDot} aria-hidden="true" />
+              <div className={g.stopBody}>
+                <h3>{t.title}</h3>
+                <p>{t.desc}</p>
+                {i === last && (
+                  <dl className={g.stopFacts}>
+                    <div><dt>رقم التسجيل</dt><dd><bdi dir="ltr">{ORG.license}</bdi></dd></div>
+                    <div><dt>تاريخ التأسيس الرسمي</dt><dd>{ORG.founded}</dd></div>
+                  </dl>
+                )}
+              </div>
+            </li>
+          ))}
         </ol>
       </Section>
       <Closing title="الرحلة مستمرة" lead={ORG.slogan}
@@ -282,25 +302,34 @@ export function AchievementsView() {
     <Page>
       <PageHeader title="أثرنا وإنجازاتنا" lead={ORG.slogan} />
       <SubNav />
-      <section className={g.figureBand} aria-label="الإحصائية الرئيسية"><div className={s.wrap}><BigFigure /></div></section>
+      <section className={h.band} aria-label="أرقام موثقة">
+        <div className={s.wrap}>
+          <Stats tone="navy" items={[
+            { value: <bdi dir="ltr">{FIGURE.value}</bdi>, label: FIGURE.label },
+            { value: <bdi dir="ltr">{ORG.beneficiaries.toLocaleString("en-US")}+</bdi>, label: "مستفيدًا من برامج الجمعية" },
+            { value: arNum(VOLUNTEERING.hours), label: `ساعة تطوعية معتمدة حتى ${VOLUNTEERING.asOf}` },
+          ]} />
+        </div>
+      </section>
       <Section label="done">
         <SectionHead id="done" title="الإنجازات" href="/journey" link="رحلتنا بالأعوام" />
-        <ul className={g.achievements}>{ACHIEVEMENTS.map(a => <li key={a}>{a}</li>)}</ul>
+        <ul className={h.checks}>{ACHIEVEMENTS.map(a => <li key={a}><CircleCheck size={22} aria-hidden="true" /><span>{a}</span></li>)}</ul>
       </Section>
       <Section label="institutional" tone="mist">
-        <SectionHead id="institutional" title="الإنجازات المؤسسية" lead={`أكثر من ${ORG.beneficiaries.toLocaleString("en-US")} مستفيدًا من برامج الجمعية.`} />
-        <ul className={g.achievements}>{INSTITUTIONAL.map(a => <li key={a}>{a}</li>)}</ul>
+        <SectionHead id="institutional" title="الإنجازات المؤسسية" lead="خطوات التحول من مبادرة تطوعية إلى جمعية مرخصة." />
+        <ul className={h.checks}>{INSTITUTIONAL.map(a => <li key={a}><BadgeCheck size={22} aria-hidden="true" /><span>{a}</span></li>)}</ul>
       </Section>
       <Section label="volunteering">
         <SectionHead id="volunteering" title="العمل التطوعي"
           lead={`${arNum(VOLUNTEERING.hours)} ساعة تطوعية معتمدة في المنصة الوطنية للعمل التطوعي حتى ${VOLUNTEERING.asOf}، بعائد اقتصادي تقديري ${arNum(VOLUNTEERING.value)} ر.س (قيمة غير نقدية).`} />
-        <ul className={g.opps}>
+        <ul className={h.opps}>
           {OPPORTUNITIES.map(o => (
-            <li key={o.name}>
-              <p className={s.small}>{o.kind} · {o.period} · <span data-s={o.status}>{o.status}</span></p>
-              <h3>{o.name}</h3>
-              <p className={s.body}>{o.desc}</p>
-              <dl><div><dt>متطوعًا</dt><dd>{arNum(o.volunteers)}</dd></div><div><dt>ساعة</dt><dd>{arNum(o.hours)}</dd></div></dl>
+            <li key={o.name} className={h.card}>
+              <p className={h.oppHead}><span className={h.chip}>{o.kind}</span><span className={h.status} data-s={o.status}>{o.status}</span></p>
+              <h3 className={h.title}>{o.name}</h3>
+              <p className={h.meta}><CalendarDays size={16} aria-hidden="true" /> {o.period}</p>
+              <p className={h.desc}>{o.desc}</p>
+              <dl className={h.oppNums}><div><dt>متطوعًا</dt><dd>{arNum(o.volunteers)}</dd></div><div><dt>ساعة تطوعية</dt><dd>{arNum(o.hours)}</dd></div></dl>
             </li>
           ))}
         </ul>
@@ -317,33 +346,34 @@ export function AchievementsView() {
 /** «أ. رهف هزازي» و«رهف هزازي» شخص واحد: يُطابق الاسم دون اللقب. */
 const bare = (n: string) => n.trim().replace(/^(أ|د|م)\.\s*/, "");
 
-/** وردة الشعار الخماسية زخرفةً في ركن البطاقة. */
-const Rose = ({ className }: { className: string }) => (
-  <svg className={className} viewBox="-150 -150 300 300" aria-hidden="true" focusable="false">
-    {[0, 72, 144, 216, 288].map(r => <path key={r} d={PETAL_SHAPE} transform={`rotate(${r})`} />)}
-  </svg>
-);
-
-const MEMBER_TITLE = "عضو مجلس الإدارة";
-
-/** مقعد في المجلس: صورة العضو أو حرفه داخل بتلة، ثم الاسم والمنصب. */
-function Seat({ person, rank, n, i = 0 }: { person: Person; rank?: "chair" | "vice"; n?: number; i?: number }) {
+/** عقدة في شجرة المجلس: الصورة أو الحرف داخل دائرة، ثم الاسم والمنصب. */
+function OrgNode({ person, level }: { person: Person; level: 1 | 2 | 3 }) {
   const known = useSite().board.find(m => bare(m.name) === bare(person.name) && m.status === "نشط");
   const src = realImg(known?.img);
-  const Tag = rank ? "article" : "li";
   return (
-    <Tag className={g.seat} data-rank={rank} style={{ "--i": i } as CSSProperties}>
-      {rank && <Rose className={g.seatRose} />}
-      <span className={g.leaf} aria-hidden="true">
+    <div className={g.ocNode} data-level={level}>
+      <span className={g.ocAvatar} aria-hidden="true">
         {src ? <Photo src={src} alt="" width={160} height={160} /> : <span>{bare(person.name).charAt(0)}</span>}
       </span>
-      <div className={g.seatText}>
-        {rank ? <p className={g.seatRank}>{person.title}</p> : n !== undefined && <p className={g.seatNum} aria-hidden="true">{String(n).padStart(2, "0")}</p>}
-        <h3 className={g.seatName}>{person.name}</h3>
-        {!rank && person.title !== MEMBER_TITLE && <p className={g.seatTitle}>{person.title}</p>}
-        {rank && known?.bio && <p className={g.seatBio}>{known.bio}</p>}
+      <div className={g.ocText}>
+        <h3 className={g.ocName}>{person.name}</h3>
+        <p className={g.ocTitle}>{person.title}</p>
       </div>
-    </Tag>
+    </div>
+  );
+}
+
+/** نبذة الرئيس ونائبه من لوحة التحكم، خارج الشجرة كي لا تقطع خطوطها. */
+function LeadBios({ people }: { people: Person[] }) {
+  const board = useSite().board;
+  const bios = people
+    .map(p => ({ p, bio: board.find(m => bare(m.name) === bare(p.name) && m.status === "نشط")?.bio }))
+    .filter(x => x.bio);
+  if (!bios.length) return null;
+  return (
+    <ul className={g.ocBios}>
+      {bios.map(({ p, bio }) => <li key={p.name}><p className={g.ocBiosWho}><strong>{p.name}</strong><span>{p.title}</span></p><p>{bio}</p></li>)}
+    </ul>
   );
 }
 
@@ -355,16 +385,14 @@ export function BoardView() {
       <SubNav />
       <Section label="directors">
         <SectionHead id="directors" title="تشكيل المجلس" lead={`${arNum(DIRECTORS.length)} أعضاء يرسمون توجه الجمعية ويتابعون أداءها.`} href="/structure" link="الهيكل التنظيمي واللجان" />
-        <div className={g.council}>
-          <div className={g.heads}>
-            <Seat person={chair} rank="chair" />
-            <Seat person={vice} rank="vice" i={1} />
-          </div>
-          <section aria-labelledby="board-members">
-            <h3 id="board-members" className={g.councilLabel}><span>أعضاء المجلس</span><span>{arNum(rest.length)} أعضاء</span></h3>
-            <ol className={g.seats}>{rest.map((m, k) => <Seat key={m.name} person={m} n={k + 1} i={k + 2} />)}</ol>
-          </section>
+        <div className={g.oc}>
+          <div className={g.ocLevel}><OrgNode person={chair} level={1} /></div>
+          <div className={g.ocLevel}><OrgNode person={vice} level={2} /></div>
+          <ol className={g.ocRow} aria-label={`أعضاء المجلس: ${arNum(rest.length)} أعضاء`}>
+            {rest.map(m => <li key={m.name}><OrgNode person={m} level={3} /></li>)}
+          </ol>
         </div>
+        <LeadBios people={[chair, vice]} />
       </Section>
       <Closing title="انضم إلى الفريق" lead="الباب مفتوح لمن يريد أن يشارك بوقته وخبرته في تنمية القدرات البشرية."
         action={<Link href="/volunteer" className={s.btn}>تطوع معنا</Link>}
@@ -384,66 +412,84 @@ function Leads({ people }: { people: Person[] }) {
   );
 }
 
-/** بطاقة كيان موحدة الارتفاع: النوع والحجم، الاسم، الوصف، ثم القيادة في الأسفل. */
-function UnitCard({ unit, compact }: { unit: Unit; compact?: boolean }) {
+/** ترتيب الكيانات بحسب نوعها، دون افتراض تبعية لم ترد في الهيكل المعتمد. */
+const ORDER: Unit["kind"][] = ["إدارة", "قسم", "وحدة", "لجنة"];
+const KIND_LABEL: Record<Unit["kind"], [string, string]> = { "إدارة": ["إدارة", "الإدارات"], "مجموعة": ["مجموعة", "المجموعات"], "قسم": ["قسم", "الأقسام"], "وحدة": ["وحدة", "الوحدات"], "لجنة": ["لجنة", "اللجان"] };
+const ATTACHED = ["أمانة الإدارة التنفيذية", "نخبة القادة"];
+const unitId = (u: Unit) => `u-${DEPARTMENTS.indexOf(u)}`;
+
+/** صف في دليل الكيانات: الاسم والوصف، ثم القيادة، ثم الحجم. */
+function Entry({ unit, withKind }: { unit: Unit; withKind?: boolean }) {
+  const meta = [withKind && KIND_LABEL[unit.kind][0], unit.size > 0 && size(unit.size)].filter(Boolean).join(" · ");
   return (
-    <article className={g.unitCard} data-kind={unit.kind} data-compact={compact || undefined}>
-      <p className={g.unitMeta}><span className={g.unitTag}>{unit.kind}</span>{unit.size > 0 && <span>{size(unit.size)}</span>}</p>
-      <h3 className={g.unitName}>{unit.name}</h3>
-      <p className={g.unitDesc}>{unit.desc}</p>
-      <div className={g.unitFoot}>
+    <li id={unitId(unit)} className={g.entry}>
+      <div className={g.entryHead}>
+        <h4>{unit.name}</h4>
+        {meta && <p className={g.entryMeta}>{meta}</p>}
+        <p className={g.entryDesc}>{unit.desc}</p>
+      </div>
+      <div className={g.entryLeads}>
         {unit.people.length
           ? <Leads people={unit.people} />
-          : <p className={s.pending}>{unit.size ? "لم تُسند القيادة بعد" : "تُضاف القيادة والأعضاء لاحقًا"}</p>}
+          : <p className={g.entryPending}>{unit.size ? "لم تُسند القيادة بعد" : "تُضاف القيادة والأعضاء لاحقًا"}</p>}
       </div>
-    </article>
+    </li>
   );
 }
 
-/** ترتيب الكيانات بحسب نوعها، دون افتراض تبعية لم ترد في الهيكل المعتمد. */
-const ORDER: Unit["kind"][] = ["إدارة", "قسم", "وحدة", "لجنة"];
-const KIND_LABEL: Record<string, [string, string]> = { "إدارة": ["إدارة", "إدارات"], "قسم": ["قسم", "أقسام"], "وحدة": ["وحدة", "وحدات"], "لجنة": ["لجنة", "لجان"] };
-const ATTACHED = ["أمانة الإدارة التنفيذية", "نخبة القادة"];
+function EntryGroup({ id, title, units, withKind }: { id: string; title: string; units: Unit[]; withKind?: boolean }) {
+  return (
+    <section className={g.entryGroup} aria-labelledby={id}>
+      <h3 id={id} className={g.entryGroupTitle}>{title} <span>{arNum(units.length)}</span></h3>
+      <ul>{units.map(u => <Entry key={u.name} unit={u} withKind={withKind} />)}</ul>
+    </section>
+  );
+}
 
 export function StructureView() {
   const [exec, ...units] = DEPARTMENTS;
   const attached = units.filter(u => ATTACHED.includes(u.name));
-  const rest = units.filter(u => !ATTACHED.includes(u.name)).sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind));
-  const counts = ORDER.map(k => [k, rest.filter(u => u.kind === k).length] as const).filter(([, n]) => n > 0);
+  const rest = units.filter(u => !ATTACHED.includes(u.name));
+  const groups = ORDER.map(kind => ({ kind, units: rest.filter(u => u.kind === kind) })).filter(x => x.units.length > 0);
   return (
     <Page>
       <PageHeader title="الهيكل التنظيمي واللجان" lead="الإدارات والأقسام والوحدات واللجان، وقياداتها بحسب الهيكل المعتمد." />
       <SubNav />
-      <Section label="leadership">
-        <SectionHead id="leadership" title="القيادة" lead="مجلس الإدارة يرسم التوجه، والإدارة التنفيذية تقود العمل اليومي." />
-        <div className={g.orgTop}>
-          <Link href="/board" className={g.boardLink}>
-            <span className={g.unitTag}>مجلس الإدارة</span>
-            <strong>{DIRECTORS[0].name.replace(/^(أ|د|م)\.\s*/, "")}</strong>
-            <span>{DIRECTORS[0].title} · {arNum(DIRECTORS.length)} أعضاء</span>
+      <Section label="map">
+        <SectionHead id="map" title="الخريطة التنظيمية" lead="مجلس الإدارة يرسم التوجه، والإدارة التنفيذية تقود العمل اليومي." />
+        <div className={g.chart}>
+          <Link href="/board" className={cx(g.cNode, g.cBoard)}>
+            <strong>مجلس الإدارة</strong>
+            <span>{arNum(DIRECTORS.length)} أعضاء · برئاسة {bare(DIRECTORS[0].name)}</span>
             <Dash />
           </Link>
-          <span className={g.stem} aria-hidden="true" />
-          <section className={g.execCard} aria-labelledby="exec">
-            <div className={g.execHead}>
-              <p className={g.unitMeta}><span className={g.unitTag}>{exec.kind}</span><span>{size(exec.size)}</span></p>
-              <h3 id="exec" className={g.unitName}>{exec.name}</h3>
-              <p className={g.unitDesc}>{exec.desc}</p>
-            </div>
-            <Leads people={exec.people} />
-          </section>
-          {attached.length > 0 && (
-            <>
-              <span className={g.stem} aria-hidden="true" />
-              <div className={g.attachedRow}>{attached.map(u => <UnitCard key={u.name} unit={u} compact />)}</div>
-            </>
-          )}
+          <div className={g.cExecRow}>
+            <a href={`#${unitId(exec)}`} className={cx(g.cNode, g.cExec)}><strong>{exec.name}</strong><span>{size(exec.size)}</span></a>
+            {attached.map(u => (
+              <a key={u.name} href={`#${unitId(u)}`} className={cx(g.cNode, g.cSide)}>
+                <strong>{u.name}</strong><span>{KIND_LABEL[u.kind][0]} ملحقة · {size(u.size)}</span>
+              </a>
+            ))}
+          </div>
+          <ul className={g.cGroups}>
+            {groups.map(gr => (
+              <li key={gr.kind}>
+                <div className={g.cGroup}>
+                  <p className={g.cGroupHead}>{KIND_LABEL[gr.kind][1]} <span>{arNum(gr.units.length)}</span></p>
+                  <ul>{gr.units.map(u => <li key={u.name}><a href={`#${unitId(u)}`}>{u.name}</a></li>)}</ul>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       </Section>
       <Section label="units" tone="mist">
         <SectionHead id="units" title="الأقسام والوحدات واللجان"
-          lead={counts.map(([k, n]) => `${arNum(n)} ${n === 1 ? KIND_LABEL[k][0] : KIND_LABEL[k][1]}`).join(" · ")} />
-        <ul className={g.unitGrid}>{rest.map(u => <li key={u.name}><UnitCard unit={u} /></li>)}</ul>
+          lead={groups.map(({ kind, units: us }) => `${arNum(us.length)} ${us.length === 1 ? KIND_LABEL[kind][0] : KIND_LABEL[kind][1].replace(/^ال/, "")}`).join(" · ")} />
+        <div className={g.entries}>
+          <EntryGroup id="g-exec" title="الإدارة التنفيذية وما يتبعها" units={[exec, ...attached]} withKind />
+          {groups.map(gr => <EntryGroup key={gr.kind} id={`g-${gr.kind}`} title={KIND_LABEL[gr.kind][1]} units={gr.units} />)}
+        </div>
       </Section>
       <Closing title="انضم إلى الفريق" lead="شارك بوقتك وخبرتك في برامجنا."
         action={<Link href="/volunteer" className={s.btn}>تطوع معنا</Link>}
