@@ -47,7 +47,6 @@ export default function Footer() {
           <div><span>البريد</span><a href={`mailto:${email}`} dir="ltr">{email}</a></div>
           <div><span>الهاتف</span><a href={`tel:${phone.replace(/\s/g, "")}`} dir="ltr">{phone}</a></div>
           {SOCIAL.map(x => <div key={x.href}><span>{x.label}</span><a href={x.href} target="_blank" rel="noopener noreferrer" dir="ltr">{x.handle}</a></div>)}
-          <div><span>حساب التواصل</span><p dir="ltr">{ORG.handle}</p></div>
           <div><span>الموقع</span><p>{[o.nationalAddress, o.city, "المملكة العربية السعودية"].filter(Boolean).join("، ")}</p></div>
         </address>
 

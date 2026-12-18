@@ -25,6 +25,7 @@ export const arNum = (n: number) => arabic.format(n);
 export const arYear = (n: number) => String(n);
 
 export const SOCIAL = [
-  { href: "https://instagram.com/alhumani_", label: "إنستغرام", handle: "@alhumani_" },
-  { href: "https://x.com/alhumani_", label: "منصة إكس", handle: "@alhumani_" },
+  { href: "https://www.instagram.com/alhimni_org/", label: "إنستغرام", handle: "@alhimni_org" },
+  { href: "https://x.com/Alhimni_org", label: "منصة إكس", handle: "@Alhimni_org" },
+  { href: "https://www.linkedin.com/company/alhimni/", label: "لينكدإن", handle: "Alhimni" },
 ] as const;

@@ -28,7 +28,6 @@ export default function Contact() {
             <li><a href={`mailto:${email}`}><span>البريد الإلكتروني</span><strong dir="ltr">{email}</strong></a></li>
             <li><a href={`tel:${phone.replace(/\s/g, "")}`}><span>الهاتف</span><strong dir="ltr">{phone}</strong></a></li>
             {SOCIAL.map(x => <li key={x.href}><a href={x.href} target="_blank" rel="noopener noreferrer"><span>{x.label}</span><strong dir="ltr">{x.handle}</strong></a></li>)}
-            <li><div><span>حساب التواصل</span><strong dir="ltr">{ORG.handle}</strong></div></li>
             <li><Link href="/services"><span>خدمة إضافية</span><strong>{ORG.designService}</strong></Link></li>
             <li><div><span>أوقات العمل</span><strong>الأحد – الخميس، 8ص – 4م</strong></div></li>
             <li><div><span>العنوان الوطني والمدينة</span><strong>{[o.city, o.nationalAddress].filter(Boolean).join("، ") || "يُنشر بعد اعتماده"}</strong></div></li>
