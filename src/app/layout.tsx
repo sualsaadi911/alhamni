@@ -21,23 +21,29 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: "جمعية ألهمني لتنمية القدرات الشبابية", template: "%s | جمعية ألهمني" },
   description: ORG.brief,
-  icons: { icon: "/logo.png" },
-  openGraph: { type: "website", locale: "ar_SA", siteName: "جمعية ألهمني", images: ["/logo-wide-blue.png"] },
+  openGraph: { type: "website", locale: "ar_SA", siteName: "جمعية ألهمني" },
+  twitter: { card: "summary_large_image", site: "@Alhimni_org" },
 };
 
 /** بيانات الجمعية لمحركات البحث (بطاقة المنظمة في نتائج قوقل). */
-const ORG_LD = {
+const ORG_LD = [{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "جمعية ألهمني",
+  alternateName: ["ألهمني", "Alhimni"],
+  url: SITE_URL,
+}, {
   "@context": "https://schema.org",
   "@type": "NGO",
   name: ORG.name,
   alternateName: ["جمعية ألهمني", "ألهمني", "Alhimni"],
   url: SITE_URL,
-  logo: `${SITE_URL}/logo.png`,
+  logo: `${SITE_URL}/icon1.png`,
   description: ORG.brief,
   foundingDate: "2025-11-04",
   areaServed: "SA",
   sameAs: SOCIAL.map(s => s.href),
-};
+}];
 
 export const viewport: Viewport = { themeColor: "#091F5B" };
 
