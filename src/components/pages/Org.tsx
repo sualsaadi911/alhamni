@@ -1,4 +1,5 @@
 "use client";
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { Flag, Sparkles, Target, Users } from "lucide-react";
 import { IdentityCard } from "@/components/Official";
@@ -316,14 +317,33 @@ export function AchievementsView() {
 /** «أ. رهف هزازي» و«رهف هزازي» شخص واحد: يُطابق الاسم دون اللقب. */
 const bare = (n: string) => n.trim().replace(/^(أ|د|م)\.\s*/, "");
 
-function Member({ name, title, big }: Person & { big?: boolean }) {
-  const known = useSite().board.find(m => bare(m.name) === bare(name) && m.status === "نشط");
+/** وردة الشعار الخماسية زخرفةً في ركن البطاقة. */
+const Rose = ({ className }: { className: string }) => (
+  <svg className={className} viewBox="-150 -150 300 300" aria-hidden="true" focusable="false">
+    {[0, 72, 144, 216, 288].map(r => <path key={r} d={PETAL_SHAPE} transform={`rotate(${r})`} />)}
+  </svg>
+);
+
+const MEMBER_TITLE = "عضو مجلس الإدارة";
+
+/** مقعد في المجلس: صورة العضو أو حرفه داخل بتلة، ثم الاسم والمنصب. */
+function Seat({ person, rank, n, i = 0 }: { person: Person; rank?: "chair" | "vice"; n?: number; i?: number }) {
+  const known = useSite().board.find(m => bare(m.name) === bare(person.name) && m.status === "نشط");
   const src = realImg(known?.img);
+  const Tag = rank ? "article" : "li";
   return (
-    <li className={big ? s.leader : s.person}>
-      <span className={s.avatar} aria-hidden="true">{src ? <Photo src={src} alt="" width={96} height={96} /> : name.replace(/^(أ|د|م)\.\s*/, "").charAt(0)}</span>
-      <div className={s.who}><strong>{name}</strong>{title && <span className={s.small}>{title}</span>}{big && known?.bio && <p className={s.body}>{known.bio}</p>}</div>
-    </li>
+    <Tag className={g.seat} data-rank={rank} style={{ "--i": i } as CSSProperties}>
+      {rank && <Rose className={g.seatRose} />}
+      <span className={g.leaf} aria-hidden="true">
+        {src ? <Photo src={src} alt="" width={160} height={160} /> : <span>{bare(person.name).charAt(0)}</span>}
+      </span>
+      <div className={g.seatText}>
+        {rank ? <p className={g.seatRank}>{person.title}</p> : n !== undefined && <p className={g.seatNum} aria-hidden="true">{String(n).padStart(2, "0")}</p>}
+        <h3 className={g.seatName}>{person.name}</h3>
+        {!rank && person.title !== MEMBER_TITLE && <p className={g.seatTitle}>{person.title}</p>}
+        {rank && known?.bio && <p className={g.seatBio}>{known.bio}</p>}
+      </div>
+    </Tag>
   );
 }
 
@@ -334,15 +354,15 @@ export function BoardView() {
       <PageHeader tone="navy" title="مجلس الإدارة" lead={`أعضاء مجلس إدارة ${ORG.name}.`} />
       <SubNav />
       <Section label="directors">
-        <SectionHead id="directors" title="تشكيل المجلس" href="/structure" link="الهيكل التنظيمي واللجان" />
-        <div className={g.tree}>
-          <div className={g.node} data-lead><ul className={g.people}><Member {...chair} /></ul></div>
-          <span className={g.stem} aria-hidden="true" />
-          <div className={g.node}><ul className={g.people}><Member {...vice} /></ul></div>
-          <span className={g.stem} aria-hidden="true" />
-          <section className={cx(g.node, g.nodeWide)} aria-labelledby="board-members">
-            <h3 id="board-members" className={g.nodeTitle}>أعضاء المجلس <span>{arNum(rest.length)} أعضاء</span></h3>
-            <ul className={g.grid}>{rest.map(m => <Member key={m.name} {...m} />)}</ul>
+        <SectionHead id="directors" title="تشكيل المجلس" lead={`${arNum(DIRECTORS.length)} أعضاء يرسمون توجه الجمعية ويتابعون أداءها.`} href="/structure" link="الهيكل التنظيمي واللجان" />
+        <div className={g.council}>
+          <div className={g.heads}>
+            <Seat person={chair} rank="chair" />
+            <Seat person={vice} rank="vice" i={1} />
+          </div>
+          <section aria-labelledby="board-members">
+            <h3 id="board-members" className={g.councilLabel}><span>أعضاء المجلس</span><span>{arNum(rest.length)} أعضاء</span></h3>
+            <ol className={g.seats}>{rest.map((m, k) => <Seat key={m.name} person={m} n={k + 1} i={k + 2} />)}</ol>
           </section>
         </div>
       </Section>
