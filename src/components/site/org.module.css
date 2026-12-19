@@ -202,7 +202,7 @@
 
 /* نبذة الرئاسة تحت الشجرة */
 .ocBios { display: grid; gap: var(--gap); margin-top: clamp(3rem, 6vw, 4.5rem); padding-top: clamp(2rem, 4vw, 3rem); border-top: 1px solid var(--line); }
-@media (min-width: 800px) { .ocBios { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 760px) { .ocBios { grid-template-columns: 1fr 1fr; } }
 .ocBios > li { display: grid; gap: 0.5rem; align-content: start; line-height: 1.9; color: var(--text); }
 .ocBiosWho { display: grid; gap: 0.125rem; line-height: 1.5; }
 .ocBiosWho strong { font-size: 1.0625rem; font-weight: 600; color: var(--deep); }
@@ -254,7 +254,7 @@
 @keyframes wireFill { from { transform: scaleY(0); } }
 @keyframes dotLit { from { background: #fff; box-shadow: 0 0 0 0.375rem #fff, inset 0 0 0 2px var(--brand); } }
 
-@media (max-width: 699px) {
+@media (max-width: 639px) {
   .path { --gut: 2rem; --dy: 1.2rem; --dot: 1rem; }
   .stop { grid-template-columns: var(--gut) minmax(0, 1fr); column-gap: 0.75rem; }
   .stop::before, .stop::after { inset-inline-start: calc(var(--gut) / 2); }
@@ -280,9 +280,8 @@
 .cSide { grid-row: 1; align-self: center; border-style: dashed; border-color: var(--control); }
 .cSide:nth-child(2) { grid-column: 1; }
 .cSide:nth-child(3) { grid-column: 3; }
-.cSide::after { content: ""; position: absolute; top: 50%; width: var(--side); border-top: var(--w) dashed var(--wire); translate: 0 -50%; }
-.cSide:nth-child(2)::after { inset-inline-end: calc(var(--side) * -1 - 1px); }
-.cSide:nth-child(3)::after { inset-inline-start: calc(var(--side) * -1 - 1px); }
+/* الوصلة المتقطعة عنصر في الشبكة نفسها خلف البطاقات، فتظهر في الفراغ بينها فقط */
+.cExecRow::after { content: ""; z-index: -1; grid-row: 1; grid-column: 1 / -1; align-self: center; margin-inline: 12%; border-top: var(--w) dashed var(--wire); }
 
 .cGroups { position: relative; display: grid; width: 100%; }
 .cGroups > li { position: relative; display: grid; align-content: start; }
@@ -301,7 +300,7 @@
   .cGroup a:hover::before { background: var(--brand); }
 }
 
-@media (min-width: 1000px) {
+@media (min-width: 980px) {
   .cGroups { grid-template-columns: repeat(4, 1fr); }
   .cGroups > li { padding: var(--drop) 0.625rem 0; }
   .cGroups > li::before { content: ""; position: absolute; top: 0; left: 50%; width: var(--w); height: var(--drop); background: var(--wire); translate: -50% 0; }
@@ -309,16 +308,14 @@
   .cGroups > li:first-child::after { inset-inline-start: 50%; }
   .cGroups > li:last-child::after { inset-inline-end: 50%; }
 }
-@media (max-width: 999px) {
+@media (max-width: 979px) {
   .chart { --side: 2.5rem; --x: 1.25rem; }
   .cExecRow { grid-template-columns: 1fr 1fr; row-gap: 1.25rem; width: min(100%, 36rem); }
   .cExec { grid-column: 1 / -1; }
   .cSide { grid-row: 2; }
   .cSide:nth-child(2) { grid-column: 1; }
   .cSide:nth-child(3) { grid-column: 2; }
-  .cSide::after { width: calc(var(--side) / 2); }
-  .cSide:nth-child(2)::after { inset-inline-end: calc(var(--side) / -2 - 1px); }
-  .cSide:nth-child(3)::after { inset-inline-start: calc(var(--side) / -2 - 1px); }
+  .cExecRow::after { grid-row: 2; margin-inline: 25%; }
   .cGroups { gap: 1rem; width: min(100%, 36rem); padding-top: 1.5rem; padding-inline-start: calc(var(--x) * 2); }
   .cGroups::before { content: ""; position: absolute; top: 0; inset-inline-start: var(--x); inset-inline-end: 50%; height: var(--w); margin-inline-end: -1px; background: var(--wire); }
   .cGroups > li::before { content: ""; position: absolute; top: 1.5rem; inset-inline-start: calc(var(--x) * -1); width: var(--x); height: var(--w); background: var(--wire); translate: 0 -50%; }
@@ -343,7 +340,7 @@
 .leads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem 1.5rem; }
 .leads dt { font-size: 0.8125rem; line-height: 1.6; color: var(--text); }
 .leads dd { font-size: 1rem; font-weight: 600; line-height: 1.6; color: var(--deep); }
-@media (min-width: 800px) {
+@media (min-width: 760px) {
   .entry { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; }
   .entryLeads { padding-inline-start: 2.5rem; border-inline-start: 1px solid var(--line); min-height: 100%; }
 }

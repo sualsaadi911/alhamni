@@ -65,7 +65,7 @@ export default function Volunteer() {
                 <h3 className={h.title}>{r.title}</h3>
                 <p className={h.desc}>{r.desc}</p>
                 <button type="button" className={h.roleBtn} aria-pressed={on} onClick={() => choose(r.title)}>
-                  {on ? <><Check size={18} aria-hidden="true" /> الدور المختار</> : <>اختر هذا الدور <Dash /></>}
+                  {on ? <><Check size={18} aria-hidden="true" /> الدور المختار</> : <>اختيار الدور <Dash /></>}
                   <span className={s.srOnly}>: {r.title}</span>
                 </button>
               </li>
