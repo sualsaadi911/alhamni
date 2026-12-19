@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronLeft, Share2 } from "lucide-react";
 import { Dash, Light, Mark } from "./Bloom";
-import { useBrand } from "./data";
+import { useBrand, useNavLabel } from "./data";
 import { GROUPS, isCurrent } from "./nav";
 import { arNum } from "./content";
 import s from "./site.module.css";
@@ -98,6 +98,7 @@ export function PageHeader({ title, lead, tone = "mist", crumbs = [], meta, chil
 /** روابط الصفحات الشقيقة في القسم نفسه. */
 export function SubNav() {
   const pathname = usePathname() ?? "";
+  const label = useNavLabel();
   const list = useRef<HTMLUListElement>(null);
   useEffect(() => {
     const ul = list.current, a = ul?.querySelector<HTMLElement>("[aria-current]");
@@ -110,7 +111,7 @@ export function SubNav() {
     <nav className={s.subnav} aria-label={group.label}>
       <ul ref={list} className={s.wrap}>
         {group.links.map(l => (
-          <li key={l.href}><Link href={l.href} aria-current={isCurrent(pathname, l.href) ? "page" : undefined}>{l.label}</Link></li>
+          <li key={l.href}><Link href={l.href} aria-current={isCurrent(pathname, l.href) ? "page" : undefined}>{label(l)}</Link></li>
         ))}
       </ul>
     </nav>

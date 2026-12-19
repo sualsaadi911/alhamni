@@ -2,17 +2,17 @@
 import { useEffect, useState } from "react";
 import { Check, Copy, Download, ExternalLink } from "lucide-react";
 import { FAQS, published } from "@/lib/official";
-import { useSite } from "@/components/site/data";
+import { useOrg, useSite } from "@/components/site/data";
 import { Accordion, Facts } from "@/components/site/ui";
-import { ORG, VOLUNTEERING } from "@/components/site/org";
 import { arNum } from "@/components/site/content";
 import s from "@/components/site/site.module.css";
 
 /** الترخيص الرسمي قيمة أساسية، وما تعتمده لوحة التحكم يتقدم عليها. */
 export const useOfficial = () => {
   const o = published(useSite().settings.official);
-  return { ...o, license: o.license ?? ORG.license, stats: { ...o.stats, beneficiaries: o.stats.beneficiaries ?? ORG.beneficiaries },
-    nvgHours: o.nvgHours ?? VOLUNTEERING.hours, nvgAsOf: o.nvgHours ? o.nvgAsOf : VOLUNTEERING.asOf };
+  const { identity, volunteering } = useOrg();
+  return { ...o, license: o.license ?? identity.license, stats: { ...o.stats, beneficiaries: o.stats.beneficiaries ?? identity.beneficiaries },
+    nvgHours: o.nvgHours ?? volunteering.hours, nvgAsOf: o.nvgHours ? o.nvgAsOf : volunteering.asOf };
 };
 
 export const Pending = ({ text = "يُنشر بعد اعتماده" }: { text?: string }) => <span className={s.pending}>{text}</span>;
@@ -55,14 +55,15 @@ export const External = ({ href, children }: { href: string; children: React.Rea
 
 export function IdentityCard() {
   const o = useOfficial();
+  const { identity: org } = useOrg();
   return (
     <div id="official" className={s.panel}>
       <h2 className={s.h3}>البيانات الرسمية</h2>
       <Facts items={[
-        { label: "الاسم الرسمي", value: ORG.name },
+        { label: "الاسم الرسمي", value: org.name },
         { label: "رقم التسجيل", value: <bdi dir="ltr">{o.license}</bdi> },
-        { label: "تاريخ التأسيس", value: ORG.founded },
-        { label: "الرقم الوطني الموحد", value: <bdi dir="ltr">{ORG.unified}</bdi> },
+        { label: "تاريخ التأسيس", value: org.founded },
+        { label: "الرقم الوطني الموحد", value: <bdi dir="ltr">{org.unified}</bdi> },
         { label: "جهة الترخيص", value: o.licenseIssuer || <Pending /> },
         { label: "شهادة التسجيل والترخيص", value: <DocLink docKey="license" name="شهادة التسجيل" held /> },
         { label: "اللائحة الأساسية", value: <DocLink docKey="bylaws" name="اللائحة الأساسية" held /> },

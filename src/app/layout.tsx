@@ -13,20 +13,24 @@ import { ServicesProvider } from "@/lib/services-context";
 import { SnapshotProvider } from "@/components/site/data";
 import ErrorToast from "@/components/ErrorToast";
 import { loadPublic } from "@/lib/public-cms";
-import { ORG } from "@/components/site/org";
+import { resolveOrg } from "@/components/site/org-content";
 import { SITE_URL } from "@/lib/site-url";
 import { SOCIAL } from "@/components/site/content";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: { default: "جمعية ألهمني لتنمية القدرات الشبابية", template: "%s | جمعية ألهمني" },
-  description: ORG.brief,
-  openGraph: { type: "website", locale: "ar_SA", siteName: "جمعية ألهمني" },
-  twitter: { card: "summary_large_image", site: "@Alhimni_org" },
-};
+/** الوصف من النبذة المختصرة كما عدّلها مدير المحتوى، وإلا النص الرسمي. */
+export async function generateMetadata(): Promise<Metadata> {
+  const { identity } = resolveOrg((await loadPublic("settings"))?.settings?.org);
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: { default: "جمعية ألهمني لتنمية القدرات الشبابية", template: "%s | جمعية ألهمني" },
+    description: identity.brief,
+    openGraph: { type: "website", locale: "ar_SA", siteName: "جمعية ألهمني" },
+    twitter: { card: "summary_large_image", site: "@Alhimni_org" },
+  };
+}
 
 /** بيانات الجمعية لمحركات البحث (بطاقة المنظمة في نتائج قوقل). */
-const ORG_LD = [{
+const orgLd = ({ name, brief }: { name: string; brief: string }) => [{
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: "جمعية ألهمني",
@@ -35,11 +39,11 @@ const ORG_LD = [{
 }, {
   "@context": "https://schema.org",
   "@type": "NGO",
-  name: ORG.name,
+  name,
   alternateName: ["جمعية ألهمني", "ألهمني", "Alhimni"],
   url: SITE_URL,
   logo: `${SITE_URL}/icon1.png`,
-  description: ORG.brief,
+  description: brief,
   foundingDate: "2025-11-04",
   areaServed: "SA",
   sameAs: SOCIAL.map(s => s.href),
@@ -49,13 +53,14 @@ export const viewport: Viewport = { themeColor: "#091F5B" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const snapshot = await loadPublic("settings");
+  const { identity } = resolveOrg(snapshot?.settings?.org);
   return (
     <html lang="ar" dir="rtl" data-scroll-behavior="smooth">
       <head>
         <link rel="preload" href="/fonts/noto-kufi-arabic-arabic.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ORG_LD).replace(/</g, "\\u003c") }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgLd(identity)).replace(/</g, "\\u003c") }} />
         <AuthProvider>
           <CmsProvider>
             <TasksProvider>

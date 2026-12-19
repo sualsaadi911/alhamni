@@ -1,7 +1,7 @@
 "use client";
 import { useOfficial } from "@/components/Official";
 import Link from "next/link";
-import { ORG } from "@/components/site/org";
+import { useOrg } from "@/components/site/data";
 import { SOCIAL } from "@/components/site/content";
 import { Done, Failure, Field, Submit, TextArea, rules, useSiteForm } from "@/components/site/form";
 import { Page, PageHeader, Section } from "@/components/site/ui";
@@ -16,6 +16,7 @@ const CHECKS = {
 
 export default function Contact() {
   const o = useOfficial();
+  const { designService } = useOrg().identity;
   const email = o.email ?? FALLBACK_EMAIL, phone = o.phone || FALLBACK_PHONE;
   const form = useSiteForm(CHECKS, ({ name, email, phone, subject, message }) => submitForm("contact", { name, email, phone, subject, message }));
   return (
@@ -28,7 +29,7 @@ export default function Contact() {
             <li><a href={`mailto:${email}`}><span>البريد الإلكتروني</span><strong dir="ltr">{email}</strong></a></li>
             <li><a href={`tel:${phone.replace(/\s/g, "")}`}><span>الهاتف</span><strong dir="ltr">{phone}</strong></a></li>
             {SOCIAL.map(x => <li key={x.href}><a href={x.href} target="_blank" rel="noopener noreferrer"><span>{x.label}</span><strong dir="ltr">{x.handle}</strong></a></li>)}
-            <li><Link href="/services"><span>خدمة إضافية</span><strong>{ORG.designService}</strong></Link></li>
+            <li><Link href="/services"><span>خدمة إضافية</span><strong>{designService}</strong></Link></li>
             <li><div><span>أوقات العمل</span><strong>الأحد – الخميس، 8ص – 4م</strong></div></li>
             <li><div><span>العنوان الوطني والمدينة</span><strong>{[o.city, o.nationalAddress].filter(Boolean).join("، ") || "يُنشر بعد اعتماده"}</strong></div></li>
           </ul>

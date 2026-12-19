@@ -5,8 +5,10 @@ import { Stats } from "@/components/site/blocks";
 import { IdentityCard } from "@/components/Official";
 import { Dash, PETAL_SHAPE } from "@/components/site/Bloom";
 import { arNum, realImg } from "@/components/site/content";
-import { useSite } from "@/components/site/data";
-import { ACHIEVEMENTS, COURSES, DEPARTMENTS, INSTITUTIONAL, OPPORTUNITIES, SPACES, SPACE_SESSIONS, VOLUNTEERING, DIRECTORS, FIGURE, GOALS, MISSION, ORG, PROGRAMS, TIMELINE, VALUES, VISION, WHY, type Person, type Program, type Unit } from "@/components/site/org";
+import { useOrg, useSite } from "@/components/site/data";
+import type { Person, Program, Unit } from "@/components/site/org";
+import { sessionPoster } from "@/components/site/org-content";
+import { Poster } from "@/components/site/activity";
 import { Closing, Facts, Page, PageHeader, Photo, Section, SectionHead, SubNav, cx } from "@/components/site/ui";
 import s from "@/components/site/site.module.css";
 import g from "@/components/site/org.module.css";
@@ -34,9 +36,10 @@ function ProgramArt({ name }: { name: string }) {
 }
 
 function ProgramDoors() {
+  const { programs } = useOrg();
   return (
     <ul className={g.programs}>
-      {PROGRAMS.map(p => (
+      {programs.map(p => (
         <li key={p.slug}>
           <Link href={p.href}>
             <ProgramArt name={p.name} />
@@ -85,16 +88,17 @@ function CourseArt({ i }: { i: number }) {
 
 /** مساحات ألهمني والدورات المساندة، مقسومة داخلية وخارجية. */
 function MoreActivities() {
+  const { spaces, courses } = useOrg();
   return (
     <>
-      <Link className={g.spaces} href={SPACES.href}>
-        <span><strong>{SPACES.name}</strong><span>{SPACES.desc}</span></span><Dash />
+      <Link className={g.spaces} href={spaces.href}>
+        <span><strong>{spaces.name}</strong><span>{spaces.desc}</span></span><Dash />
       </Link>
       <div className={g.courses}>
         {(["خارجية", "داخلية"] as const).map(scope => (
           <section key={scope} aria-labelledby={`courses-${scope}`}>
             <h3 id={`courses-${scope}`}>{scope === "خارجية" ? "برامج ومبادرات للجمهور" : "دورات داخلية لفريق الجمعية"}</h3>
-            <ul>{COURSES.filter(c => c.scope === scope).map((c, i) => <li key={c.name}><CourseArt i={i} /><span>{c.name}</span></li>)}</ul>
+            <ul>{courses.filter(c => c.scope === scope).map((c, i) => <li key={i}><CourseArt i={i} /><span>{c.name}</span></li>)}</ul>
           </section>
         ))}
       </div>
@@ -103,20 +107,22 @@ function MoreActivities() {
 }
 
 export function Why() {
+  const { why } = useOrg();
   return (
     <section className={cx(s.section, s.navy, g.whyWrap)} aria-labelledby="why-us">
       <div className={cx(s.wrap, g.whyGrid)}>
         <h2 id="why-us" className={s.h2}>لماذا ألهمني؟</h2>
-        <ul className={g.why}>{WHY.map((w, i) => { const Icon = WHY_ICONS[i % WHY_ICONS.length]; return <li key={w}><span aria-hidden="true"><Icon size={22} /></span><p>{w}</p></li>; })}</ul>
+        <ul className={g.why}>{why.map((w, i) => { const Icon = WHY_ICONS[i % WHY_ICONS.length]; return <li key={i}><span aria-hidden="true"><Icon size={22} /></span><p>{w}</p></li>; })}</ul>
       </div>
     </section>
   );
 }
 
 export function BigFigure() {
+  const { figure } = useOrg();
   return (
     <div className={g.figure}>
-      <p><bdi dir="ltr">{FIGURE.value}</bdi> <span>{FIGURE.label}</span></p>
+      <p><bdi dir="ltr">{figure.value}</bdi> <span>{figure.label}</span></p>
     </div>
   );
 }
@@ -124,47 +130,48 @@ export function BigFigure() {
 /* ── من نحن ── */
 export function AboutView() {
   const { settings } = useSite();
+  const { identity: o, statement, goals, values, timeline } = useOrg();
   const img = realImg(settings.aboutImageUrl);
   return (
     <Page>
-      <PageHeader title="من نحن" lead={ORG.name} meta={<p className={g.slogan}>{ORG.slogan}</p>} />
+      <PageHeader title="من نحن" lead={o.name} meta={<p className={g.slogan}>{o.slogan}</p>} />
       <SubNav />
       <Section label="story" className={s.storyGrid}>
-        {img && <Photo src={img} width={1280} height={548} alt={ORG.name} />}
+        {img && <Photo src={img} width={1280} height={548} alt={o.name} />}
         <div>
           <h2 id="story" className={s.blockTitle}>النبذة التعريفية</h2>
-          <p className={s.story}>{ORG.about[0]}</p>
+          <p className={s.story}>{o.story}</p>
         </div>
         <div className={s.prose}>
-          <p>{ORG.about[1]}</p>
+          <p>{o.storyMore}</p>
           <Facts items={[
-            { label: "التوجه العام", value: ORG.direction },
-            { label: "رقم التسجيل", value: <bdi dir="ltr">{ORG.license}</bdi> },
-            { label: "تاريخ التأسيس الرسمي", value: ORG.founded },
-            { label: "الرقم الوطني الموحد", value: <bdi dir="ltr">{ORG.unified}</bdi> },
+            { label: "التوجه العام", value: o.direction },
+            { label: "رقم التسجيل", value: <bdi dir="ltr">{o.license}</bdi> },
+            { label: "تاريخ التأسيس الرسمي", value: o.founded },
+            { label: "الرقم الوطني الموحد", value: <bdi dir="ltr">{o.unified}</bdi> },
           ]} />
         </div>
       </Section>
 
       <section className={s.creedPair} aria-label="الرؤية والرسالة">
-        <div><h2>رؤيتنا</h2><p>{VISION}</p></div>
-        <div><h2>رسالتنا</h2><p>{MISSION}</p></div>
+        <div><h2>رؤيتنا</h2><p>{statement.vision}</p></div>
+        <div><h2>رسالتنا</h2><p>{statement.mission}</p></div>
       </section>
 
       <Section label="goals">
         <SectionHead id="goals" title="أهداف الجمعية" />
         <ol className={s.goals}>
-          {GOALS.map(x => <li key={x.title}><div><p className={s.small}>{x.label}</p><h3 className={s.h3}>{x.title}</h3></div><p className={s.body}>{x.desc}</p></li>)}
+          {goals.map((x, i) => <li key={i}><div><p className={s.small}>{x.label}</p><h3 className={s.h3}>{x.title}</h3></div><p className={s.body}>{x.desc}</p></li>)}
         </ol>
       </Section>
       <Section tone="mist" label="values">
         <SectionHead id="values" title="قيمنا المؤسسية" />
-        <ul className={s.values}>{VALUES.map(v => <li key={v.title}><h3>{v.title}</h3><p className={s.body}>{v.desc}</p></li>)}</ul>
+        <ul className={s.values}>{values.map((v, i) => <li key={i}><h3>{v.title}</h3><p className={s.body}>{v.desc}</p></li>)}</ul>
       </Section>
       <Why />
       <Section label="journey">
-        <SectionHead id="journey" title="رحلة ألهمني" lead="من رحلة تطوعية عام 2020 إلى جمعية مرخصة عام 2025." href="/journey" link="اقرأ رحلتنا كاملة" />
-        <ol className={g.teaser}>{TIMELINE.map(t => <li key={t.year}><strong>{t.year}</strong><span>{t.title}</span></li>)}</ol>
+        <SectionHead id="journey" title="رحلة ألهمني" lead={`من رحلة تطوعية عام ${timeline[0].year} إلى جمعية مرخصة عام ${timeline[timeline.length - 1].year}.`} href="/journey" link="اقرأ رحلتنا كاملة" />
+        <ol className={g.teaser}>{timeline.map((t, i) => <li key={i}><strong>{t.year}</strong><span>{t.title}</span></li>)}</ol>
       </Section>
       <Section tone="mist"><IdentityCard /></Section>
       <Closing title="أنت جزء من هذه الرسالة" lead="انضم إلينا كمتطوع أو تابعنا على منصات التواصل."
@@ -179,19 +186,20 @@ export function AboutView() {
 }
 
 export function JourneyView() {
-  const last = TIMELINE.length - 1;
+  const { identity: o, timeline } = useOrg();
+  const last = timeline.length - 1;
   return (
     <Page>
-      <PageHeader title="رحلتنا" tone="navy" lead="رحلة جمعية ألهمني من 2020 إلى 2025." />
+      <PageHeader title="رحلتنا" tone="navy" lead={`رحلة جمعية ألهمني من ${timeline[0].year} إلى ${timeline[last].year}.`} />
       <SubNav />
       <Section label="stations">
         <h2 id="stations" className={s.srOnly}>رحلة ألهمني</h2>
         <nav className={g.rail} aria-label="سنوات الرحلة">
-          <ol>{TIMELINE.map(t => <li key={t.year}><a href={`#y${t.year}`}><span aria-hidden="true" /><bdi>{t.year}</bdi></a></li>)}</ol>
+          <ol>{timeline.map((t, i) => <li key={i}><a href={`#y${i}`}><span aria-hidden="true" /><bdi>{t.year}</bdi></a></li>)}</ol>
         </nav>
         <ol className={g.path}>
-          {TIMELINE.map((t, i) => (
-            <li key={t.year} id={`y${t.year}`} className={g.stop} data-last={i === last || undefined}>
+          {timeline.map((t, i) => (
+            <li key={i} id={`y${i}`} className={g.stop} data-last={i === last || undefined}>
               <p className={g.stopYear}><bdi>{t.year}</bdi></p>
               <span className={g.stopDot} aria-hidden="true" />
               <div className={g.stopBody}>
@@ -199,8 +207,8 @@ export function JourneyView() {
                 <p>{t.desc}</p>
                 {i === last && (
                   <dl className={g.stopFacts}>
-                    <div><dt>رقم التسجيل</dt><dd><bdi dir="ltr">{ORG.license}</bdi></dd></div>
-                    <div><dt>تاريخ التأسيس الرسمي</dt><dd>{ORG.founded}</dd></div>
+                    <div><dt>رقم التسجيل</dt><dd><bdi dir="ltr">{o.license}</bdi></dd></div>
+                    <div><dt>تاريخ التأسيس الرسمي</dt><dd>{o.founded}</dd></div>
                   </dl>
                 )}
               </div>
@@ -208,7 +216,7 @@ export function JourneyView() {
           ))}
         </ol>
       </Section>
-      <Closing title="الرحلة مستمرة" lead={ORG.slogan}
+      <Closing title="الرحلة مستمرة" lead={o.slogan}
         action={<Link href="/achievements" className={s.btn}>أثرنا وإنجازاتنا</Link>}
         ways={[{ href: "/programs", title: "برامجنا", desc: "منظومة برامج ألهمني" }, { href: "/volunteer", title: "تطوع معنا", desc: "شارك بوقتك وخبرتك" }]} />
     </Page>
@@ -217,6 +225,7 @@ export function JourneyView() {
 
 /* ── برامجنا ── */
 export function ProgramsView() {
+  const { identity: o } = useOrg();
   return (
     <Page>
       <PageHeader title="برامجنا" lead="ثلاثة برامج رئيسية، ومساحات ألهمني الحوارية، ودورات ومبادرات مساندة." />
@@ -226,14 +235,15 @@ export function ProgramsView() {
         <SectionHead id="more" title="مبادرات ودورات أخرى" lead="إلى جانب دَأْب وبصيرة ورام." />
         <MoreActivities />
       </Section>
-      <Closing title="أنت جزء من هذه الرسالة" lead={ORG.slogan} action={<Link href="/contact" className={s.btn}>تواصل معنا</Link>}
+      <Closing title="أنت جزء من هذه الرسالة" lead={o.slogan} action={<Link href="/contact" className={s.btn}>تواصل معنا</Link>}
         ways={[{ href: "/projects", title: "المشاريع", desc: "ما ننفّذه وما نخطط له" }, { href: "/achievements", title: "أثرنا وإنجازاتنا", desc: "ما تحقق حتى اليوم" }]} />
     </Page>
   );
 }
 
 export function ProgramView({ slug }: { slug: Program["slug"] }) {
-  const p = PROGRAMS.find(x => x.slug === slug)!;
+  const { programs } = useOrg();
+  const p = programs.find(x => x.slug === slug)!;
   const plan = p.plan;
   return (
     <Page>
@@ -258,20 +268,20 @@ export function ProgramView({ slug }: { slug: Program["slug"] }) {
         <div className={g.axesWrap} data-p={slug}>
           {slug === "daab" && <ProgramArt name={p.name} />}
           <ul className={g.axes} data-p={slug}>
-            {p.axes.map(a => a.desc ? <li key={a.title}><h3>{a.title}</h3><p>{a.desc}</p></li> : <li key={a.title}>{a.title}</li>)}
+            {p.axes.map((a, i) => a.desc ? <li key={i}><h3>{a.title}</h3><p>{a.desc}</p></li> : <li key={i}>{a.title}</li>)}
           </ul>
         </div>
       </Section>
       {plan && (
         <>
           <Section label="skills">
-            <SectionHead id="skills" title="المهارات المستهدفة" lead="خمسة محاور متكاملة من المهارات الحياتية تسهم في بناء شخصية متوازنة." />
+            <SectionHead id="skills" title="المهارات المستهدفة" lead="محاور متكاملة من المهارات الحياتية تسهم في بناء شخصية متوازنة." />
             <ol className={g.skills}>
               {plan.skills.map((k, i) => (
-                <li key={k.title}>
+                <li key={i}>
                   <span className={g.skillNum} aria-hidden="true">{arNum(i + 1)}</span>
                   <h3><span className={s.srOnly}>المحور {arNum(i + 1)}: </span>{k.title}</h3>
-                  <ul>{k.items.map(x => <li key={x}>{x}</li>)}</ul>
+                  <ul>{k.items.map((x, j) => <li key={j}>{x}</li>)}</ul>
                 </li>
               ))}
             </ol>
@@ -279,10 +289,10 @@ export function ProgramView({ slug }: { slug: Program["slug"] }) {
           <Section label="plan-more" tone="mist">
             <h2 id="plan-more" className={s.srOnly}>تفاصيل البرنامج</h2>
             <div className={g.planLists}>
-              {plan.lists.map(l => (
-                <section key={l.title} aria-label={l.title}>
+              {plan.lists.map((l, i) => (
+                <section key={i} aria-label={l.title}>
                   <h3>{l.title}</h3>
-                  <ul>{l.items.map(x => <li key={x}>{x}</li>)}</ul>
+                  <ul>{l.items.map((x, j) => <li key={j}>{x}</li>)}</ul>
                 </section>
               ))}
             </div>
@@ -291,40 +301,41 @@ export function ProgramView({ slug }: { slug: Program["slug"] }) {
       )}
       <Closing title="برامج أخرى" lead="ثلاثة برامج تكوّن منظومة الأثر في الجمعية."
         action={<Link href="/programs" className={s.btn}>كل البرامج</Link>}
-        ways={PROGRAMS.filter(x => x !== p).map(x => ({ href: x.href, title: x.title, desc: x.desc }))} />
+        ways={programs.filter(x => x !== p).map(x => ({ href: x.href, title: x.title, desc: x.desc }))} />
     </Page>
   );
 }
 
 /* ── أثرنا وإنجازاتنا ── */
 export function AchievementsView() {
+  const { identity, figure, volunteering, achievements, institutional, opportunities } = useOrg();
   return (
     <Page>
-      <PageHeader title="أثرنا وإنجازاتنا" lead={ORG.slogan} />
+      <PageHeader title="أثرنا وإنجازاتنا" lead={identity.slogan} />
       <SubNav />
       <section className={h.band} aria-label="أرقام موثقة">
         <div className={s.wrap}>
           <Stats tone="navy" items={[
-            { value: <bdi dir="ltr">{FIGURE.value}</bdi>, label: FIGURE.label },
-            { value: <bdi dir="ltr">{ORG.beneficiaries.toLocaleString("en-US")}+</bdi>, label: "مستفيدًا من برامج الجمعية" },
-            { value: arNum(VOLUNTEERING.hours), label: `ساعة تطوعية معتمدة حتى ${VOLUNTEERING.asOf}` },
+            { value: <bdi dir="ltr">{figure.value}</bdi>, label: figure.label },
+            { value: <bdi dir="ltr">{identity.beneficiaries.toLocaleString("en-US")}+</bdi>, label: "مستفيدًا من برامج الجمعية" },
+            { value: arNum(volunteering.hours), label: `ساعة تطوعية معتمدة حتى ${volunteering.asOf}` },
           ]} />
         </div>
       </section>
       <Section label="done">
         <SectionHead id="done" title="الإنجازات" href="/journey" link="رحلتنا بالأعوام" />
-        <ul className={h.checks}>{ACHIEVEMENTS.map(a => <li key={a}><CircleCheck size={22} aria-hidden="true" /><span>{a}</span></li>)}</ul>
+        <ul className={h.checks}>{achievements.map((a, i) => <li key={i}><CircleCheck size={22} aria-hidden="true" /><span>{a}</span></li>)}</ul>
       </Section>
       <Section label="institutional" tone="mist">
         <SectionHead id="institutional" title="الإنجازات المؤسسية" lead="خطوات التحول من مبادرة تطوعية إلى جمعية مرخصة." />
-        <ul className={h.checks}>{INSTITUTIONAL.map(a => <li key={a}><BadgeCheck size={22} aria-hidden="true" /><span>{a}</span></li>)}</ul>
+        <ul className={h.checks}>{institutional.map((a, i) => <li key={i}><BadgeCheck size={22} aria-hidden="true" /><span>{a}</span></li>)}</ul>
       </Section>
       <Section label="volunteering">
         <SectionHead id="volunteering" title="العمل التطوعي"
-          lead={`${arNum(VOLUNTEERING.hours)} ساعة تطوعية معتمدة في المنصة الوطنية للعمل التطوعي حتى ${VOLUNTEERING.asOf}، بعائد اقتصادي تقديري ${arNum(VOLUNTEERING.value)} ر.س (قيمة غير نقدية).`} />
+          lead={`${arNum(volunteering.hours)} ساعة تطوعية معتمدة في المنصة الوطنية للعمل التطوعي حتى ${volunteering.asOf}، بعائد اقتصادي تقديري ${arNum(volunteering.value)} ر.س (قيمة غير نقدية).`} />
         <ul className={h.opps}>
-          {OPPORTUNITIES.map(o => (
-            <li key={o.name} className={h.card}>
+          {opportunities.map((o, i) => (
+            <li key={i} className={h.card}>
               <p className={h.oppHead}><span className={h.chip}>{o.kind}</span><span className={h.status} data-s={o.status}>{o.status}</span></p>
               <h3 className={h.title}>{o.name}</h3>
               <p className={h.meta}><CalendarDays size={16} aria-hidden="true" /> {o.period}</p>
@@ -378,18 +389,19 @@ function LeadBios({ people }: { people: Person[] }) {
 }
 
 export function BoardView() {
-  const [chair, vice, ...rest] = DIRECTORS;
+  const { identity: o, directors } = useOrg();
+  const [chair, vice, ...rest] = directors;
   return (
     <Page>
-      <PageHeader tone="navy" title="مجلس الإدارة" lead={`أعضاء مجلس إدارة ${ORG.name}.`} />
+      <PageHeader tone="navy" title="مجلس الإدارة" lead={`أعضاء مجلس إدارة ${o.name}.`} />
       <SubNav />
       <Section label="directors">
-        <SectionHead id="directors" title="تشكيل المجلس" lead={`${arNum(DIRECTORS.length)} أعضاء يرسمون توجه الجمعية ويتابعون أداءها.`} href="/structure" link="الهيكل التنظيمي واللجان" />
+        <SectionHead id="directors" title="تشكيل المجلس" lead={`${arNum(directors.length)} أعضاء يرسمون توجه الجمعية ويتابعون أداءها.`} href="/structure" link="الهيكل التنظيمي واللجان" />
         <div className={g.oc}>
           <div className={g.ocLevel}><OrgNode person={chair} level={1} /></div>
           <div className={g.ocLevel}><OrgNode person={vice} level={2} /></div>
           <ol className={g.ocRow} aria-label={`أعضاء المجلس: ${arNum(rest.length)} أعضاء`}>
-            {rest.map(m => <li key={m.name}><OrgNode person={m} level={3} /></li>)}
+            {rest.map((m, i) => <li key={i}><OrgNode person={m} level={3} /></li>)}
           </ol>
         </div>
         <LeadBios people={[chair, vice]} />
@@ -416,13 +428,14 @@ function Leads({ people }: { people: Person[] }) {
 const ORDER: Unit["kind"][] = ["إدارة", "قسم", "وحدة", "لجنة"];
 const KIND_LABEL: Record<Unit["kind"], [string, string]> = { "إدارة": ["إدارة", "الإدارات"], "مجموعة": ["مجموعة", "المجموعات"], "قسم": ["قسم", "الأقسام"], "وحدة": ["وحدة", "الوحدات"], "لجنة": ["لجنة", "اللجان"] };
 const ATTACHED = ["أمانة الإدارة التنفيذية", "نخبة القادة"];
-const unitId = (u: Unit) => `u-${DEPARTMENTS.indexOf(u)}`;
+/** معرّف الكيان من ترتيبه في الهيكل، فلا يتأثر بالاسم. */
+const unitId = (all: Unit[], u: Unit) => `u-${all.indexOf(u)}`;
 
 /** صف في دليل الكيانات: الاسم والوصف، ثم القيادة، ثم الحجم. */
-function Entry({ unit, withKind }: { unit: Unit; withKind?: boolean }) {
+function Entry({ id, unit, withKind }: { id: string; unit: Unit; withKind?: boolean }) {
   const meta = [withKind && KIND_LABEL[unit.kind][0], unit.size > 0 && size(unit.size)].filter(Boolean).join(" · ");
   return (
-    <li id={unitId(unit)} className={g.entry}>
+    <li id={id} className={g.entry}>
       <div className={g.entryHead}>
         <h4>{unit.name}</h4>
         {meta && <p className={g.entryMeta}>{meta}</p>}
@@ -437,17 +450,19 @@ function Entry({ unit, withKind }: { unit: Unit; withKind?: boolean }) {
   );
 }
 
-function EntryGroup({ id, title, units, withKind }: { id: string; title: string; units: Unit[]; withKind?: boolean }) {
+function EntryGroup({ id, title, units, all, withKind }: { id: string; title: string; units: Unit[]; all: Unit[]; withKind?: boolean }) {
   return (
     <section className={g.entryGroup} aria-labelledby={id}>
       <h3 id={id} className={g.entryGroupTitle}>{title} <span>{arNum(units.length)}</span></h3>
-      <ul>{units.map(u => <Entry key={u.name} unit={u} withKind={withKind} />)}</ul>
+      <ul>{units.map(u => <Entry key={unitId(all, u)} id={unitId(all, u)} unit={u} withKind={withKind} />)}</ul>
     </section>
   );
 }
 
 export function StructureView() {
-  const [exec, ...units] = DEPARTMENTS;
+  const { departments, directors } = useOrg();
+  const [exec, ...units] = departments;
+  const idOf = (u: Unit) => unitId(departments, u);
   const attached = units.filter(u => ATTACHED.includes(u.name));
   const rest = units.filter(u => !ATTACHED.includes(u.name));
   const groups = ORDER.map(kind => ({ kind, units: rest.filter(u => u.kind === kind) })).filter(x => x.units.length > 0);
@@ -460,13 +475,13 @@ export function StructureView() {
         <div className={g.chart}>
           <Link href="/board" className={cx(g.cNode, g.cBoard)}>
             <strong>مجلس الإدارة</strong>
-            <span>{arNum(DIRECTORS.length)} أعضاء · برئاسة {bare(DIRECTORS[0].name)}</span>
+            <span>{arNum(directors.length)} أعضاء · برئاسة {bare(directors[0].name)}</span>
             <Dash />
           </Link>
           <div className={g.cExecRow}>
-            <a href={`#${unitId(exec)}`} className={cx(g.cNode, g.cExec)}><strong>{exec.name}</strong><span>{size(exec.size)}</span></a>
+            <a href={`#${idOf(exec)}`} className={cx(g.cNode, g.cExec)}><strong>{exec.name}</strong><span>{size(exec.size)}</span></a>
             {attached.map(u => (
-              <a key={u.name} href={`#${unitId(u)}`} className={cx(g.cNode, g.cSide)}>
+              <a key={idOf(u)} href={`#${idOf(u)}`} className={cx(g.cNode, g.cSide)}>
                 <strong>{u.name}</strong><span>{KIND_LABEL[u.kind][0]} ملحقة · {size(u.size)}</span>
               </a>
             ))}
@@ -476,7 +491,7 @@ export function StructureView() {
               <li key={gr.kind}>
                 <div className={g.cGroup}>
                   <p className={g.cGroupHead}>{KIND_LABEL[gr.kind][1]} <span>{arNum(gr.units.length)}</span></p>
-                  <ul>{gr.units.map(u => <li key={u.name}><a href={`#${unitId(u)}`}>{u.name}</a></li>)}</ul>
+                  <ul>{gr.units.map(u => <li key={idOf(u)}><a href={`#${idOf(u)}`}>{u.name}</a></li>)}</ul>
                 </div>
               </li>
             ))}
@@ -487,8 +502,8 @@ export function StructureView() {
         <SectionHead id="units" title="الأقسام والوحدات واللجان"
           lead={groups.map(({ kind, units: us }) => `${arNum(us.length)} ${us.length === 1 ? KIND_LABEL[kind][0] : KIND_LABEL[kind][1].replace(/^ال/, "")}`).join(" · ")} />
         <div className={g.entries}>
-          <EntryGroup id="g-exec" title="الإدارة التنفيذية وما يتبعها" units={[exec, ...attached]} withKind />
-          {groups.map(gr => <EntryGroup key={gr.kind} id={`g-${gr.kind}`} title={KIND_LABEL[gr.kind][1]} units={gr.units} />)}
+          <EntryGroup id="g-exec" title="الإدارة التنفيذية وما يتبعها" units={[exec, ...attached]} all={departments} withKind />
+          {groups.map(gr => <EntryGroup key={gr.kind} id={`g-${gr.kind}`} title={KIND_LABEL[gr.kind][1]} units={gr.units} all={departments} />)}
         </div>
       </Section>
       <Closing title="انضم إلى الفريق" lead="شارك بوقتك وخبرتك في برامجنا."
@@ -499,23 +514,26 @@ export function StructureView() {
 }
 
 export function SpacesView() {
+  const { spaces, sessions, programs } = useOrg();
   return (
     <Page>
-      <PageHeader title={SPACES.name} tone="navy" lead={SPACES.desc} crumbs={[{ href: "/programs", label: "كل البرامج" }]}>
+      <PageHeader title={spaces.name} tone="navy" lead={spaces.desc} crumbs={[{ href: "/programs", label: "كل البرامج" }]}>
         <Link href="/announcements" className={s.btnLight}>مواعيد المساحات القادمة</Link>
       </PageHeader>
       <SubNav />
       <Section label="gallery">
         <SectionHead id="gallery" title="من مساحاتنا" lead="المساحات الحوارية التي أقامتها الجمعية على منصة X." />
         <ul className={g.gallery}>
-          {SPACE_SESSIONS.map(m => {
-            const src = `/images/spaces/${m.slug}.webp`;
+          {sessions.map((m, i) => {
+            const poster = sessionPoster(m);
             return (
-              <li key={m.slug}>
-                <a href={src} target="_blank" rel="noopener noreferrer" className={g.poster}>
-                  <img src={`/images/spaces/${m.slug}-720.webp`} srcSet={`/images/spaces/${m.slug}-480.webp 480w, /images/spaces/${m.slug}-720.webp 720w, ${src} 1100w`} sizes="(max-width: 40rem) 100vw, 24rem" alt={`إعلان مساحة «${m.title}»`} width={1100} height={1366} loading="lazy" decoding="async" />
-                  <span className={s.srOnly}>(عرض الإعلان كاملًا في نافذة جديدة)</span>
-                </a>
+              <li key={i}>
+                {poster
+                  ? <a href={poster.full} target="_blank" rel="noopener noreferrer" className={g.poster}>
+                      <img src={poster.src} srcSet={poster.srcSet} sizes="(max-width: 40rem) 100vw, 24rem" alt={`إعلان مساحة «${m.title}»`} width={1100} height={1366} loading="lazy" decoding="async" />
+                      <span className={s.srOnly}>(عرض الإعلان كاملًا في نافذة جديدة)</span>
+                    </a>
+                  : <Poster seed={m.title} word={m.title} wordAt="top" className={g.posterArt} />}
                 <h3>{m.title}</h3>
                 {(m.date || m.certificate) && (
                   <p className={g.when}>
@@ -531,7 +549,7 @@ export function SpacesView() {
       </Section>
       <Closing title="برامج أخرى" lead="مساحات ألهمني جزء من منظومة برامج الجمعية."
         action={<Link href="/programs" className={s.btn}>كل البرامج</Link>}
-        ways={PROGRAMS.map(x => ({ href: x.href, title: x.title, desc: x.desc }))} />
+        ways={programs.map(x => ({ href: x.href, title: x.title, desc: x.desc }))} />
     </Page>
   );
 }

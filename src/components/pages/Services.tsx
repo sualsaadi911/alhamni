@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Palette, Search, Send } from "lucide-react";
-import { ORG } from "@/components/site/org";
+import { useOrg } from "@/components/site/data";
 import { Dash } from "@/components/site/Bloom";
 import { realImg } from "@/components/site/content";
 import { Empty, Filters, Loading, Page, PageHeader, Photo, Section, SubNav, plural } from "@/components/site/ui";
@@ -17,6 +17,7 @@ const COUNT = { zero: "لا توجد نتائج", one: "خدمة واحدة", tw
 const fold = (t: string) => t.replace(/[ً-ْـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").toLowerCase();
 
 export default function Services() {
+  const { designService } = useOrg().identity;
   const { services, loading } = useServices();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState(ALL);
@@ -44,7 +45,7 @@ export default function Services() {
             </div>
             <Link href="/contact" className={`${h.card} ${h.wideCard}`}>
               <span className={h.icon} aria-hidden="true"><Palette size={24} /></span>
-              <span><span className={h.chip}>خدمة إضافية</span><strong className={h.title}>{ORG.designService}</strong></span>
+              <span><span className={h.chip}>خدمة إضافية</span><strong className={h.title}>{designService}</strong></span>
               <Dash />
             </Link>
           </div>

@@ -121,6 +121,7 @@
 @media (hover: hover) { .poster:hover img { transform: scale(1.03); } }
 @media (prefers-reduced-motion: reduce) { .poster img { transition: none; } .poster:hover img { transform: none; } }
 .poster:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+.gallery .posterArt { aspect-ratio: 1100 / 1366; margin-bottom: 1rem; }
 .gallery h3 { font-size: 1.1875rem; font-weight: 700; line-height: 1.7; color: var(--deep); text-wrap: balance; }
 .speaker { margin-top: 0.125rem; line-height: 1.8; color: var(--brand); }
 .when { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; margin-top: 0.5rem; padding-top: 0.625rem; border-top: 1px solid var(--line); font-size: 0.9375rem; line-height: 1.8; color: var(--text); }

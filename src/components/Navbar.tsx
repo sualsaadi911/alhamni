@@ -4,11 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, Heart, LayoutDashboard, LogIn, Menu, UserCircle, UserPlus, X } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
-import { useBrand } from "@/components/site/data";
+import { useBrand, useNavLabel } from "@/components/site/data";
 import { GROUPS, NAV, isCurrent, type NavGroup } from "@/components/site/nav";
 import s from "@/components/site/chrome.module.css";
 
 function Dropdown({ group, pathname }: { group: NavGroup; pathname: string }) {
+  const label = useNavLabel();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -32,7 +33,7 @@ function Dropdown({ group, pathname }: { group: NavGroup; pathname: string }) {
           {group.links.map(l => (
             <li key={l.href}>
               <Link href={l.href} aria-current={isCurrent(pathname, l.href) ? "page" : undefined} onClick={() => setOpen(false)}>
-                {l.label}
+                {label(l)}
               </Link>
             </li>
           ))}
@@ -46,6 +47,7 @@ export default function Navbar() {
   const pathname = usePathname() ?? "/";
   const { user } = useAuth();
   const brand = useBrand();
+  const label = useNavLabel();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [away, setAway] = useState(false);
@@ -127,7 +129,7 @@ export default function Navbar() {
               {GROUPS.map(g => (
                 <section key={g.id} aria-labelledby={`sheet-${g.id}`}>
                   <h2 id={`sheet-${g.id}`}>{g.label}</h2>
-                  <ul>{g.links.map(l => <li key={l.href}><Link href={l.href} aria-current={current(l.href)}>{l.label}</Link></li>)}</ul>
+                  <ul>{g.links.map(l => <li key={l.href}><Link href={l.href} aria-current={current(l.href)}>{label(l)}</Link></li>)}</ul>
                 </section>
               ))}
               <div className={s.sheetFoot}>

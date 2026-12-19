@@ -3,8 +3,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { Heart } from "lucide-react";
 import { PATHS, realImg } from "@/components/site/content";
-import { ORG, orOfficial } from "@/components/site/org";
-import { useSite } from "@/components/site/data";
+import { orOfficial } from "@/components/site/org";
+import { useOrg, useSite } from "@/components/site/data";
 import s from "@/components/site/site.module.css";
 import h from "./home.module.css";
 
@@ -13,6 +13,7 @@ const DOORS = PATHS;
 /** الواجهة: صورة أفق الرياض خلفيةً والكلام فوقها. صورة تُرفع من لوحة التحكم تحل محلها. */
 export default function Hero() {
   const { settings } = useSite();
+  const { identity: org } = useOrg();
   const own = realImg(settings.heroImageUrl);
   const [at, setAt] = useState<number | null>(null);
   return (
@@ -26,9 +27,9 @@ export default function Hero() {
             </picture>}
         <div className={h.heroGrid}>
           <div className={h.heroText}>
-            <p className={h.heroName}>{orOfficial(settings.siteName, ORG.name)}</p>
-            <h1 id="home-title">{!settings.heroTitle || settings.heroTitle === "نُلهم الشباب لبناء مستقبل أفضل" ? ORG.slogan : settings.heroTitle}</h1>
-            <p>{orOfficial(settings.heroSubtitle, ORG.brief)}</p>
+            <p className={h.heroName}>{orOfficial(settings.siteName, org.name)}</p>
+            <h1 id="home-title">{!settings.heroTitle || settings.heroTitle === "نُلهم الشباب لبناء مستقبل أفضل" ? org.slogan : settings.heroTitle}</h1>
+            <p>{orOfficial(settings.heroSubtitle, org.brief)}</p>
             <div className={s.btnRow}>
               <Link href="/donate" className={s.btnLight}><Heart size={18} fill="currentColor" aria-hidden="true" /> تبرع الآن</Link>
               <Link href="/achievements" className={h.ghost}>اكتشف أثرنا</Link>

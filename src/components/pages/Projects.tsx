@@ -3,20 +3,13 @@ import Link from "next/link";
 import { CalendarDays, Heart, MapPin, Users } from "lucide-react";
 import { useOfficial } from "@/components/Official";
 import { arNum, realImg } from "@/components/site/content";
-import { useSite } from "@/components/site/data";
+import { useOrg, useSite } from "@/components/site/data";
 import { Dash, PETAL_SHAPE } from "@/components/site/Bloom";
 import { Poster, useCategory } from "@/components/site/activity";
 import { Closing, Empty, Filters, Page, PageHeader, Section, SectionHead, SubNav, cx, plural } from "@/components/site/ui";
 import type { Project } from "@/lib/data/projects";
 import s from "@/components/site/site.module.css";
 import a from "@/components/site/activity.module.css";
-
-const FUTURE = [
-  { title: "مركز إلهامي للتطوير المهني", desc: "مركز متخصص يوفر دورات احترافية وفرص توظيف للشباب في مختلف المجالات.", year: "2025" },
-  { title: "منصة التطوع الرقمي", desc: "منصة تربط المتطوعين بالمشاريع المجتمعية بشكل سهل وفعّال عبر الإنترنت.", year: "2025" },
-  { title: "مشروع الصندوق التكافلي", desc: "صندوق دائم لدعم الحالات الطارئة والأسر ذات الدخل المحدود بآليات شفافة.", year: "2026" },
-  { title: "برنامج الإرشاد والمرافقة", desc: "ربط الشباب الطموح بمرشدين متخصصين لمساعدتهم في مساراتهم المهنية والأكاديمية.", year: "2026" },
-];
 
 const COUNT = { zero: "لا توجد مشاريع", one: "مشروع واحد", two: "مشروعان", few: "مشاريع", many: "مشروعًا" };
 const STATUS: Record<string, string> = { active: "جارٍ", completed: "مكتمل", upcoming: "قادم" };
@@ -70,6 +63,8 @@ const Bud = () => (
 
 export default function Projects() {
   const { projects } = useSite();
+  const { future } = useOrg();
+  const years = [...new Set(future.map(f => f.year))];
   const { stats } = useOfficial();
   const { options, active, setFilter, shown, useful } = useCategory(projects);
   const [first, ...rest] = shown;
@@ -106,21 +101,23 @@ export default function Projects() {
         ) : <Empty title="لا توجد مشاريع منشورة حاليًا"><p>تُضاف المشاريع هنا فور إطلاقها.</p></Empty>}
       </Section>
 
-      <Section tone="navy" label="future">
-        <SectionHead id="future" title="المشاريع المستقبلية" lead="خططنا وطموحاتنا القادمة، مع العام المستهدف لكل مشروع." />
-        <div className={a.plans}>
-          {[...new Set(FUTURE.map(f => f.year))].map(y => (
-            <section key={y} aria-labelledby={`y-${y}`}>
-              <p className={a.planYear} id={`y-${y}`}><strong>{y}</strong><span>العام المستهدف</span></p>
-              <ul className={a.buds}>
-                {FUTURE.filter(f => f.year === y).map(f => (
-                  <li key={f.title}><Bud /><h3>{f.title}</h3><p>{f.desc}</p></li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
-      </Section>
+      {future.length > 0 && (
+        <Section tone="navy" label="future">
+          <SectionHead id="future" title="المشاريع المستقبلية" lead="خططنا وطموحاتنا القادمة، مع العام المستهدف لكل مشروع." />
+          <div className={a.plans}>
+            {years.map((y, i) => (
+              <section key={y} aria-labelledby={`fy-${i}`}>
+                <p className={a.planYear} id={`fy-${i}`}><strong>{y}</strong><span>العام المستهدف</span></p>
+                <ul className={a.buds}>
+                  {future.filter(f => f.year === y).map((f, j) => (
+                    <li key={j}><Bud /><h3>{f.title}</h3><p>{f.desc}</p></li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        </Section>
+      )}
 
       <Closing title="ادعم مشاريعنا" lead="تبرعك يُحدث فرقًا مباشرًا في حياة المستفيدين."
         action={<Link href="/donate" className={s.btn}><Heart size={18} fill="currentColor" aria-hidden="true" /> تبرع الآن</Link>}

@@ -1,5 +1,6 @@
 /**
- * المحتوى التعريفي الرسمي للجمعية كما اعتمده صاحب المشروع. مصدر واحد لكل صفحات الموقع العام.
+ * المحتوى التعريفي الرسمي للجمعية كما اعتمده صاحب المشروع: القيم الافتراضية للموقع العام.
+ * ما يحفظه مدير المحتوى في «النصوص التعريفية» بلوحة التحكم يتقدم عليها (org-content.ts)، والصفحات تقرأ عبر useOrg().
  * النصوص منقولة حرفيًا: لا تُعدّل هنا إلا بنص جديد من الجمعية. ما ينتظر التحقق: docs/official-data-pending.md
  */
 export const ORG = {
@@ -125,7 +126,7 @@ export const PROGRAMS: Program[] = [
 export const SPACES = { name: "مساحات ألهمني", desc: "لقاءات حوارية ومعرفية عبر منصة X.", href: "/programs/spaces" } as const;
 
 /** المساحات الحوارية كما في إعلاناتها الرسمية: الصور في public/images/spaces، الأحدث أولًا. */
-export interface SpaceSession { slug: string; title: string; speaker: string; date?: string; time?: string; certificate?: boolean }
+export interface SpaceSession { slug: string; title: string; speaker: string; date?: string; time?: string; certificate?: boolean; image?: string }
 export const SPACE_SESSIONS: SpaceSession[] = [
   { slug: "body-mind", title: "جسد يفهم وعقل يعي", speaker: "أ. منى العتيبي", date: "1 ديسمبر 2026", time: "8:00 – 9:00 مساءً", certificate: true },
   { slug: "life-catalog", title: "كتالوج الحياة", speaker: "د. محمد عبدالله الحسن", date: "25 نوفمبر 2026", time: "7:30 – 8:30 مساءً", certificate: true },
@@ -230,6 +231,14 @@ export const OPPORTUNITIES = [
   { name: "برنامج ألهمني لتأهيل القيادات الشبابية", kind: "مبادرة", desc: "مبادرة لتنمية المهارات القيادية وتأهيل الكوادر الشبابية، بتأهيل الشباب وتنفيذ ورش العمل.", period: "فبراير – مايو 2025", volunteers: 14, hours: 185.5, status: "مكتملة" },
   { name: "مساحات بودكاست ألهمني الصوتية", kind: "فرصة تطوعية", desc: "إعداد وتقديم وتحرير الحلقات الصوتية واللقاءات الشبابية، بسلسلة حلقات ومساحات صوتية.", period: "يونيو – نوفمبر 2025", volunteers: 11, hours: 248, status: "جارية" },
 ] as const;
+
+/** المشاريع المستقبلية كما خططت لها الجمعية، مجمّعة بالعام المستهدف. */
+export const FUTURE_PROJECTS: { title: string; desc: string; year: string }[] = [
+  { title: "مركز إلهامي للتطوير المهني", desc: "مركز متخصص يوفر دورات احترافية وفرص توظيف للشباب في مختلف المجالات.", year: "2025" },
+  { title: "منصة التطوع الرقمي", desc: "منصة تربط المتطوعين بالمشاريع المجتمعية بشكل سهل وفعّال عبر الإنترنت.", year: "2025" },
+  { title: "مشروع الصندوق التكافلي", desc: "صندوق دائم لدعم الحالات الطارئة والأسر ذات الدخل المحدود بآليات شفافة.", year: "2026" },
+  { title: "برنامج الإرشاد والمرافقة", desc: "ربط الشباب الطموح بمرشدين متخصصين لمساعدتهم في مساراتهم المهنية والأكاديمية.", year: "2026" },
+];
 
 /** نص لوحة التحكم يتقدم متى عدّلته الإدارة؛ أما القيمة القديمة التي تصف «مبادرة» فيحل محلها النص الرسمي. */
 export const orOfficial = (value: string | undefined, official: string) =>

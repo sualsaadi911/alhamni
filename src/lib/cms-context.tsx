@@ -7,6 +7,7 @@ import { useAuth } from "./auth-context";
 import { supabase } from "./supabase";
 import { notifyError, SAVE_FAILED } from "./client";
 import { DEFAULT_OFFICIAL, mergeOfficial, OfficialData } from "./official";
+import type { OrgContent } from "@/components/site/org-content";
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -59,6 +60,8 @@ export interface SiteSettings {
   stat4Value: string;
   enableTaskNotifications: boolean;
   official: OfficialData;
+  /** النصوص التعريفية المعدّلة من لوحة التحكم: الأقسام المعدّلة فقط، والبقية من org.ts */
+  org?: Partial<OrgContent>;
 }
 
 const DEFAULT_SETTINGS: SiteSettings = {
@@ -146,6 +149,7 @@ interface CmsContextType {
   settings: SiteSettings;
   updateSettings: (data: Partial<SiteSettings>) => void;
   saveOfficial: (data: OfficialData) => Promise<boolean>;
+  saveOrg: (org: Partial<OrgContent>) => Promise<boolean>;
   news: NewsArticle[];
   addNews: (article: Omit<NewsArticle, "id">) => void;
   updateNews: (id: string, data: Partial<NewsArticle>) => void;
@@ -215,8 +219,8 @@ export function CmsProvider({ children }: { children: ReactNode }) {
   // ── Settings ────────────────────────────────────────────────────────────────
   const updateSettings = useCallback((data: Partial<SiteSettings>) => {
     setSettings(prev => {
-      // البيانات الرسمية تُحفظ عبر saveOfficial فقط حتى لا تطغى عليها نسخة قديمة
-      const next = { ...prev, ...data, official: prev.official };
+      // البيانات الرسمية والنصوص التعريفية تُحفظ عبر saveOfficial وsaveOrg فقط حتى لا تطغى عليها نسخة قديمة
+      const next = { ...prev, ...data, official: prev.official, org: prev.org };
       debounceSave('settings', next);
       return next;
     });
@@ -230,6 +234,17 @@ export function CmsProvider({ children }: { children: ReactNode }) {
     if (ok) {
       setSettings(next);
       logAction("content_updated", "البيانات الرسمية");
+    }
+    return ok;
+  };
+
+  const saveOrg = async (org: Partial<OrgContent>) => {
+    clearTimeout(timers.current.settings);
+    const next = { ...settings, org };
+    const ok = await saveToDB('settings', next);
+    if (ok) {
+      setSettings(next);
+      logAction("content_updated", "النصوص التعريفية");
     }
     return ok;
   };
@@ -300,7 +315,7 @@ export function CmsProvider({ children }: { children: ReactNode }) {
 
   return (
     <CmsContext.Provider value={{
-      settings, updateSettings, saveOfficial,
+      settings, updateSettings, saveOfficial, saveOrg,
       news, addNews, updateNews, deleteNews,
       projects, addProject, updateProject, deleteProject,
       announcements, addAnnouncement, updateAnnouncement, deleteAnnouncement,

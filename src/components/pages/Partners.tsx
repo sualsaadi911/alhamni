@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Handshake, Mail } from "lucide-react";
 import { Dash } from "@/components/site/Bloom";
 import { Steps } from "@/components/site/blocks";
-import { PROGRAMS } from "@/components/site/org";
+import { useOrg } from "@/components/site/data";
 import { useOfficial } from "@/components/Official";
 import { realImg } from "@/components/site/content";
 import { Closing, Page, PageHeader, Photo, Section, SectionHead, SubNav, cx } from "@/components/site/ui";
@@ -13,6 +13,7 @@ import h from "@/components/site/hub.module.css";
 
 export default function Partners() {
   const o = useOfficial();
+  const { programs } = useOrg();
   const mail = `mailto:${o.email ?? FALLBACK_EMAIL}`;
   const partners = o.list("partners").filter(p => realImg(p.logo));
   return (
@@ -57,7 +58,7 @@ export default function Partners() {
       <Section label="programs">
         <SectionHead id="programs" title="برامج يمكن أن تكون جزءًا منها" lead="ثلاثة برامج رئيسية لتنمية قدرات الشباب." href="/programs" link="كل البرامج" />
         <ul className={h.doors}>
-          {PROGRAMS.map(p => (
+          {programs.map(p => (
             <li key={p.slug}>
               <Link href={p.href} className={cx(h.card)}>
                 <span className={h.chip}>{p.kind}</span>

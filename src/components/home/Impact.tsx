@@ -3,9 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { useOfficial } from "@/components/Official";
 import { Mark } from "@/components/site/Bloom";
 import { arNum } from "@/components/site/content";
-import { TIMELINE } from "@/components/site/org";
 import { BigFigure } from "@/components/pages/Org";
-import { useSite } from "@/components/site/data";
+import { useOrg, useSite } from "@/components/site/data";
 import { TextLink, cx } from "@/components/site/ui";
 import s from "@/components/site/site.module.css";
 import h from "./home.module.css";
@@ -84,14 +83,18 @@ export function Stats() {
 
 /** الانطلاق برعم، ثم بتلة لكل عام حتى تكتمل الزهرة. */
 export function Journey() {
-  const [at, setAt] = useState(TIMELINE.length - 1);
+  const { timeline } = useOrg();
+  const n = timeline.length;
+  // يبدأ بآخر محطة، ويبقى داخل الحدود إن تغير عدد المحطات بعد التحميل
+  const [pick, setAt] = useState<number | null>(null);
+  const at = pick === null || pick >= n ? n - 1 : pick;
   const list = useRef<HTMLDivElement>(null);
-  const t = TIMELINE[at];
+  const t = timeline[at];
   const onKey = (e: React.KeyboardEvent) => {
-    const next = { ArrowLeft: at + 1, ArrowRight: at - 1, Home: 0, End: TIMELINE.length - 1 }[e.key];
+    const next = { ArrowLeft: at + 1, ArrowRight: at - 1, Home: 0, End: n - 1 }[e.key];
     if (next === undefined) return;
     e.preventDefault();
-    const i = (next + TIMELINE.length) % TIMELINE.length;
+    const i = (next + n) % n;
     setAt(i);
     (list.current?.children[i] as HTMLElement | undefined)?.focus();
   };
@@ -100,7 +103,7 @@ export function Journey() {
       <div className={h.journeyMark}><Mark light /></div>
       <div className={h.journeyText}>
         <h2 id="home-journey" className={s.h2}>رحلة ألهمني</h2>
-        <p className={s.lead}>من رحلة تطوعية عام 2020 إلى جمعية مرخصة عام 2025.</p>
+        <p className={s.lead}>من رحلة تطوعية عام {timeline[0].year} إلى جمعية مرخصة عام {timeline[n - 1].year}.</p>
         <div id="year-panel" role="tabpanel" aria-labelledby={`year-${at}`} tabIndex={0} className={h.station}>
           <div key={at}>
             <p className={h.stationYear} aria-hidden="true">{t.year}</p>
@@ -110,8 +113,8 @@ export function Journey() {
         </div>
       </div>
       <div ref={list} role="tablist" aria-label="أعوام الرحلة" className={h.years} onKeyDown={onKey}>
-        {TIMELINE.map((x, i) => (
-          <button key={x.year} id={`year-${i}`} type="button" role="tab" aria-selected={i === at} aria-controls="year-panel"
+        {timeline.map((x, i) => (
+          <button key={i} id={`year-${i}`} type="button" role="tab" aria-selected={i === at} aria-controls="year-panel"
             tabIndex={i === at ? 0 : -1} data-past={i < at || undefined} onClick={() => setAt(i)}>{x.year}</button>
         ))}
       </div>
